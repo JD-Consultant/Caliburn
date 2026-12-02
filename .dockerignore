@@ -9,6 +9,7 @@
 !apps/backend/
 !apps/backend/pyproject.toml
 !apps/backend/uv.lock
+!apps/backend/agent.example.json
 !apps/backend/src/
 !apps/backend/src/**
 !packages/
@@ -18,6 +19,7 @@
 !packages/indexer-contract/**
 !docker/
 !docker/reference.json
+!docker/app-start.py
 **/node_modules
 **/.venv
 **/__pycache__

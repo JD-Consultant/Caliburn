@@ -22,7 +22,7 @@ Node 使用根唯一的 `pnpm-lock.yaml`；Python 使用 `apps/backend/uv.lock`�
 - PDF 的字型及相容 Chromium 路徑。
 - 需要 AI 時的 Agent JSON、Checkpoint 連線與 OpenAI SDK 環境；設定見[後端 README](../../apps/backend/README.md#啟動)。
 
-使用根 Compose 資料服務時，先完成[快速開始](getting-started.md#1-準備環境與設定)的根 `.env`，再執行 `pnpm docker:deps`。原生後端連 host 的 `127.0.0.1:55441`（PG）與 `http://127.0.0.1:6335`（Qdrant），不能照抄容器內的 `postgres`／`qdrant` 主機名。
+若要讓原生後端連到全新的 Compose 資料庫，可先在根 `.env` 設定 `CALIBURN_POSTGRES_PASSWORD`，將同一密碼填入 `apps/backend/.env` 的連線網址，再執行 `pnpm docker:deps`。沿用既有資料庫時使用原密碼。原生後端連線位址為 `127.0.0.1:55441`（PostgreSQL）和 `http://127.0.0.1:6335`（Qdrant）。[Docker 設定範本](../../.env.compose.example)
 
 ## 遷移與啟動
 

@@ -4,25 +4,17 @@ Caliburn 是 AI 職務顧問。員工用日常語言說明工作，顧問代理�
 
 ## 開始使用
 
-準備 Git 和能執行 Linux 容器的 Docker Compose 2.24.0 以上版本。初次建置需要網路，Docker 會下載套件、Chromium 和中文字型。以下指令適用於 PowerShell、macOS 或 Linux 終端機。[安裝 Docker Compose](https://docs.docker.com/compose/install/)
+1. 啟動可執行 Linux x86-64（`linux/amd64`）容器的 Docker，需搭配 Compose 2.24.0 以上版本。[安裝 Docker Compose](https://docs.docker.com/compose/install/)
+2. 下載並解壓 [Caliburn 安裝包（ZIP）](https://github.com/JD-Consultant/Caliburn/releases/latest/download/caliburn-docker.zip)。用文字編輯器開啟 `compose.yaml` 旁的 `.env`，在 `OPENAI_API_KEY=` 後貼上你的 OpenAI API 金鑰並儲存。想先試建檔和下載 PDF，可以將金鑰留白。
+3. 在有 `compose.yaml` 的資料夾開啟終端機，執行以下指令。Docker 會下載預建映像、準備資料庫並啟動服務。
 
 ```sh
-git clone https://github.com/JD-Consultant/Caliburn.git
-cd Caliburn
-cp .env.compose.example .env
-mkdir .local
-```
-
-用文字編輯器開啟 `.env`，將 `CALIBURN_POSTGRES_PASSWORD` 改成自己的密碼，可用英文字母、數字、連字號和底線。儲存後依序執行以下兩行。
-
-```sh
-docker compose run --rm --build app python -m caliburn.migrate upgrade head
 docker compose up -d --wait
 ```
 
-開啟 [Caliburn](http://127.0.0.1:8101)，選「建立工作區」，輸入受訪者姓名。你可以先下載新建 JD 的空白 PDF，確認安裝成功。服務供單人在自己的電腦使用，沒有登入功能。
+開啟 [Caliburn](http://127.0.0.1:8101)，選「建立工作區」，輸入受訪者姓名。在「訪談」送出一件平常負責的事，即可開始和顧問交談。訪談進度保存在本機，模型請求會將工作資料傳至 OpenAI，費用依 API 帳戶用量計算。服務供單人在自己的電腦使用，沒有登入功能。
 
-想試訪談與網頁編修，請接著[啟用 AI 訪談](docs/operations/getting-started.md#3-啟用-ai-訪談)。你需要有模型使用權限的 OpenAI API 金鑰。要讓顧問查找公版職能基準，再準備來源、模型權重及搜尋索引。[公版準備步驟](docs/operations/getting-started.md#4-準備公版檢索)
+要自行修改程式或在本機建置，可[從原始碼安裝](docs/operations/getting-started.md#從原始碼安裝)。要讓顧問查找公版職能基準，另需準備來源、模型權重及搜尋索引。[公版準備步驟](docs/operations/getting-started.md#4-準備公版檢索)
 
 ## 可以做什麼
 

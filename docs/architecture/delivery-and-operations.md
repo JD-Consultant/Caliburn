@@ -4,7 +4,7 @@
 
 ## 1. 啟動與部署
 
-Docker 沿根 Compose 的 `app`、`postgres`、`qdrant`。先建置與啟動資料服務，再明示遷移，最後啟動應用；日常啟動不自動改 Schema、建索引或下載模型。操作見[快速開始](../operations/getting-started.md)。
+Docker Compose 啟動 PostgreSQL 與 Qdrant，應用在首次啟動時初始化全新資料庫及訪談保存點。更新既有資料庫時，操作者先備份並執行遷移。要使用公版搜尋，另需準備來源、下載模型並建索引。[快速開始](../operations/getting-started.md) · [更新與備份](../operations/README.md#更新與備份)
 
 原生開發使用 Vite 與後端兩個程序，正式模式只需後端提供 Web。標準 port 與 `/api` 轉接見[原生開發](../operations/native-development.md)。後端使用單 worker，不將記憶體活動鎖描述成多程序鎖。
 

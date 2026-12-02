@@ -39,7 +39,10 @@ ADD --checksum=sha256:6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53e
 RUN chmod 644 /opt/caliburn/fonts/*
 COPY --from=web-build /build/apps/frontend/dist/ /opt/caliburn/web/
 COPY docker/reference.json /opt/caliburn/reference.json
+COPY apps/backend/agent.example.json /opt/caliburn/agent.example.json
+COPY docker/app-start.py /opt/caliburn/app-start.py
 WORKDIR /opt/caliburn
 USER caliburn
 EXPOSE 8101
+ENTRYPOINT ["python", "/opt/caliburn/app-start.py"]
 CMD ["python", "-m", "caliburn.server", "--host", "0.0.0.0"]

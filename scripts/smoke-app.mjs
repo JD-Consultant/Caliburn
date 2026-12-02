@@ -45,6 +45,11 @@ assert.ok(id);
 try {
   const workspace = await request(`/api/workspaces/${id}`);
   assert.equal(workspace.status, 200);
+  if (process.env.CALIBURN_SMOKE_EXPECT_AGENT === "1") {
+    const turns = await request(`/api/workspaces/${id}/agent/turns`);
+    assert.equal(turns.status, 200, "AI consultant is available");
+    assert.deepEqual(await turns.json(), []);
+  }
   const jd = await request(`/api/workspaces/${id}/job-description`);
   assert.equal(jd.status, 200);
   const document = await jd.json();

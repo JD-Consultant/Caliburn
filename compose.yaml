@@ -3,16 +3,21 @@ name: caliburn-rebuild
 services:
   postgres:
     image: postgres:18.6-bookworm@sha256:1c59e2c3c818eaa0f0628f695b36e7c9e362d6b219b36a54a32df645cbd7e1af
+    entrypoint: ["bash", "/usr/local/bin/caliburn-postgres.sh"]
+    command: ["postgres"]
     environment:
       POSTGRES_USER: caliburn
       POSTGRES_DB: caliburn
-      POSTGRES_PASSWORD: ${CALIBURN_POSTGRES_PASSWORD:?Set a URL-safe database password}
+      POSTGRES_PASSWORD: ${CALIBURN_POSTGRES_PASSWORD:-}
     ports:
       - "127.0.0.1:${CALIBURN_POSTGRES_PORT:-55441}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql
+      - postgres_credentials:/run/caliburn
+      - ./docker/postgres-start.sh:/usr/local/bin/caliburn-postgres.sh:ro
+      - ./docker/first-install.sql:/docker-entrypoint-initdb.d/caliburn.sql:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "caliburn", "-d", "caliburn"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "caliburn", "-d", "caliburn"]
       interval: 5s
       timeout: 5s
       retries: 12
@@ -44,9 +49,12 @@ services:
       - path: ${CALIBURN_APP_ENV_FILE:-./.local/app.env}
         required: false
     environment:
-      CALIBURN_REBUILD_DATABASE_URL: postgresql+psycopg://caliburn:${CALIBURN_POSTGRES_PASSWORD:?Set a URL-safe database password}@postgres:5432/caliburn
+      CALIBURN_POSTGRES_PASSWORD: ${CALIBURN_POSTGRES_PASSWORD:-}
+      CALIBURN_POSTGRES_PASSWORD_FILE: /run/caliburn/postgres-password
+      CALIBURN_QUICKSTART_OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       CALIBURN_REBUILD_REFERENCE_CONFIG: /opt/caliburn/reference.json
     volumes:
+      - postgres_credentials:/run/caliburn:ro
       - type: bind
         source: ${CALIBURN_LOCAL_DIRECTORY:-./.local}
         target: /opt/caliburn/local
@@ -91,4 +99,5 @@ services:
 
 volumes:
   postgres_data:
+  postgres_credentials:
   qdrant_data:

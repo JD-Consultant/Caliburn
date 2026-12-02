@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 uv sync --project apps/backend --locked --extra local-models
 ```
 
-Node 使用根唯一 `pnpm-lock.yaml`，Python 使用 `apps/backend/uv.lock`。公版模型權重與資料須事先備妥，安裝不代替索引建立。原生與 Docker 的設定檔、連線、PDF 資源及明示遷移見[原生開發](docs/operations/native-development.md)與[快速開始](docs/operations/getting-started.md)。
+Node 使用根唯一 `pnpm-lock.yaml`，Python 使用 `apps/backend/uv.lock`。公版模型權重與資料須事先備妥，安裝不代替索引建立。原生與 Docker 的設定檔、連線、PDF 資源及資料庫初始化見[原生開發](docs/operations/native-development.md)與[快速開始](docs/operations/getting-started.md)。
 
 ## 日常開發
 
@@ -38,7 +38,7 @@ pnpm build
 pnpm start
 ```
 
-明示資料遷移用 `pnpm app:migrate`；首次啟用官方 Checkpoint 另加 `--with-checkpoints`。啟動不自動遷移或恢復模型工作。Docker 啟停與更新沿[操作手冊](docs/operations/README.md)。
+原生開發先用 `pnpm app:migrate` 遷移資料庫，首次啟用官方 Checkpoint 另加 `--with-checkpoints`。Docker Compose 首次啟動會初始化全新資料庫，更新既有資料庫時依[操作手冊](docs/operations/README.md#更新與備份)執行遷移。需要接續中斷的訪談時，由操作者在工作區恢復該輪。
 
 ## 程式規範
 

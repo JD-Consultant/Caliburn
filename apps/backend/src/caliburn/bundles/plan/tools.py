@@ -23,26 +23,18 @@ _DIFF_GUIDANCE = """正文 V4A；輸入與修改後正文各最多 16,000 字元
 每個 hunk 以獨立一行 @@ 開始；正文行以 + 新增、- 刪除、一個空白保留上下文。
 各 hunk 按原文先後排列，全部對同一份原文定位。
 不要數字行號、檔名、檔案 wrapper 或 Markdown 圍欄。刪除行及上下文須對應目前正文；
-Markdown 清單的刪除行以 -- 開頭，新增行以 +- 開頭。保留未受影響方向與未知。
+Markdown 清單的刪除行以 -- 開頭，新增行以 +- 開頭。
 以下為解碼後的實際換行；請換成目前計畫的真實內容。
 空正文建立（結尾控制行 *** End of File 不帶前綴）：
 @@
 +## 目前焦點
-+釐清盤點中，本人負責的分工與交接。
-+
-+## 工作方向
-+- 收貨：日常流程已入稿；特殊條件尚未探索。
-+- 盤點：本人分工與交接尚未釐清。
-+- 新人帶教：已知有這項工作，尚未深入本人範圍。
++- 盤點：待釐清交接。
 *** End of File
 局部修改：
 @@
  ## 目前焦點
--釐清盤點中，本人負責的分工與交接。
-+釐清新人帶教中，本人負責的判斷與交接。
-@@
--- 盤點：本人分工與交接尚未釐清。
-+- 盤點：本人分工與交接已清楚，待整理進 JD 並核對相關職責與目的。"""
+-- 盤點：待釐清交接。
++- 盤點：已釐清交接，待入稿。"""
 
 _PATCH_REPAIRS = {
     "invalid_patch": ("diff 不是有效正文 V4A。", "依 diff 欄位格式修正後重試。"),
@@ -92,11 +84,10 @@ def _result(content: str, *, version: int, call_id: str | None) -> Command[objec
 async def read_interview_plan(
     runtime: ToolRuntime[AgentContext, PlanToolState],
 ) -> Command[object]:
-    """讀取目前完整 Markdown 工作計畫，供補回正文或確認目前內容時使用。
+    """未見目前 Plan 正文或需核對最新內容時使用。傳 {}，回完整 Markdown 正文。
 
-    預載 consultant_interview_plan 的 plan、讀回的 plan 與 edit_interview_plan
-    修改的是同一份計畫。回傳 plan 表示這次讀取時的正文；
-    null 為尚無正文，空字串為空正文，皆不表示沒有未完工作。
+    回傳 plan 與預載 consultant_interview_plan 的 plan 是同一份工作計畫。
+    null 表示尚無正文，空字串表示正文為空。兩者都無法判定工作是否完成。
     """
     queries = runtime.context.services.require(PLAN_QUERIES)
     plan = await asyncio.to_thread(
@@ -117,13 +108,12 @@ async def edit_interview_plan(
     ],
     runtime: ToolRuntime[AgentContext, PlanToolState],
 ) -> Command[object]:
-    """以正文 V4A diff 修改目前工作計畫；整份修改全成或全拒。
+    """用 V4A diff 更新目前 Plan，整次修改全成或全拒。正文沒有變動時沿用現有版本。
 
-    以已提供的計畫、read_interview_plan 正文及後續成功 diff 為基底；
-    null 或空字串可按空正文建立。
-    updated 表示本次修改已保存，回傳實際 unified diff（不可原樣作下次 V4A 輸入）；
-    unchanged 表示本次正文未變。後續依修改後內容接續並回報，
-    需要完整目前正文時呼叫 read_interview_plan。
+    以預載或讀回的正文套用後續成功變更作為底稿。null 或空字串可按空正文建立。
+    updated 表示修改已保存，附實際 unified diff，不能原樣當成下次 V4A 輸入。
+    unchanged 表示正文未變。
+    status=rejected 時依 next_action 處理；target_stale 須先讀目前 Plan。
     """
     expected_version = runtime.state["plan_version"]
     if expected_version is None:

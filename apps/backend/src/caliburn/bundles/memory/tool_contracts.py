@@ -37,7 +37,19 @@ class CreateContent(EmptyArguments):
 
 
 class CreateSituation(CreateContent):
-    interview_references: list[MessageReference]
+    title: Text = Field(
+        description="供選讀的篇名。用已知的動作與對象命名；只知道一項時就用那一項，勿猜分工。"
+    )
+    description: Text = Field(
+        description="與篇名一起顯示。用已交代的情況或進度區分相近篇目，保留原有的分工與確定程度。"
+    )
+    body: Text = Field(
+        description="把與本篇有關的問答整理成可單獨讀懂的經過，保留全部細節、分工與仍待釐清之處。"
+        "另一項工作請另建或更新其篇目；正文的小標不會出現在目錄。數值連同計量對象、單位與適用範圍一起寫。"
+    )
+    interview_references: list[MessageReference] = Field(
+        description="支持本篇的原話 ref。簡答須合讀前問時，列兩則。無來源傳 []。"
+    )
 
 
 class CreateUnderstanding(CreateContent):

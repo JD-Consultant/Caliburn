@@ -71,6 +71,21 @@ def test_disabling_manual_changes_preserves_tools_and_turn_capture() -> None:
     assert any(plugin.on_turn_cancel for plugin in selected)
 
 
+def test_jd_field_guidance_reaches_consultant_only_with_jd_prompt() -> None:
+    consultant = BundleConfig("caliburn.bundles.consultant")
+    jd = BundleConfig("caliburn.bundles.job_description")
+
+    consultant_instructions = request_for(load_plugins((consultant,)))["instructions"]
+    combined_instructions = request_for(load_plugins((consultant, jd)))["instructions"]
+
+    assert consultant_instructions is not None
+    assert combined_instructions is not None
+    heading = "### 欄位與工作粒度"
+    assert heading not in consultant_instructions
+    assert combined_instructions.count(heading) == 1
+    assert "你是 Caliburn 的職務顧問。" in combined_instructions
+
+
 @pytest.mark.parametrize(
     ("selected", "required"),
     [

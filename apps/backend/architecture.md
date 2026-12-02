@@ -26,7 +26,7 @@
 
 ### 程序與技術
 
-![Caliburn 應用與資料容器](../../docs/diagrams/system/deployment.png)
+![Caliburn Web 應用與資料儲存](../../docs/diagrams/system/deployment.png)
 
 [放大 SVG](../../docs/diagrams/system/deployment.svg) · [圖源](../../docs/diagrams/system/deployment.mmd)
 
@@ -271,7 +271,7 @@ Memory 背景整理沿選後 Plugin 提供的 `MEMORY_COORDINATOR_FACTORY` 接�
 | `execute_tool` | 當步下一個尚未完成的 function call | 同 call 的工具結果接回 request；一起套用插件 channel 更新 |
 | `finish_turn` | 全部正常輪尾 Hook 已成功 | `turn_completed=True`，保留換圖後可判別的完成證據 |
 
-`execute_tool` 每次只執行一個工具，按模型回傳順序循環；不是把整批並行交給 ToolNode。所有工具完成後才進步末 Hook。有工具即先完成工具並續模型；無工具且只有 commentary 仍續步；最終文字／refusal 符合結束政策才結束本輪。串流的 `response.completed` 是單次 API 回覆完成，不單獨代表整輪完成。
+`execute_tool` 依序執行同一批工具，把每項結果接回原呼叫。即使模型在同一步附上 `final_answer`，Core 仍會在整批完成後把結果送回模型。模型可據此繼續使用工具，或在沒有工具呼叫的步驟給出最終答覆。串流的 `response.completed` 表示單次模型請求完成，整輪交付以 `finish_turn` 為準。[OpenAI Agents SDK 的預設工具流程](https://openai.github.io/openai-agents-python/agents/#tool-use-behavior)
 
 四槽為 `on_turn_start`、`before_model_step`、`after_model_step`、`on_turn_end`。前兩槽可整理工作 request；後兩槽處理插件狀態與後續流程。它們不是 `finally`，失敗或取消不保證執行；連線與資源清理仍用 context manager／finally。
 

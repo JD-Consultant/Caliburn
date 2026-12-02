@@ -1,0 +1,42 @@
+---
+config:
+  theme: neutral
+  look: classic
+  markdownAutoWrap: false
+  themeVariables:
+    fontFamily: Microsoft JhengHei, Noto Sans CJK TC, sans-serif
+    fontSize: 16px
+  flowchart:
+    wrappingWidth: 205
+    nodeSpacing: 22
+    rankSpacing: 34
+    padding: 14
+---
+%% title: Caliburn｜系統模組分工
+%% legend: 外框表示功能與程式的歸屬。前端按使用者功能分組，後端按程式責任分組。
+flowchart TB
+  subgraph system["Caliburn 應用程式"]
+    direction TB
+    subgraph frontend["前端 Web · React／TypeScript"]
+      direction LR
+      workspaces["<b>工作區</b><br/>建立職務檔案<br/>瀏覽與管理工作區"]
+      interview["<b>訪談與問答</b><br/>與 AI 顧問對話<br/>回答提問、查執行紀錄"]
+      jd["<b>職務說明書（JD）</b><br/>編修內容、查來源<br/>比較版本、匯出 PDF"]
+      analysis["<b>工作記憶與計畫</b><br/>查看已發布的 Memory<br/>查看顧問工作計畫"]
+      workspaces ~~~ interview ~~~ jd ~~~ analysis
+    end
+    subgraph backend["後端 · 單一 Python／FastAPI 應用"]
+      direction LR
+      host["<b>Host／API</b><br/>提供 Web 與 API<br/>載入設定、組裝模組"]
+      modules["<b>業務模組</b><br/>訪談、JD、Memory 等<br/>管理資料、版本與規則"]
+      agent["<b>Agent 模組</b><br/>執行模型與工具<br/>串流、保存點與恢復"]
+      plugins["<b>Bundle／Plugin</b><br/>提供顧問提示與工具<br/>組裝模型上下文"]
+      host ~~~ modules ~~~ agent ~~~ plugins
+    end
+    frontend ~~~ backend
+  end
+  classDef block fill:#ffffff,stroke:#7e96ac,color:#182b3a
+  class workspaces,interview,jd,analysis,host,modules,agent,plugins block
+  style system fill:#ffffff,stroke:#8ea1b3
+  style frontend fill:#edf4fa,stroke:#8ea1b3
+  style backend fill:#edf4fa,stroke:#8ea1b3

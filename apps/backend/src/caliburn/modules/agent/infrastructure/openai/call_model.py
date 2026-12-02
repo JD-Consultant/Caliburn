@@ -7,7 +7,7 @@ from typing import Any, Literal, cast
 
 from langgraph.runtime import ExecutionInfo, Runtime
 from openai import APIConnectionError, APIError, AsyncOpenAI
-from openai.types.responses import ParsedResponse, Response
+from openai.types.responses import ParsedResponse, Response, ResponseOutputMessage
 from openai.types.responses.response_input_param import ResponseInputParam
 
 from caliburn.modules.agent.infrastructure.diagnostics import log_failure
@@ -26,7 +26,7 @@ class ModelResponseError(RuntimeError):
         self.response = response
 
 
-def validate_response(response: ParsedResponse[None]) -> None:
+def validate_response(response: Response) -> None:
     """提交前驗證 terminal；conditional edge 不可在已提交更新後才失敗。"""
     if response.status != "completed" or response.error or response.incomplete_details:
         raise ModelResponseError(response)
@@ -48,12 +48,15 @@ def validate_response(response: ParsedResponse[None]) -> None:
         or messages[-1].role != "assistant"
     ):
         raise ValueError("Response requires a complete assistant message")
-    message = messages[-1]
-    if not any(
+    if not _has_content(messages[-1]):
+        raise ValueError("Response requires nonempty assistant content")
+
+
+def _has_content(message: ResponseOutputMessage) -> bool:
+    return any(
         part.text.strip() if part.type == "output_text" else part.refusal.strip()
         for part in message.content
-    ):
-        raise ValueError("Response requires nonempty assistant content")
+    )
 
 
 def classify_model_response(
@@ -65,6 +68,21 @@ def classify_model_response(
         return "tools"
     messages = [item for item in response.output if item.type == "message"]
     return "continue" if messages[-1].phase == "commentary" else "finish"
+
+
+def has_legacy_tool_final(response: Response) -> bool:
+    """舊版混合回覆只採用最後一則明確且唯一的最終訊息。"""
+    messages = [item for item in response.output if item.type == "message"]
+    if not messages:
+        return False
+    last = messages[-1]
+    return (
+        last.phase == "final_answer"
+        and last.role == "assistant"
+        and last.status == "completed"
+        and _has_content(last)
+        and all(item.phase == "commentary" for item in messages[:-1])
+    )
 
 
 logger = logging.getLogger(__name__)

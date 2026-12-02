@@ -18,20 +18,20 @@
 
 Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `ReferenceSearch`）、`REFERENCE_RUNNER`（公開 `SearchRunner`）及 `REFERENCE_IDS`（共用 `ModelReferences`）。Bundle 不建立模型、Qdrant client、worker 或短碼儲存。搜尋共用 Host 的有界執行席位；取消仍等待真正推論收束，資源關閉由 Host 負責。一般來源讀取及短碼操作在線程執行，不阻塞事件迴圈；讀取不載入 embedding／reranker。
 
-`create_bundle` 提供名為 `job_reference` 的單一 Plugin，攜帶提示與兩個工具；啟停顆粒度是這個 Plugin。它只依賴三個具名服務，不依賴特定 Interview、JD 或 Memory Bundle；服務缺漏由組裝時的 required-services 檢查拒絕。
+`create_bundle` 提供名為 `job_reference` 的單一 Plugin，攜帶提示與兩個工具。搜尋另透過 Host 已綁定的 `INTERVIEW_QUERIES` 取得訪談。讀既有訪談只需要模組查詢服務。若要在搜尋時包含本輪新發話，需啟用 Interview 的保存 Plugin。
 
 ## 模型可見契約
 
 | 工具 | 模型參數與結果 |
 |---|---|
-| `search_occupation_references` | 只填 `query`，保留原文，非空且最多 12,000 字元。固定最多五份完整已解析任務目錄；不回相似度或檢索政策。 |
+| `search_occupation_references` | 傳 `{}`。系統依目前 Workspace 的有效訪談順序串接已保存的員工發話與實際作答，排除開場、顧問發話及略過。最多五份候選，每份含職位概述、整體級別及全部已解析任務的導覽與定位。 |
 | `read_occupation_reference` | `reference_id` 為已提供的 `occupation_<正整數>` 短碼，與 `task_id` 都必填；`task_id=null` 直接回整份目錄，指定來源內定位則回完整任務群組及 O/P/K/S。 |
 
 工具 Schema 拒絕額外欄位，`ToolRuntime` 與 Workspace 不屬於模型參數。搜尋回 `{"references":[...]}`；讀目錄直接回一個公版物件，讀任務直接回一個任務物件。目錄列出全部已解析任務群組，任務內容保留全部名稱、多個職能區塊、原件級別及 O/P/K/S（工作產出／行為指標／知識／技能）；null 和空陣列不補造為已知值，職能級別不是員工評分。
 
-模型回傳沿模組同一清洗規則整理正文：接合排版斷行、移除結構編號與重複前綴，保留原文、數字、限制及註號。目錄另含職業分類 `category`、整體級別 `ocs_level`、工作態度 `attitudes`；目錄與任務皆帶回同份來源完整 `notes`（先決條件與補充註解），不推測每則註解只適用於哪項任務。缺漏內容不補造，未知級別保留 null。
+模型回傳沿模組同一清洗規則整理正文，接合排版斷行、移除結構編號與重複前綴，保留原文、數字、限制及註號。職業分類 `category` 與工作態度 `attitudes` 可按需讀完整目錄。完整目錄與任務詳情皆含同份來源的 `notes`（先決條件與補充註解）。缺漏內容不補造，未知級別保留 null。
 
-`reference_id`、`source_sha256`、`source_file`、`ocs_code` 與任務／單元座標維持原定位；正文的 name／text 條目不再附結構 code。這是供模型查漏的清洗投影，不是完整原文件，也不等同索引的整份清洗 JSON。模組仍保存原始 UTF-8；HTTP 維持其原始來源欄位投影。搜尋分數及檢索政策保留於模組／HTTP，Bundle 不將其交給模型。
+搜尋候選以 `reference_id`、`ocs_code` 與任務／單元座標定位。來源雜湊 `source_sha256` 由完整目錄或任務詳情提供，來源檔名 `source_file` 由完整目錄提供。正文的 name／text 條目沿清洗規則呈現。模組仍保存原始 UTF-8，HTTP 維持其原始來源欄位投影。搜尋分數及檢索政策由模組／HTTP 提供。
 
 ## 短碼提交與來源回讀
 
@@ -53,6 +53,6 @@ Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `Re
 
 已知輸入、來源、索引或依賴錯誤回安全的 `status/code/message/next_action`；未知錯誤沿正式失敗路徑傳遞，不能當空候選。工具結果沿 Agent 既有模型請求及 Checkpoint 保存。停用 Bundle 不影響公版 HTTP、來源或索引維護。
 
-已啟用此 Bundle 的部署在切換工具回傳形狀時，須將其 Agent 配置的 `resume_version` 改為新的恢復契約版本，再重啟載入；未完成輪次不能沿舊版本直接套用新工具。不使用此 Bundle 的配置不因本 Bundle 變更而自動改版。
+部署改用無參數搜尋或精簡候選投影時，須在重啟前更新 Agent 配置的 `resume_version`。公版 HTTP 搜尋仍接收 `query`。
 
-只有成功搜尋的空 `references` 表示本次沒有候選；`read_limit_exceeded`、索引不相容與服務不可用都不等於空結果或已讀。具體錯誤映射及不截斷規則沿 [errors.py](errors.py)。恢復使用 Agent 已保存的工具輸出及既有短碼；沒有保存完成的工具呼叫是否重做由 Agent 決定，本 Bundle 不提供 exactly-once 保證或公版專用恢復流程。
+只有成功搜尋的空 `references` 表示本次沒有候選。尚無員工內容時回 `no_employee_interview`。訪談合併後超過 12,000 字元時回 `reference_query_invalid`，模型可繼續訪談。字元範圍內仍受現有檢索模型的 token 容量限制。其他拒絕與工具輸出容量規則見 [errors.py](errors.py)。恢復沿用已保存的工具結果與既有短碼，未保存完成的呼叫沿 Agent 的重做規則處理。

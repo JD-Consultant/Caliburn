@@ -34,8 +34,8 @@ def rejection(code: str, message: str, next_action: str) -> str:
 def invalid_search_arguments(error: ValidationError | ValidationErrorV1) -> str:
     return rejection(
         "invalid_arguments",
-        "query 或搜尋欄位不合法，本次未執行搜尋。",
-        "只填非空 query，最多 12,000 字元；使用本人已確認的主要工作，不填其他參數。",
+        "搜尋工具不接受參數，本次未執行搜尋。",
+        "以 {} 呼叫，系統會使用已保存的員工訪談。",
     )
 
 
@@ -82,7 +82,7 @@ def reference_errors() -> Iterator[None]:
             rejection(
                 "reference_query_invalid",
                 "公版服務拒絕本次查詢。",
-                "核對 query 的非空、長度與服務限制，保留本人已確認的主要工作脈絡。",
+                "請依員工說明繼續訪談，由 App 檢查查詢容量與服務限制。",
             )
         ) from error
     except ReferenceProviderError as error:

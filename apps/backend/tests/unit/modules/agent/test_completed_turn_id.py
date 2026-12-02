@@ -54,6 +54,10 @@ def snapshot(values: dict[str, object]) -> StateSnapshot:
         },
         {
             "turn_completed": True,
+            "model_response": response(response_payload([call(), message()])),
+        },
+        {
+            "turn_completed": True,
             "model_response": response(response_payload([message("commentary")])),
         },
         {
@@ -61,7 +65,13 @@ def snapshot(values: dict[str, object]) -> StateSnapshot:
             "model_response": response(response_payload(status="incomplete")),
         },
     ],
-    ids=["missing-completion-marker", "tool-call", "commentary", "incomplete"],
+    ids=[
+        "missing-completion-marker",
+        "tool-call",
+        "legacy-unverified-tools",
+        "commentary",
+        "incomplete",
+    ],
 )
 def test_previous_completed_turn_skips_nonfinal_snapshots(
     monkeypatch: pytest.MonkeyPatch, values: dict[str, object]

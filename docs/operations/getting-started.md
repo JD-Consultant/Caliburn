@@ -1,60 +1,71 @@
 # 第一次使用 Caliburn
 
-本頁使用 Docker 啟動單一應用程式、PostgreSQL 與 Qdrant，資料保存於 Compose 管理的 named volumes。只有 Agent 使用模型的能力依配置啟用，公版模組與資料服務屬標準部署。
+用 Docker 在自己的電腦開啟 Caliburn，先試下載一份 PDF。要讓 AI 訪談員工，再設定 OpenAI API 金鑰。以下指令在同一個終端機執行，適用於 PowerShell、macOS 和 Linux。
 
 ## 1. 準備環境與設定
 
-安裝可執行 Linux containers 的 Docker 與 Docker Compose，取得本專案後進入 repository 根目錄。以下命令用於首次尚無設定檔的 checkout：
+安裝 Git，並啟動可執行 Linux 容器的 Docker。執行 `docker compose version` 確認 Compose 版本為 2.24.0 以上。Windows 和 macOS 可用 Docker Desktop，Linux 也可用 Docker Engine 加 Compose 外掛。[Docker 安裝說明](https://docs.docker.com/compose/install/)
 
-```powershell
-Copy-Item .env.compose.example .env
-New-Item -ItemType Directory -Force .local
+下載專案後，複製範例設定檔並建立放置本機設定的資料夾。
+
+```sh
+git clone https://github.com/JD-Consultant/Caliburn.git
+cd Caliburn
+cp .env.compose.example .env
+mkdir .local
 ```
 
-編輯根 `.env`，將 `CALIBURN_POSTGRES_PASSWORD` 換成自己的資料庫密碼，使用 URL-safe 字元。此檔供 Compose 插值；不要把密碼提交 Git。完整可調項見 [.env.compose.example](../../.env.compose.example)。
-
-預設只綁本機：應用 `8101`、PostgreSQL `55441`、Qdrant `6335`。Compose 專案名為 `caliburn-rebuild`，啟停與更新須使用同一專案名以存取既有 volumes。
+用文字編輯器開啟專案根目錄的 `.env`，把 `CALIBURN_POSTGRES_PASSWORD` 的範例值換成自己的密碼並儲存。這個密碼也用在連線網址裡，建議只用英文字母、數字、連字號或底線。預設只有本機可以連線，應用程式使用 `8101`、PostgreSQL 使用 `55441`、Qdrant 使用 `6335`。如果連接埠已被占用，可在同一份檔案改對應的值。[設定範例](../../.env.compose.example)
 
 ## 2. 建置、初始化與啟動
 
-```powershell
-docker compose build app
-docker compose up -d --wait postgres qdrant
-docker compose run --rm app python -m caliburn.migrate upgrade head
+在有 `compose.yaml` 的專案根目錄依序執行。第一行會建置應用程式、啟動 PostgreSQL 與 Qdrant，再建立資料表。第一次需要網路下載映像檔、鎖定版本的套件，以及 PDF 使用的 Chromium 和中文字型。
+
+```sh
+docker compose run --rm --build app python -m caliburn.migrate upgrade head
 docker compose up -d --wait
-docker compose ps
 ```
 
-依序建置映像、啟動資料服務、明示遷移業務 Schema，再啟動應用。日常啟動不自動遷移。首次 build 會安裝鎖定套件、PDF 用的 Chromium 與字型；不下載公版模型權重或外部語料。
+1. 開啟 [Caliburn](http://127.0.0.1:8101)，在「職務檔案」選「建立工作區」。
+2. 輸入測試用的受訪者姓名，選「建立並開啟」。
+3. 在「職務說明書」選「下載 PDF」圖示。窄螢幕先切到「JD」分頁。開啟下載的 `job-description.pdf`，新工作區的 JD 欄位尚未填寫。
 
-開啟 [Caliburn](http://127.0.0.1:8101)。可先建立檔案、人工編修 JD、查看歷史及匯出 PDF。健康入口是 [/api/health](http://127.0.0.1:8101/api/health)，API 文件位於 [/api/docs](http://127.0.0.1:8101/api/docs)。健康成功不代表公版索引、模型權重或 Agent 已就緒。
+沒有啟用 AI 時，網頁訪談與 JD 編修目前無法使用，仍可開啟工作區和下載已儲存的 JD。若網頁打不開，用 `docker compose ps` 查看三個服務的狀態，或用 `docker compose logs --tail 100 app` 查應用程式的啟動訊息。使用預設連接埠時也可開啟[健康檢查](http://127.0.0.1:8101/api/health)或 [API 文件](http://127.0.0.1:8101/api/docs)。
+
+用完可執行 `docker compose stop`。資料留在 Docker 管理的儲存空間。下次在同一個專案目錄執行 `docker compose up -d --wait` 即可，請沿用預設專案名稱 `caliburn-rebuild`。
 
 ## 3. 啟用 AI 訪談
 
-將 [Agent 範例](../../apps/backend/agent.example.json)複製為根 `.local/agent.json`，依需要選擇 Bundle／Plugin。建立 `.local/app.env`，設定：
+準備能使用範例所選模型的 OpenAI API 金鑰。送出訪談後，顧問會將回答及撰稿所需的工作資料傳至 OpenAI，模型呼叫會依帳戶方案計費。[管理 OpenAI API 金鑰](https://platform.openai.com/api-keys)
+
+先從專案根目錄複製顧問設定。
+
+```sh
+cp apps/backend/agent.example.json .local/agent.json
+```
+
+用文字編輯器新增 `.local/app.env`，貼上這三行，只將 `YOUR_OPENAI_API_KEY` 換成你的金鑰。保留第二行的 `${CALIBURN_POSTGRES_PASSWORD}`，Compose 會帶入根目錄 `.env` 的密碼。請將金鑰留在本機，不要寫入顧問設定或提交到 Git。
 
 ```dotenv
 CALIBURN_REBUILD_AGENT_CONFIG=/opt/caliburn/local/agent.json
-CALIBURN_REBUILD_AGENT_CHECKPOINT_CONNINFO=postgresql://caliburn:YOUR_URL_SAFE_PASSWORD@postgres:5432/caliburn?options=-csearch_path%3Dagent_checkpoints
+CALIBURN_REBUILD_AGENT_CHECKPOINT_CONNINFO=postgresql://caliburn:${CALIBURN_POSTGRES_PASSWORD}@postgres:5432/caliburn?options=-csearch_path%3Dagent_checkpoints
 OPENAI_API_KEY=YOUR_OPENAI_API_KEY
 ```
 
-密碼須與根 `.env` 相同；`app.env` 由容器讀取，不會自動展開另一檔的變數。機密只放程序環境，Agent JSON 只放非秘密的模型與 Plugin 設定。模型請求會將必要工作資料外送至配置的 provider。
+以下指令會建立保存訪談進度的資料表，並重新啟動應用程式以載入設定。
 
-首次啟用 Agent 時先建立範例連線指定的專用 schema，再明示初始化官方 Checkpoint，最後重建應用容器以載入設定：
-
-```powershell
-docker compose exec postgres psql -U caliburn -d caliburn -c 'CREATE SCHEMA IF NOT EXISTS agent_checkpoints'
+```sh
+docker compose exec postgres psql -U caliburn -d caliburn -c "CREATE SCHEMA IF NOT EXISTS agent_checkpoints"
 docker compose run --rm app python -m caliburn.migrate upgrade head --with-checkpoints
-docker compose up -d --force-recreate app
+docker compose up -d --force-recreate --no-deps --wait app
 ```
 
-Plugin 可分別選取，必要依賴缺漏會拒絕啟動，不自動補開；詳細配置與恢復相容版本見 [Agent](../../apps/backend/src/caliburn/modules/agent/README.md#明示設定)。未啟用 Agent 不會自動呼叫模型。
+重新整理工作區，在「訪談」輸入一件平常負責的事並送出，收到顧問回應後即可繼續。訪談回合結束後，也可以在「職務說明書」修改欄位、儲存，再下載 PDF。範例使用的模型和插件列在本機的 `.local/agent.json`。若要更換模型，請確認帳戶權限以及新模型支援的推理等級與輸出上限。[顧問設定範例](../../apps/backend/agent.example.json) · [顧問設定](../../apps/backend/src/caliburn/modules/agent/README.md#明示設定)
 
 ## 4. 準備公版檢索
 
-公版模組已隨應用組裝，預設配置為 [docker/reference.json](../../docker/reference.json)。搜尋需要既有 Hugging Face cache 放在根 `.local/models`，以及與配置相符、已完成建置的 Qdrant collection。缺少資源會回不可用，不會自動下載權重或建索引。
+想讓顧問參考職能基準時，需自行取得可用的來源 PDF 或符合規格的 OCS JSON，並準備固定版本的 BGE-M3、BGE-reranker-v2-m3 模型權重。按預設設定將權重快取放在 `.local/models`，用選好的來源建立 `occupation_references_selected` Qdrant 索引並確認已就緒。一般訪談可以先開始，安裝過程不會下載公版資料或權重，也不會建立索引。[來源與索引準備步驟](rag.md) · [Docker 公版設定](../../docker/reference.json)
 
-來源轉換、權重版本、建新索引與配置切換見[公版維護](rag.md)。完成這些準備後，選取 Job Reference Plugin 的顧問即可查找公版；公版線索仍須經員工確認。
+顧問設定範例已選取 `job_reference` 插件。可在第一次啟用前移除 `.local/agent.json` 中的 `caliburn.bundles.job_reference` 項目，暫時隱藏公版查讀工具。
 
-日常啟停、更新、備份與排錯見[操作手冊](README.md)，修改程式見[原生開發](native-development.md)。
+更新與備份請見[操作手冊](README.md)，直接在本機修改程式請見[原生開發](native-development.md)。

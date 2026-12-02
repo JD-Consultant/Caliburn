@@ -1,5 +1,6 @@
 """完整訊息與有序訪談的不可變讀取結果。"""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
@@ -15,6 +16,8 @@ from caliburn.modules.interview.domain.models.message_content import (
     Question,
     TextContent,
 )
+
+_SKIPPED_ANSWER_TEXT = "略過"
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +40,16 @@ class TranscriptMessage:
     kind: MessageKind
     text: str
     reply_to_message_id: UUID | None
+
+
+def employee_statements(messages: Iterable[TranscriptMessage]) -> tuple[str, ...]:
+    """取員工發話與實際作答，沿用訪談次序。"""
+    return tuple(
+        message.text
+        for message in messages
+        if message.speaker == "employee"
+        and not (message.kind == "answer" and message.text == _SKIPPED_ANSWER_TEXT)
+    )
 
 
 def message_view(turn_id: UUID, message: InterviewMessage) -> MessageView:
@@ -78,7 +91,7 @@ def transcript_message(
             parts.append("選擇：" + "、".join(labels))
         if answer.custom is not None:
             parts.append("自填：" + answer.custom)
-        text = "\n".join(parts) if parts else "略過"
+        text = "\n".join(parts) if parts else _SKIPPED_ANSWER_TEXT
     return TranscriptMessage(
         message_id=message.message_id,
         turn_id=message.turn_id,

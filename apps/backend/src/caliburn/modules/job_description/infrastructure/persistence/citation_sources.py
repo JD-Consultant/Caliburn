@@ -9,7 +9,11 @@ from caliburn.modules.interview.infrastructure.persistence.public_queries import
     interview_source_position,
     read_interview_sources,
 )
+from caliburn.modules.job_description.application.citation_changes import (
+    read_fixed_memory_citation,
+)
 from caliburn.modules.job_description.application.citation_sources import (
+    CitationInterviewContext,
     CitationSourceView,
 )
 from caliburn.modules.job_description.application.errors import (
@@ -25,7 +29,6 @@ from caliburn.modules.job_description.domain.models.citation import (
 from caliburn.modules.memory.application.errors import (
     MemoryDataError,
     MemoryQueryError,
-    MemoryVersionNotFoundError,
 )
 from caliburn.modules.memory.infrastructure.persistence.queries import (
     SqlAlchemyMemoryQueries,
@@ -80,8 +83,16 @@ class SqlAlchemyCitationSources:
                 lock_turns=False,
             )
             if found:
+                message = found[0].message
                 return CitationSourceView(
-                    source=source, availability="available", text=found[0].message.text
+                    source=source,
+                    availability="available",
+                    text=message.text,
+                    interview=CitationInterviewContext(
+                        speaker=message.speaker,
+                        message_kind=message.kind,
+                        reply_to_message_id=message.reply_to_message_id,
+                    ),
                 )
             if (
                 interview_source_position(
@@ -93,20 +104,8 @@ class SqlAlchemyCitationSources:
             ):
                 raise CitationSourceDataError("固定訪談來源已遺失")
             return CitationSourceView(source=source, availability="unavailable")
-        try:
-            snapshot = self._memory.get_published(
-                workspace_id=source.workspace_id,
-                published_version=source.published_version,
-            )
-        except MemoryVersionNotFoundError as error:
-            raise CitationSourceDataError("固定 Memory 發布版已遺失") from error
-        item = (
-            next((item for item in snapshot.items if item.id == source.item_id), None)
-            if snapshot
-            else None
-        )
-        if item is None:
-            raise CitationSourceDataError("固定 Memory 項目已遺失")
+        memory = read_fixed_memory_citation(source=source, queries=self._memory)
+        item = memory.item
         return CitationSourceView(
             source=source,
             availability="available",
@@ -114,6 +113,7 @@ class SqlAlchemyCitationSources:
             text=item.content.body,
             changed_version=item.changed_version,
             item_kind=item.kind,
+            memory=memory,
         )
 
 

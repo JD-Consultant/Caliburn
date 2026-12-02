@@ -2,11 +2,13 @@
 
 import asyncio
 import json
+from dataclasses import replace
 from typing import Any
 from unittest.mock import Mock
 from uuid import UUID
 
 import pytest
+from langchain_core.messages import ToolMessage
 from langchain_core.utils.function_calling import convert_to_openai_function
 from langgraph.prebuilt import ToolRuntime
 from pydantic import ValidationError
@@ -41,16 +43,17 @@ async def invoke(
     query: dict[str, object],
     *,
     sources: tuple[TranscriptMessage, ...] = SOURCES,
+    refs: dict[UUID, str] = REFS,
     error: Exception | None = None,
     limit: int = 24000,
 ) -> dict[str, Any]:
     # 靜態 I/O 回應只隔離 mapping 邊界；不實作另一套配號或解析規則。
     references = Mock(spec=ModelReferences)
     references.resolve_refs.return_value = {
-        ref: ReferenceTarget("message", message_id) for message_id, ref in REFS.items()
+        ref: ReferenceTarget("message", message_id) for message_id, ref in refs.items()
     }
     references.get_or_create_refs.return_value = {
-        ReferenceTarget("message", message_id): ref for message_id, ref in REFS.items()
+        ReferenceTarget("message", message_id): ref for message_id, ref in refs.items()
     }
     runtime = ToolRuntime(
         state={"workspace_id": WORKSPACE},
@@ -69,10 +72,20 @@ async def invoke(
         return sources
 
     tool = create_read_interview_tool(reader=reader, max_output_characters=limit)
-    output = await tool.ainvoke({"query": query, "runtime": runtime})
-    assert isinstance(output, str)
-    decoded = json.loads(output)
+    output = await tool.ainvoke(
+        {
+            "type": "tool_call",
+            "name": tool.name,
+            "id": "read",
+            "args": {"query": query, "runtime": runtime},
+        }
+    )
+    assert isinstance(output, ToolMessage) and isinstance(output.content, str)
+    decoded = json.loads(output.content)
     assert isinstance(decoded, dict)
+    assert output.status == (
+        "error" if decoded.get("status") == "rejected" else "success"
+    )
     return decoded
 
 
@@ -203,6 +216,74 @@ def test_single_message_over_limit_needs_application_action() -> None:
     assert "應用" in result["next_action"]
     assert "不要重試" in result["next_action"]
     assert "messages" not in result
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        {"kind": "range", "start_ref": "message_90", "end_ref": "message_7"},
+        {"kind": "messages", "refs": ["message_7", "message_90", "message_4"]},
+    ],
+)
+def test_split_suggestions_fit_when_two_complete_results_are_possible(
+    query: dict[str, object],
+) -> None:
+    # 最後一則單獨剛好可讀；按則數對半會把前一答也放在第二段。
+    sources = (*SOURCES[:2], replace(SOURCES[2], text='段落📖"\n' * 30))
+    original = asyncio.run(invoke(query, sources=sources))
+    last = asyncio.run(
+        invoke({"kind": "messages", "refs": ["message_7"]}, sources=sources)
+    )
+    limit = len(json.dumps(last, ensure_ascii=False))
+    rejected = asyncio.run(invoke(query, sources=sources, limit=limit))
+    assert rejected["code"] == "read_limit_exceeded"
+    suggestions = json.loads(rejected["next_action"].split("：", 1)[1])
+    assert len(suggestions) == 2
+    parts = []
+    for suggestion in suggestions:
+        assert suggestion["query"]["kind"] == query["kind"]
+        result = asyncio.run(invoke(suggestion["query"], sources=sources, limit=limit))
+        assert result.get("data_kind") == "interview"
+        parts.extend(result["messages"])
+    assert parts == original["messages"]
+
+
+@pytest.mark.parametrize("long_singleton", [False, True])
+def test_recursive_suggestions_need_only_three_ordered_leaves(
+    long_singleton: bool,
+) -> None:
+    # 前三則可合讀，後兩則各自成片。第四則過大時只能交由應用處理。
+    lengths = [0, 0, 20, 100 if long_singleton else 20, 20]
+    sources = tuple(
+        replace(SOURCES[-1], message_id=UUID(int=i + 30), text="文" + '中文📖"\n' * n)
+        for i, n in enumerate(lengths)
+    )
+    refs = {m.message_id: f"message_{10 + i}" for i, m in enumerate(sources)}
+    pending = [
+        ({"kind": "range", "start_ref": "message_10", "end_ref": "message_14"}, 0)
+    ]
+    seen = []
+    depths = []
+    oversized = []
+    while pending:
+        query, depth = pending.pop()
+        result = asyncio.run(invoke(dict(query), sources=sources, refs=refs, limit=500))
+        if result.get("code") == "read_limit_exceeded":
+            if query["start_ref"] == query["end_ref"]:
+                assert "應用調整讀取容量" in result["next_action"]
+                oversized.append(query["start_ref"])
+                seen.append(query["start_ref"])
+            else:
+                suggestions = json.loads(result["next_action"].split("：", 1)[1])
+                assert len(suggestions) == 2 and depth < len(sources)
+                pending.extend((s["query"], depth + 1) for s in reversed(suggestions))
+                continue
+        else:
+            seen.extend(row["ref"] for row in result["messages"])
+        depths.append(depth)
+    assert seen == list(refs.values())
+    assert oversized == (["message_13"] if long_singleton else [])
+    assert len(depths) == 3 and max(depths) == 2
 
 
 def test_bundle_can_provide_read_tool_without_recording_or_preload() -> None:

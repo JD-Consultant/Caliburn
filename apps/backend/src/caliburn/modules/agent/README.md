@@ -154,7 +154,7 @@ FastAPI lifespan 在啟動建立一份 AgentService，共用 Agent、模型 clie
 | `after_model_step` | 模型及整批工具正常完成後，包含已轉為結果的業務錯誤；只更新插件資料 |
 | `on_turn_end` | 最終回答所在步的後置接點成功後；只更新插件資料 |
 
-`begin_model_step` 先核上限，再把 `model_step` 加一、清除 `model_response` 並保存。步號從 1 開始；恢復同一步不加一。call_model 先確認成功、完整且符合支援協定的回應，再進路由。含工具先執行全批，經 after_model_step 再續步；無工具則依最後完整 assistant message 判斷：commentary 續步，final_answer 完成，未帶 phase 的非空文字／refusal 作相容出口。refusal 是內容型別，不凌駕 phase。
+`begin_model_step` 先核上限，再把 `model_step` 加一、清除 `model_response` 並保存。步號從 1 開始，恢復同一步沿用原步號。回應含工具呼叫時，Core 先依序完成整批工具，再將結果交給下一模型步，同一步的 `final_answer` 也適用這項規則。回應沒有工具呼叫時才按最後一則完整 assistant 訊息判斷：`commentary` 續步，非空的 `final_answer` 進入輪末處理。為相容舊模型，未帶 phase 的非空文字或 refusal 也可完成。已配置的 `after_model_step` 在輪末處理或下一模型步之前執行。
 
 四個接點各可展開多個 `PluginStep`，零步驟直接通過。普通 Hook 依登記成為 Node，compiled subgraph 直接掛入圖；條件 Edge 不另建工作 Node。後置接點屬正常流程，例外或取消不保證執行；資源清理仍用 finally／context manager。DeepSeek 的 step 也包模型與工具，但其 step/end 是 finally 紀錄，不能套成本案成功後置接點。[上游 Loop](https://github.com/deepseek-ai/deepseek-harness/blob/8bd073392eef6f54e921a093b95076248eb08cbb/packages/core/agent-loop/src/agent.ts#L326-L425)
 
@@ -181,6 +181,7 @@ Thread 是同 Agent＋Workspace 的保存範圍；Turn 是一次新輸入到完�
 | `turn_input` | 原始本輪輸入；先隨新輸入耐久保存，`__start__` 後套入 State；整輪不清除、不隨壓縮改寫 |
 | `model_request` | 唯一當輪 SDK 工作請求；插件選材料，Core 追加完整模型 output 與工具結果 |
 | `model_response` | 最近完整 SDK Response；新輸入帶 None，`__start__` 後套入 State，每步開始再清除 |
+| `tool_batch_status` | 舊版保存點的相容欄位，供查讀舊版已完成的輪次。若舊輪已排入輪末處理，恢復時接續原排程，以免重複寫入顧問答覆。新輪一律在工具執行後再請求模型。 |
 | `compaction_response` | 最近被父 State 採用的完整 SDK CompactedResponse；新輪清空，由 Context 壓縮更新，不覆寫模型回應 |
 | `model_step` | 新輸入帶 0，`__start__` 後套入 State；begin_model_step 配置 1 起的邏輯步號 |
 | `turn_completed` | 新輸入 False；全部正常輪尾工作成功後才 True；不替代原生排程或取消狀態 |
@@ -242,6 +243,8 @@ collection consumer 等全部 provider 就緒後取得固定 tuple。每個 prov
 `parallel_tool_calls=True` 允許模型在同一回應提出多個 call；本案仍逐一執行並保存結果，下一個工具才看見前一個的 State 更新。參數 JSON 由 SDK 解析；Core 在執行首個工具前核整批完成狀態、call_id、工具名稱與數量，各工具的欄位驗證與業務拒絕則在 StructuredTool／handler 執行。
 
 工具可回文字，或 `Command(update=...)` 搭配對應 call_id 的文字 ToolMessage 與插件 channel 更新。Core 將訊息轉為 function_call_output，與插件更新同一步保存，下一個工具才看見新 State。Command 不得改 Core 欄位或以 goto／graph／resume 改路由；目前不接受多 Command 或多模態工具結果，JSON 內容由插件序列化。
+
+工具拒絕請求且模型可修正時，handler 透過已啟用錯誤處理的 `ToolException` 回報，或在 `ToolMessage` 明示 `status="error"`。錯誤結果與原呼叫配對，供模型在下一步修正。包覆工具時也須保留這個狀態。
 
 ### 工具包覆
 

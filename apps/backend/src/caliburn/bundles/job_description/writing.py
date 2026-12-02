@@ -551,7 +551,9 @@ def _revision_fields(
     for location, change in changes:
         if isinstance(change, (wire.AddSource, wire.RemoveSource, wire.ConfirmSource)):
             if target.resource_kind in ("outcome", "requirement"):
-                raise InvalidJobDescriptionInputError("O/P 來源由所屬 Task 管理")
+                raise InvalidJobDescriptionInputError(
+                    "工作成果與工作要求的來源由所屬任務管理"
+                )
             citation_changes.append(change)
         elif isinstance(change, (wire.SetField, wire.ClearField)):
             if change.field not in _FIELDS[target.resource_kind]:

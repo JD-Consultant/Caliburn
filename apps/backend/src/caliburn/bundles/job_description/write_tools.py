@@ -366,16 +366,15 @@ async def create_jd_task(
         tuple[wire.Source, ...],
         Field(
             max_length=64,
-            description="支持本任務、其 O/P 及 K/S 用途；"
-            "不代替共用 K/S 定義自身的依據。無來源填 []。",
+            description="支持本任務的做法、工作成果、工作要求，以及知識與技能在此任務的用途。"
+            "共用知識與技能的定義各自附據。無來源填 []。",
         ),
     ] = (),
 ) -> Command[object]:
-    """一次建立任務、成果 O、要求 P，連結既有或新建共用 K/S；全成或全拒。
+    """一併建立任務、工作成果、工作要求，連結既有或新建的共用知識與技能。任一項失敗即不寫入。
 
     existing 使用已讀短碼，new 明示新建定義；
-    新 K/S 自身的來源可沿 created_refs 另行編修。
-    成功回 created、任務 read_ref 及 O/P/新 K/S 的 created_refs，不回全文。
+    成功回 created、任務 read_ref，以及工作成果、工作要求與新知識／技能的 created_refs。
     """
     kinds: list[ResourceKind] = ["task"]
     kinds.extend("outcome" for _ in outcomes)
@@ -419,7 +418,8 @@ async def create_jd_item(
 ) -> Command[object]:
     """建立單一職責、共用知識／技能、協作或條件；成功回 created 與 read_ref。
 
-    kind 選擇對應欄位。共用 K/S 不會自動連結任務；完整任務使用 create_jd_task。
+    kind=collaboration 寫入「協作」，kind=condition 寫入「工作條件」。
+    新定義適用於某項任務時，再對該任務建立連結。一併建立任務時用 create_jd_task。
     來源使用已讀有效訪談或本輪固定 Memory。
     """
     return await _execute(
@@ -457,13 +457,14 @@ async def revise_jd_item(
 ) -> Command[object]:
     """以有界 changes 一次更正同一項目；全成或全拒，未列內容保留。
 
-    Task 可同次改名／說明／級別、增改刪 O/P、連結／解除／排序 K/S 或新建並連結 K/S。
+    任務可同次改名稱、說明、級別及成果／要求，或調整知識與技能的連結。
+    create_capability 會一併連結新定義，無須再連結。既有定義可連結、解除或排序。
     共用定義的文字須選該 knowledge/skill 修改。其他項目只接受自身欄位；條件可改分類。
     同欄與同明細不可重複或矛盾操作；link 後 reorder 同一能力合法。
     reorder_capability 的 before_read_ref=null 表示組末；錨點須為同任務同類能力。
     add_source/remove_source/confirm_reference_alignment 只操作此目標的引用。
-    O/P 共用所屬 Task 來源。改字、排序或移動保留既有引用；確認前須核清目前內容。
-    成功回 updated/unchanged；新建項目的 created_refs 依新增動作順序提供。
+    改字、排序或移動保留既有引用；確認前須核清目前內容。
+    成功回 updated 或 unchanged；新建項目的 created_refs 依新增動作順序提供。
     """
     kinds = [
         change.kind
@@ -496,7 +497,7 @@ async def move_jd_item(
     before_read_ref 是目的同集合的鄰項，null 表示組末；首項用目的集合目前首項作錨點。
     current_container 保留歸屬；task_parent 只適用 Task；
     parent_read_ref=null 表示未分類。
-    任務實際更換職責時可同次修改任務文字／級別及新增或修改自己的 O/P。
+    任務更換職責時可一併修改任務文字或級別，並新增或修改該任務的工作成果與工作要求。
     set_duty_scope 可同次設定原或目的職責範圍，scope=null 清空；純排序填 []。
     全成或全拒；回 moved/unchanged，轉未分類時附 detached_task_count。
     """
@@ -522,11 +523,13 @@ async def move_jd_item(
 async def delete_jd_item(
     read_ref: wire.ReadRef, runtime: ToolRuntime[AgentContext, JobDescriptionToolState]
 ) -> Command[object]:
-    """刪除單一職責、任務、共用 K/S、協作或條件。
+    """刪除單一職責、任務、共用知識、共用技能、協作或工作條件。
 
-    刪職責保留任務並轉未分類；刪 Task 清自有 O/P 與引用，保留共用 K/S。
-    刪共用 K/S 會解除所有任務對它的引用。只解除關係用 Task 的 set_capability unlink。
-    O/P 請以所屬 Task 的 remove_detail 刪除。成功回 deleted 及必要連帶影響數。
+    刪除職責後，其任務移到未分類。刪除任務時一併刪除該任務的成果、要求與來源引用，共用知識與技能仍保留。
+    刪除共用知識或技能會解除它與所有任務的連結。只解除單一連結時，
+    對該任務使用 set_capability 的 unlink。刪除工作成果或工作要求時，
+    對所屬任務使用 remove_detail。
+    成功回 deleted。有任務移出或解除連結時另回筆數。
     """
     return await _execute(
         runtime,

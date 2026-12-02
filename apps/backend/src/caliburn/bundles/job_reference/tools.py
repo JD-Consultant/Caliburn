@@ -5,12 +5,12 @@ from functools import partial
 from typing import Annotated, TypedDict
 from uuid import UUID
 
-from langchain_core.tools import StructuredTool
+from langchain_core.tools import StructuredTool, ToolException
 from langgraph.prebuilt import ToolRuntime
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
+from caliburn.bundles.interview.services import INTERVIEW_QUERIES
 from caliburn.bundles.job_reference.descriptions import (
-    QUERY_DESCRIPTION,
     READ_DESCRIPTION,
     REFERENCE_ID_DESCRIPTION,
     SEARCH_DESCRIPTION,
@@ -21,14 +21,20 @@ from caliburn.bundles.job_reference.errors import (
     invalid_read_arguments,
     invalid_search_arguments,
     reference_errors,
+    rejection,
 )
-from caliburn.bundles.job_reference.projections import project_reference, project_task
+from caliburn.bundles.job_reference.projections import (
+    project_candidate,
+    project_reference,
+    project_task,
+)
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
     REFERENCE_RUNNER,
     REFERENCE_SEARCH,
 )
 from caliburn.modules.agent.plugins.contracts import AgentContext
+from caliburn.modules.interview.application.results import employee_statements
 from caliburn.modules.model_references.contracts import (
     ReferenceTarget,
     UnknownModelReferenceError,
@@ -41,38 +47,41 @@ class _ReferenceToolState(TypedDict):
 
 def create_reference_tools(*, max_result_characters: int) -> tuple[StructuredTool, ...]:
     async def search_occupation_references(
-        query: Annotated[
-            str,
-            Field(
-                strict=True,
-                min_length=1,
-                max_length=12_000,
-                pattern=(
-                    r"[^\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680"
-                    r"\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]"
-                ),
-                description=QUERY_DESCRIPTION,
-            ),
-        ],
         runtime: ToolRuntime[AgentContext, _ReferenceToolState],
     ) -> str:
-        """查找最多五份公版的概述及完整已解析任務目錄，供查漏參考。"""
+        """用已保存的員工訪談找公版參考。"""
+        workspace_id = runtime.state["workspace_id"]
+        interview = runtime.context.services.require(INTERVIEW_QUERIES)
+        messages = await asyncio.to_thread(
+            interview.list_messages, workspace_id=workspace_id
+        )
+        descriptions = employee_statements(messages)
+        if not descriptions:
+            raise ToolException(
+                rejection(
+                    "no_employee_interview",
+                    "目前沒有可供搜尋的員工訪談內容。",
+                    "先請員工說明實際工作，取得並保存內容後再查。",
+                )
+            )
         service = runtime.context.services.require(REFERENCE_SEARCH)
         runner = runtime.context.services.require(REFERENCE_RUNNER)
         with reference_errors():
-            result = await runner.run(partial(service.search, query, limit=5))
+            result = await runner.run(
+                partial(service.search_work_descriptions, descriptions)
+            )
         references = runtime.context.services.require(REFERENCE_IDS)
         targets = [
             ReferenceTarget("occupation", UUID(hit.document.reference_id))
             for hit in result.hits
         ]
         reference_ids = await asyncio.to_thread(
-            references.get_or_create_refs, runtime.state["workspace_id"], targets
+            references.get_or_create_refs, workspace_id, targets
         )
         return encode_result(
             {
                 "references": [
-                    project_reference(hit.document, reference_id=reference_ids[target])
+                    project_candidate(hit.document, reference_id=reference_ids[target])
                     for hit, target in zip(result.hits, targets, strict=True)
                 ]
             },

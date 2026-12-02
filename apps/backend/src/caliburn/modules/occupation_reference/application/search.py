@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -77,6 +78,9 @@ class ReferenceSearch:
         self.embedder = embedder
         self.reranker = reranker
         self.candidate_limit = candidate_limit
+
+    def search_work_descriptions(self, descriptions: Sequence[str]) -> SearchResult:
+        return self.search("\n\n".join(descriptions))
 
     def search(self, query: str, *, limit: int = 5) -> SearchResult:
         if not query.strip() or len(query) > 12_000 or not 1 <= limit <= 5:

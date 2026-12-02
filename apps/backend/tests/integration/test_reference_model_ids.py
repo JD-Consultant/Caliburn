@@ -59,7 +59,7 @@ def test_searched_reference_remains_readable_after_database_engine_reopens(
             invoke(
                 reference_search,
                 "search_occupation_references",
-                {"query": "網頁服務"},
+                {},
                 references=references,
                 workspace_id=jd_workspace_id,
             ),
@@ -83,11 +83,11 @@ def test_searched_reference_remains_readable_after_database_engine_reopens(
                 references=reopened,
                 workspace_id=jd_workspace_id,
             )
-            assert read == catalog
+            assert {field: read[field] for field in catalog} == catalog
             searched_again = await invoke(
                 reference_search,
                 "search_occupation_references",
-                {"query": "資料串接"},
+                {},
                 references=reopened,
                 workspace_id=jd_workspace_id,
             )
@@ -120,14 +120,14 @@ def test_same_global_source_has_distinct_workspace_refs_and_rejects_cross_read(
         first = await invoke(
             reference_search,
             "search_occupation_references",
-            {"query": "網頁服務"},
+            {},
             references=references,
             workspace_id=jd_workspace_id,
         )
         other = await invoke(
             reference_search,
             "search_occupation_references",
-            {"query": "網頁服務"},
+            {},
             references=references,
             workspace_id=other_workspace.workspace_id,
         )
@@ -152,7 +152,7 @@ def test_same_global_source_has_distinct_workspace_refs_and_rejects_cross_read(
             references=references,
             workspace_id=other_workspace.workspace_id,
         )
-        assert own_read == other_catalog
+        assert {field: own_read[field] for field in other_catalog} == other_catalog
         cross_read = await invoke(
             reference_search,
             "read_occupation_reference",

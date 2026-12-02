@@ -55,17 +55,16 @@ def test_model_reads_keep_clean_content_and_note_context_from_the_same_source() 
         found = await invoke(
             service,
             "search_occupation_references",
-            {"query": "3D列印"},
+            {},
             references=references,
         )
-        catalog = found["references"][0]
-        arguments = {"reference_id": catalog["reference_id"], "task_id": None}
-        assert (
-            await invoke(
-                service, "read_occupation_reference", arguments, references=references
-            )
-            == catalog
+        candidate = found["references"][0]
+        arguments = {"reference_id": candidate["reference_id"], "task_id": None}
+        catalog = await invoke(
+            service, "read_occupation_reference", arguments, references=references
         )
+        assert {field: catalog[field] for field in candidate} == candidate
+        assert {"category", "attitudes", "notes"}.isdisjoint(candidate)
         assert catalog["ocs_level"] == 4
         assert catalog["category"]["occupations"] == [{"name": "機械工程師"}]
         assert catalog["attitudes"] == [{"name": "注意安全"}]

@@ -29,6 +29,10 @@
 
 `map` 列完整定位與關聯，Task 的 O/P 是數量；`item` 展開所選項目，Task 含 O/P，O/P 單項附所屬 Task；`full` 回整份結構化 JD，皆由 [projection.py](projection.py)維護。基本資訊沒有項目短碼，從 map／full 讀取，以專用 profile 工具修改。引用摘要中的 `citation_ref` 可用 item 展開原文；`message_ref` 屬訪談定位，不能直接當 JD 項目讀取。
 
+展開有效訪談引用時，`speaker` 指出原話由誰說，`message_kind` 區分一般文字、正式提問與逐題作答。逐題作答（含略過）的 `reply_to` 是同工作區原題的 `message_N`，可交給 `read_interview` 回查。一般文字與提問的 `reply_to` 為 `null`。撤回後僅保留原有定位及可用狀態，Memory 引用沿用其固定發布版。
+
+以 `read_jd` 的 `item` 展開工作情境引用時，`interview_refs` 可供訪談讀工具回查原話。工作理解引用的 `situations` 列出同一發布版的來源情境，每項附原標題、導覽說明、正文、變更版本及訪談短碼。即使本輪沒有 Memory 比較版，也能沿這些短碼核對引用時的問答。導覽與全稿只列來源摘要。
+
 新增來源與讀回摘要是不同格式：訪談將已提供的 `ref` 填入 `message_ref`；Memory 用本輪固定發布版已讀正文的類別與完整標題，不能把摘要 `kind=memory` 原樣當新來源。來源資格由模組核對，但「模型已讀完整正文、原文確實支持內容」是使用指引與分析品質要求，沒有另一個已讀收據或語意判定器。
 
 | 回覆 | 模型取得什麼 | State／業務效果 |

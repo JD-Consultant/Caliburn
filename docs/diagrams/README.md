@@ -62,6 +62,7 @@
 | [ Memory 模組](../../apps/backend/src/caliburn/modules/memory/README.md) | 單根、情境／理解與完整發布三表 ER | [來源](memory/) |
 | [ Agent 模組](../../apps/backend/src/caliburn/modules/agent/README.md) | 固定組裝、四接點 Loop／State、同 Thread 輪次、工具 wrapper、人工回答與取消收尾 | [來源](agent/) |
 | [系統責任規格](../../apps/backend/architecture.md) | 系統邊界、模組歸屬、應用／資料容器、資料權責；引用局部流程，不複製圖源 | [來源](system/) |
+| [系統模組分工](../../ARCHITECTURE.md#系統模組分工) | 前端功能與後端責任的全貌 | [來源](system/system-module-overview.mmd) |
 | [插件分責](../../apps/backend/architecture.md#4-bundleplugin-與依賴) | Host、通用 Core、能力模組與 Bundle 的靜態依賴 | [來源](agent/plugin-dependencies.mmd) |
 | [問答分責](../../apps/backend/src/caliburn/modules/human_questions/README.md) | 問答能力、提問工具與通用恢復時序 | [來源](human-questions/) |
 | [ JD Bundle](../../apps/backend/src/caliburn/bundles/job_description/README.md) | 工具參數、可信執行資料與 JD 交易接線 | [來源](bundles/job-description/) |

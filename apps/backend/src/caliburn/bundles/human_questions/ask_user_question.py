@@ -109,11 +109,11 @@ _QuestionInput = create_model(
     options=_described_field(
         Question,
         "options",
-        "可供選擇的選項；空陣列表示只需自填文字。",
+        "適合提供明確選項時列出。開放敘述填空陣列，讓使用者自填。",
         item_model=_OptionInput,
     ),
     multi_select=_described_field(
-        Question, "multi_select", "是否可複選；預設為 false，最多選一項。"
+        Question, "multi_select", "允許複選才填 true。單選或無選項填 false。"
     ),
 )
 _QuestionsInput = create_model(
@@ -124,7 +124,7 @@ _QuestionsInput = create_model(
     questions=_described_field(
         QuestionBatch,
         "questions",
-        "一次提出的相關問題，至少一題。",
+        "一次提出的問題，至少一題。只合併彼此獨立、可同時回答的問題。",
         item_model=_QuestionInput,
     ),
 )
@@ -155,11 +155,12 @@ _answer_records = TypeAdapter(list[_AnswerRecord])
 async def ask_user_question(
     questions: list[Question], runtime: ToolRuntime[AgentContext, QuestionToolState]
 ) -> str:
-    """需要補充資訊、確認或選擇時，向使用者提出簡明問題並取得回答。
+    """需要依答案接續本輪工作，或適合提供明確選項時，向使用者提出簡明問題。
 
-    使用者可略過任一題：selected 為空且未提供 custom 代表略過，
-    不表示同意、拒絕或允許補造答案。不要強迫使用者回答。
-    結果的 question_ref 與 answer_ref 可供 read_interview 查讀正式題目與答案。
+    提問後等待使用者，答案回到同一輪。需要先看到前一題的答案時，分開提問。
+    answers 按原題順序回實際題幹 question、已選標籤 selected 和自填 custom。
+    selected 為空且未提供 custom 表示略過，不表示同意或拒絕。不要強迫回答或補造答案。
+    question_ref、answer_ref 定位已保存的題目與答案。有 read_interview 時可用來核對。
     """
     call_id = runtime.tool_call_id
     assert call_id is not None

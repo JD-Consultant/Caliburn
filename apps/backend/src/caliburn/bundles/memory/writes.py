@@ -310,7 +310,12 @@ def create_write_tools(role: MemoryKind, *, limit: int) -> tuple[StructuredTool,
     return (
         memory_tool(
             f"create_work_{role}",
-            f"建立一項完整{label}候選。提供正文與實際支持的來源，無來源傳 []。",
+            (
+                "建立一篇可從工作情境目錄選讀的候選。一件新工作呼叫一次。"
+                "已有同件工作，用 update_work_situation 補進原篇。"
+                if role == "situation"
+                else f"建立一項完整{label}候選。提供正文與實際支持的來源，無來源傳 []。"
+            ),
             create_schema,
             write,
         ),

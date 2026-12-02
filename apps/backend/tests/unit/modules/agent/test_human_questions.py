@@ -35,6 +35,7 @@ from tests.unit.modules.agent.offline_openai import (
     MODEL_REQUEST,
     EventStream,
     call,
+    message,
     offline_client,
     request_body,
     response_events,
@@ -456,7 +457,8 @@ def test_multiple_questions_are_saved_once_and_resumed_as_one_tool_result() -> N
                     "ask_user_question",
                     "call_questions",
                     json.dumps({"questions": questions}),
-                )
+                ),
+                message(text="Written before the employee answered"),
             ]
             if len(sent) == 1
             else None

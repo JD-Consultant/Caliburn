@@ -129,12 +129,20 @@ class ExistingCapability(WriteInput):
     capability_read_ref: ReadRef
 
 
+_CAPABILITY_NAME = (
+    "知識以須理解的特性、原理、關係或規則命名；技能以可觀察的方法及其作用對象命名。"
+)
+_CAPABILITY_DESCRIPTION = (
+    "只補名稱未交代的判斷內容、方法或適用範圍；名稱已清楚填 null，不重述整項任務。"
+)
+
+
 class NewCapability(WriteInput):
     kind: Literal["new"]
-    name: Text
+    name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[
         Text | None,
-        Field(description="所需專業內容、用途及適用範圍；不需補述時填 null。"),
+        Field(description=_CAPABILITY_DESCRIPTION),
     ] = None
 
 
@@ -143,10 +151,10 @@ type Capability = ExistingCapability | NewCapability
 
 class DutyItem(SourceInput):
     kind: Literal["duty"]
-    name: Text
+    name: Annotated[Text, Field(description="以這組任務共同服務的目的或責任範圍命名。")]
     scope: Annotated[
         Text | None,
-        Field(description="依共同目的組成的工作範圍與責任界線；名稱已足夠時填 null。"),
+        Field(description="只補名稱未涵蓋的責任界線；名稱已足夠時填 null。"),
     ] = None
 
 
@@ -158,10 +166,10 @@ class CapabilityItem(SourceInput):
             "skill 是運用方法完成工作與判斷的能力。"
         ),
     ]
-    name: Text
+    name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[
         Text | None,
-        Field(description="所需專業內容、用途及適用範圍；不需補述時填 null。"),
+        Field(description=_CAPABILITY_DESCRIPTION),
     ] = None
 
 
@@ -260,10 +268,10 @@ class CreateCapability(WriteInput):
             "skill 是運用方法完成工作與判斷的能力。"
         ),
     ]
-    name: Text
+    name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[
         Text | None,
-        Field(description="所需專業內容、用途及適用範圍；不需補述時填 null。"),
+        Field(description=_CAPABILITY_DESCRIPTION),
     ] = None
 
 
@@ -300,7 +308,8 @@ class SetProfileField(WriteInput):
         Field(
             description="job_title 真實職稱；organization_unit 已知單位；"
             "reports_to 已確認匯報角色；"
-            "purpose 概括服務對象、主要工作及持續價值，不另造組織關係或績效目標。"
+            "purpose 概括服務對象、主要工作及持續價值；"
+            "只約束單項任務的操作、時點或數值寫在該任務。"
         ),
     ]
     value: Text

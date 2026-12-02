@@ -7,7 +7,7 @@ from caliburn.modules.occupation_reference.domain.cleaning import clean_source_f
 from caliburn.modules.occupation_reference.domain.source import ReferenceDocument
 
 
-def project_reference(
+def project_candidate(
     document: ReferenceDocument, *, reference_id: str
 ) -> dict[str, object]:
     profile = document.source.ocs_profile
@@ -43,10 +43,22 @@ def project_reference(
         "title": ((names.occupation_name or names.job_category_name) if names else None)
         or document.ocs_code,
         "overview": profile.job_description or "",
-        "category": profile.category.model_dump(mode="json")
-        if profile.category
-        else {},
         "ocs_level": profile.ocs_level,
+        "units": units,
+    }
+    return {
+        "reference_id": reference_id,
+        "ocs_code": document.ocs_code,
+        **clean_source_fields(content),
+    }
+
+
+def project_reference(
+    document: ReferenceDocument, *, reference_id: str
+) -> dict[str, object]:
+    category = document.source.ocs_profile.category
+    content: dict[str, JsonValue] = {
+        "category": category.model_dump(mode="json") if category else {},
         "attitudes": [
             item.model_dump(mode="json")
             for item in (document.source.ocs_attitude.attitudes or [])
@@ -57,13 +69,11 @@ def project_reference(
         if document.source.notes
         else {},
         "catalog_scope": "all_parsed_task_groups",
-        "units": units,
     }
     return {
-        "reference_id": reference_id,
+        **project_candidate(document, reference_id=reference_id),
         "source_sha256": document.source_sha256,
         "source_file": document.source_file,
-        "ocs_code": document.ocs_code,
         **clean_source_fields(content),
     }
 

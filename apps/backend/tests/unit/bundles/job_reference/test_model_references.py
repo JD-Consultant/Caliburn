@@ -40,7 +40,7 @@ def test_search_returns_batch_assigned_refs_for_the_runtime_workspace() -> None:
         invoke(
             service,
             "search_occupation_references",
-            {"query": "網頁"},
+            {},
             references=references,
         )
     )
@@ -121,7 +121,7 @@ def test_mapping_commit_failure_does_not_return_an_unpersisted_reference() -> No
             invoke(
                 service,
                 "search_occupation_references",
-                {"query": "網頁"},
+                {},
                 references=references,
             )
         )

@@ -12,6 +12,8 @@ from langgraph.runtime import Runtime
 from openai.types.responses import Response, ResponseReasoningItem
 from openai.types.responses.response_input_param import ResponseInputParam
 
+from caliburn.modules.agent.agent import completed_turn_id
+from caliburn.modules.agent.application.turn_history import step_views, turn_view
 from caliburn.modules.agent.plugins.contracts import (
     AgentContext,
     AgentPlugin,
@@ -96,9 +98,13 @@ def test_commentary_tools_and_final_replay_native_items_once_in_order() -> None:
     payloads = [
         response_payload([reasoning(), message("commentary", "Looking up")]),
         response_payload(
-            [call(), call(call_id="call_beta", arguments='{"item":"beta"}'), message()]
+            [
+                call(),
+                call(call_id="call_beta", arguments='{"item":"beta"}'),
+                message(text="Provisional answer before reading"),
+            ]
         ),
-        response_payload(),
+        response_payload([message(text="Answer based on both tool results")]),
     ]
 
     async def read_alpha(item: str) -> str:
@@ -116,10 +122,11 @@ def test_commentary_tools_and_final_replay_native_items_once_in_order() -> None:
     async def run() -> None:
         async with offline_client(httpx2.MockTransport(respond)) as client:
             async with open_test_agent(client=client, tools=(tool,)) as graph:
+                turn_id = uuid4()
                 events = [
                     event
                     async for event in graph.astream(
-                        turn_id=uuid4(),
+                        turn_id=turn_id,
                         input=cast(ResponseInputParam, INITIAL),
                         workspace_id=TEST_WORKSPACE_ID,
                     )
@@ -134,13 +141,34 @@ def test_commentary_tools_and_final_replay_native_items_once_in_order() -> None:
                 assert all(
                     event["execution"]["node_attempt"] == 1 for event in completed
                 )
-                result = cast(
-                    AgentState,
-                    (await graph.aget_state(workspace_id=TEST_WORKSPACE_ID)).values,
-                )
+                saved = await graph.aget_state(workspace_id=TEST_WORKSPACE_ID)
+                assert completed_turn_id(saved) == turn_id
+                result = cast(AgentState, saved.values)
                 assert result["model_step"] == 3
                 assert result["model_response"] is not None
-                assert result["model_response"].output_text == "Synthetic reply"
+                assert (
+                    result["model_response"].output_text
+                    == "Answer based on both tool results"
+                )
+                history = [
+                    snapshot
+                    async for snapshot in graph.aget_state_history(
+                        workspace_id=TEST_WORKSPACE_ID, turn_id=turn_id
+                    )
+                ]
+                assert step_views(history, turn_id)[1].messages == [
+                    "Provisional answer before reading"
+                ]
+                assert (
+                    turn_view(
+                        workspace_id=TEST_WORKSPACE_ID,
+                        turn_id=turn_id,
+                        history=history,
+                        current=saved,
+                        running=False,
+                    ).output
+                    == "Answer based on both tool results"
+                )
                 opaque = request_items(result["model_request"])[1]
                 assert isinstance(opaque, ResponseReasoningItem)
                 assert opaque.encrypted_content == "synthetic-opaque-content"
@@ -162,9 +190,9 @@ def test_commentary_tools_and_final_replay_native_items_once_in_order() -> None:
     assert sent[2]["input"][3]["future_call_field"] == {"retained": True}
     assert "parsed_arguments" not in sent[2]["input"][3]
     assert "parsed" not in sent[2]["input"][5]["content"][0]
-    assert [item["call_id"] for item in sent[2]["input"][-2:]] == [
-        "call_alpha",
-        "call_beta",
+    assert [(item["call_id"], item["output"]) for item in sent[2]["input"][-2:]] == [
+        ("call_alpha", "read alpha"),
+        ("call_beta", "read beta"),
     ]
     assert all(body["tools"][0]["name"] == "read_alpha" for body in sent)
 

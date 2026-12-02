@@ -21,8 +21,8 @@ flowchart TD
     pending -->|有| tool
     pending -->|沒有| after
     calls -->|沒有| after[[after_model_step]]
-    after --> route{符合回應完成規則？}
-    route -->|否：有工具或 commentary| begin
+    after --> route{本步沒有工具呼叫<br/>且已給出最終答覆？}
+    route -->|否：帶工具結果或中途說明續步| begin
     route -->|是| ending[[on_turn_end]]
     ending --> completed[finish_turn<br/>turn_completed = True 並保存]
     completed --> finish([本輪結束])

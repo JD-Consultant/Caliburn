@@ -7,20 +7,19 @@ from langchain_core.utils.function_calling import convert_to_openai_function
 from caliburn.bundles.job_reference import create_bundle
 
 
-def test_search_declaration_limits_query_and_rejects_host_fields() -> None:
+def test_search_declaration_accepts_only_empty_arguments() -> None:
     search, _ = create_bundle({}).plugins[0].tools
     declaration = convert_to_openai_function(search, strict=True)
     validator = Draft202012Validator(declaration["parameters"])
 
-    validator.validate({"query": "工作"})
-    validator.validate({"query": "工" * 12_000})
-    for arguments in (
-        {"query": ""},
-        {"query": " \u001c\u3000"},
-        {"query": "工" * 12_001},
-        {"query": "工作", "limit": 1},
-        {"query": "工作", "runtime": {}},
-    ):
+    validator.validate({})
+    rejected_arguments: tuple[dict[str, object], ...] = (
+        {"query": "工作"},
+        {"limit": 1},
+        {"workspace_id": "other"},
+        {"runtime": {}},
+    )
+    for arguments in rejected_arguments:
         with pytest.raises(ValidationError):
             validator.validate(arguments)
 

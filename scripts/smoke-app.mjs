@@ -48,9 +48,22 @@ try {
   const jd = await request(`/api/workspaces/${id}/job-description`);
   assert.equal(jd.status, 200);
   const document = await jd.json();
-  const pdf = await request(
-    `/api/workspaces/${id}/job-descriptions/${document.job_description_id}/export.pdf`,
-  );
+  const jdPath = `/api/workspaces/${id}/job-descriptions/${document.job_description_id}`;
+  const jobTitle = "設備工程師";
+  const updated = await request(jdPath, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      expected_version: document.version,
+      job_title: jobTitle,
+    }),
+  });
+  assert.equal(updated.status, 200);
+  assert.equal((await updated.json()).version, document.version + 1);
+  const saved = await request(jdPath);
+  assert.equal(saved.status, 200);
+  assert.equal((await saved.json()).job_title, jobTitle);
+  const pdf = await request(`${jdPath}/export.pdf`);
   assert.equal(pdf.status, 200);
   assert.match(pdf.headers.get("content-type"), /application\/pdf/u);
   assert.equal(
@@ -67,5 +80,5 @@ try {
 }
 assert.equal((await request(`/api/workspaces/${id}`)).status, 404);
 console.log(
-  "Container smoke passed: health, SPA, API isolation, public reference routes, workspace persistence and PDF.",
+  "Container smoke passed: health, SPA, API isolation, public reference routes, workspace persistence, JD editing and PDF export.",
 );

@@ -12,6 +12,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 from pydantic.v1 import ValidationError as ValidationErrorV1
 
 from caliburn.bundles.job_description.citation_reading import read_citation_results
+from caliburn.bundles.job_description.memory_citation_projection import (
+    interview_targets,
+)
 from caliburn.bundles.job_description.projection import (
     ReadView,
     project_jd,
@@ -20,7 +23,10 @@ from caliburn.bundles.job_description.projection import (
 from caliburn.bundles.job_description.services import JD_QUERIES, JD_REFERENCES
 from caliburn.bundles.job_description.state import JobDescriptionToolState
 from caliburn.modules.agent.plugins.contracts import AgentContext
-from caliburn.modules.model_references.contracts import ModelReferenceError
+from caliburn.modules.model_references.contracts import (
+    ModelReferenceError,
+    ReferenceTarget,
+)
 
 
 def rejection(code: str, message: str, next_action: str) -> str:
@@ -48,9 +54,11 @@ async def read_jd(
         ),
     ] = None,
 ) -> Command[object]:
-    """查讀目前 JD。導覽列出所有項目、分類及 K/S 關聯；Task 全文包含 O/P。
+    """查讀目前 JD。導覽列出項目、分類及任務與知識、技能的連結。
 
-    返回同一次查詢的版本與內容；未找到與空 JD 分開。正文中的定位文字保持原樣。
+    任務全文包含工作成果與工作要求。展開工作記憶引用可循固定發布版的情境與訪談原話。
+    回傳同一次查詢的版本與內容。
+    未找到與空 JD 分開。正文中的定位文字保持原樣。
     """
     if (view == "item") != (read_ref is not None):
         raise ToolException(
@@ -73,15 +81,14 @@ async def read_jd(
             )
         )
     target = None
+    targets = reference_targets(snapshot)
     try:
         if read_ref is not None:
             resolved = await asyncio.to_thread(
                 references.resolve_refs, workspace_id, (read_ref,)
             )
             target = resolved[read_ref]
-            if target.resource_kind == "message" or target not in reference_targets(
-                snapshot
-            ):
+            if target.resource_kind == "message" or target not in targets:
                 raise ToolException(
                     rejection(
                         "target_not_found",
@@ -89,8 +96,25 @@ async def read_jd(
                         "以 read_jd map 取得目前可用項目。",
                     )
                 )
+        citation_results = await asyncio.to_thread(
+            read_citation_results,
+            snapshot,
+            services=runtime.context.services,
+            published_version=runtime.state.get("memory_published_version"),
+        )
+        if target is not None and target.resource_kind == "citation":
+            source = citation_results[target.resource_id].source
+            if (
+                source.interview is not None
+                and source.interview.reply_to_message_id is not None
+            ):
+                targets += (
+                    ReferenceTarget("message", source.interview.reply_to_message_id),
+                )
+            if source.memory is not None:
+                targets += interview_targets(source.memory)
         mapped = await asyncio.to_thread(
-            references.get_or_create_refs, workspace_id, reference_targets(snapshot)
+            references.get_or_create_refs, workspace_id, targets
         )
     except ModelReferenceError as error:
         raise ToolException(
@@ -100,14 +124,13 @@ async def read_jd(
                 "以 read_jd map 取得短碼，不要填 UUID 或猜名稱。",
             )
         ) from error
-    citation_results = await asyncio.to_thread(
-        read_citation_results,
-        snapshot,
-        services=runtime.context.services,
-        published_version=runtime.state.get("memory_published_version"),
-    )
     projected = project_jd(
-        snapshot, mapped, view=view, target=target, citation_results=citation_results
+        snapshot,
+        mapped,
+        view=view,
+        target=target,
+        citation_results=citation_results,
+        include_source_context=True,
     )
     assert runtime.tool_call_id is not None
     return Command(

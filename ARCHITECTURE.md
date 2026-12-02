@@ -4,6 +4,12 @@ Caliburn 採模組化單體：單一 FastAPI 應用程序提供 HTTP、SSE 與�
 
 能力模組管理規則與資料，Bundle／Plugin 決定模型如何使用能力，Agent Core 管通用執行。公版 PDF 解析、Embedding、rerank、索引與查讀由 `occupation_reference` 內聚管理，不另部署解析器或 GPU HTTP 服務。停用 Agent Plugin 不會移除模組的查讀、維護與必要清理能力。
 
+## 系統模組分工
+
+![Caliburn 前端功能與後端模組分工](docs/diagrams/system/system-module-overview.png)
+
+[放大 SVG](docs/diagrams/system/system-module-overview.svg) · [圖源](docs/diagrams/system/system-module-overview.mmd)
+
 ## 閱讀入口
 
 | 問題 | 責任文件 |

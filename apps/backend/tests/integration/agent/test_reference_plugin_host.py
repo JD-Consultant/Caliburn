@@ -33,6 +33,7 @@ from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
 )
 from caliburn.shared.infrastructure.persistence.database import create_session_factory
 from tests.reference_configuration import HOST_REFERENCE_CONFIGURATION
+from tests.unit.bundles.job_reference.support import QueryEmbedder
 from tests.unit.modules.agent.offline_openai import (
     MODEL_REQUEST,
     EventStream,
@@ -44,7 +45,6 @@ from tests.unit.modules.agent.offline_openai import (
     sse_response,
 )
 from tests.unit.modules.occupation_reference.source_support import (
-    FixedEmbedder,
     FixedReranker,
     source_document,
 )
@@ -62,7 +62,10 @@ def agent_configuration(
         resume_version="reference-read-v2",
         checkpoint_conninfo=checkpoint_conninfo,
         model_settings=MODEL_REQUEST,
-        bundles=(BundleConfig("caliburn.bundles.job_reference"),),
+        bundles=(
+            BundleConfig("caliburn.bundles.interview", plugins=("interview",)),
+            BundleConfig("caliburn.bundles.job_reference"),
+        ),
         client_factory=lambda: offline_client(httpx2.MockTransport(respond)),
     )
 
@@ -78,7 +81,8 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
     sent = []
     model_calls = []
     lifetime = []
-    query = "  維護網頁與資料串接  "
+    employee_input = "我維護產品網頁，也負責把庫存資料串接到商品頁。"
+    embedder = QueryEmbedder()
     model_reference_id = ""
 
     def respond(request: httpx2.Request) -> httpx2.Response:
@@ -95,13 +99,7 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             assert re.fullmatch(r"occupation_[1-9][0-9]*", model_reference_id)
             assert document.reference_id not in json.dumps(search_reply)
         outputs = [
-            [
-                call(
-                    "search_occupation_references",
-                    "search",
-                    json.dumps({"query": query}),
-                )
-            ],
+            [call("search_occupation_references", "search", "{}")],
             [
                 call(
                     "read_occupation_reference",
@@ -130,9 +128,9 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
         config: ReferenceConfiguration,
     ) -> AsyncIterator[tuple[ReferenceSearch, RetrievalWorker]]:
         assert config.collection == "reference_test"
-        embedder = FixedEmbedder()
         with closing(QdrantClient(":memory:")) as database:
             index_references(database, config.collection, [document], embedder)
+            embedder.queries.clear()
             service = ReferenceSearch(
                 QdrantReferenceStore(database, config.collection, embedder.signature),
                 embedder,
@@ -165,7 +163,7 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
         ):
             created = await client.post(
                 f"/workspaces/{jd_workspace_id}/agent/turns",
-                json={"turn_id": str(uuid4()), "input": "查閱已確認的工作參考"},
+                json={"turn_id": str(uuid4()), "input": employee_input},
             )
             assert created.status_code == 202, created.text
             async with asyncio.timeout(15):
@@ -192,9 +190,10 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
         for tool in declarations.values():
             assert tool["strict"] is True
             assert tool["parameters"]["additionalProperties"] is False
-        assert set(
-            declarations["search_occupation_references"]["parameters"]["properties"]
-        ) == {"query"}
+        search_parameters = declarations["search_occupation_references"]["parameters"]
+        assert search_parameters["properties"] == {}
+        assert not search_parameters.get("required")
+        assert embedder.queries == [employee_input]
         assert declarations["read_occupation_reference"]["parameters"]["required"] == [
             "reference_id",
             "task_id",
@@ -249,7 +248,21 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
                 }
             ],
         }
-        assert replies["search"] == {"references": [model_catalog]}
+        assert replies["search"] == {
+            "references": [
+                {
+                    field: model_catalog[field]
+                    for field in (
+                        "reference_id",
+                        "ocs_code",
+                        "title",
+                        "overview",
+                        "ocs_level",
+                        "units",
+                    )
+                }
+            ]
+        }
         assert replies["catalog"] == model_catalog
         assert replies["task"] == {
             "reference_id": model_reference_id,

@@ -4,7 +4,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Annotated, Any, Literal
 
-from langchain_core.tools import StructuredTool
+from langchain_core.tools import StructuredTool, ToolException
 from langgraph.prebuilt import ToolRuntime
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -37,17 +37,22 @@ class _Messages(_Selection):
     refs: list[MessageRef] = Field(
         min_length=1,
         description=(
-            "使用訪談預載、已保存本輪原話或工具結果提供的 message_N；"
-            "去重後依正式訪談順序回傳。"
+            "使用訪談材料提供的 message_N，例如預載、本輪原話、題答或工具結果的 ref。"
+            "只讀到答案而需核對原題時，填其 reply_to。去重後依正式訪談順序回傳。"
         ),
     )
 
 
 class _Range(_Selection):
     kind: Literal["range"]
-    start_ref: MessageRef = Field(description="有效可讀起點，包含此則。")
+    start_ref: MessageRef = Field(
+        description="含此則。用訪談導覽的 first_ref 或已知更貼近主題的訊息 ref。"
+    )
     end_ref: MessageRef = Field(
-        description="有效可讀終點，包含此則；依訪談順序，不依短碼數字比較。"
+        description=(
+            "含此則。用訪談導覽的 last_ref 或已知更貼近主題的訊息 ref。"
+            "依正式訪談順序選起迄。"
+        )
     )
 
 
@@ -67,7 +72,7 @@ async def read_available_interview(
     )
 
 
-def _invalid_arguments(error: ValidationError, query: object) -> str:
+def _invalid_arguments(error: ValidationError, query: object) -> ToolException:
     issues = error.errors(include_input=False, include_url=False)
     kind = query.get("kind") if isinstance(query, dict) else None
     branch = "_Range" if kind == "range" else "_Messages"
@@ -104,15 +109,15 @@ def create_read_interview_tool(
         try:
             query = _ReadInput.model_validate(raw).query
         except ValidationError as error:
-            return _invalid_arguments(error, raw.get("query"))
+            raise _invalid_arguments(error, raw.get("query")) from error
         try:
             sources = await load_sources(runtime)
-        except InterviewReadScopeError:
-            return rejection(
+        except InterviewReadScopeError as error:
+            raise rejection(
                 "scope_not_allowed",
                 "本次固定訪談來源或分析資格已失效。",
                 "請由應用重新確認分析工作；不要改用剩餘來源或自行擴大範圍。",
-            )
+            ) from error
         requested = (
             query.refs
             if isinstance(query, _Messages)
@@ -130,22 +135,22 @@ def create_read_interview_tool(
                 if isinstance(error, InvalidModelReferenceError)
                 else "source_not_available"
             )
-            return rejection(
+            raise rejection(
                 code,
                 f"{_reference_path(query, error.reference)} 的 ref 無法讀取。",
                 "請改用目前材料提供的 message_N；不要猜號、UUID 或其他 Workspace。",
-            )
+            ) from error
         positions = {source.message_id: index for index, source in enumerate(sources)}
         for ref in requested:
             target = targets[ref]
             if target.resource_kind != "message":
-                return rejection(
+                raise rejection(
                     "invalid_arguments",
                     f"{_reference_path(query, ref)} 必須指向訪談訊息。",
                     "請複製材料提供的 message_N。",
                 )
             if target.resource_id not in positions:
-                return rejection(
+                raise rejection(
                     "scope_not_allowed"
                     if reader is not None
                     else "source_not_available",
@@ -161,7 +166,7 @@ def create_read_interview_tool(
             start = positions[targets[query.start_ref].resource_id]
             end = positions[targets[query.end_ref].resource_id]
             if start > end:
-                return rejection(
+                raise rejection(
                     "invalid_arguments",
                     "query.start_ref 晚於 query.end_ref。",
                     "請依材料中的正式訪談順序選起迄；不要比較短碼數字。",
@@ -186,8 +191,14 @@ def create_read_interview_tool(
     return StructuredTool.from_function(
         coroutine=read_interview,
         name="read_interview",
-        description="查讀已保存的訪談完整文字，保留發話者與明確題答關係。需要核對原話、代稱或來源時使用；只讀指定訊息或有效來源集合的順序區間，不摘要。",
+        description=(
+            "已讀內容不足以核對原句、指涉、更正或依據時，查讀已保存的訪談文字。"
+            "只讀指定訊息或有效範圍內的區間。成功回傳依正式順序排列的 messages，"
+            "含 ref、speaker、kind、text 與原題 reply_to。題目只回題幹，"
+            "答案保留已選標籤、選項說明與自填。拒絕時依 next_action 處理。"
+        ),
         args_schema=_ReadInput.model_json_schema(),
+        handle_tool_error=True,
     )
 
 

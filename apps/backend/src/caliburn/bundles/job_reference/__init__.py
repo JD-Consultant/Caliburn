@@ -4,6 +4,7 @@ from collections.abc import Mapping
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from caliburn.bundles.interview.services import INTERVIEW_QUERIES
 from caliburn.bundles.job_reference.instructions import (
     OCCUPATION_REFERENCE_INSTRUCTIONS,
 )
@@ -31,7 +32,12 @@ def create_bundle(config: Mapping[str, object]) -> AgentBundle:
                 tools=create_reference_tools(
                     max_result_characters=settings.max_result_characters
                 ),
-                required_services=(REFERENCE_SEARCH, REFERENCE_RUNNER, REFERENCE_IDS),
+                required_services=(
+                    INTERVIEW_QUERIES,
+                    REFERENCE_SEARCH,
+                    REFERENCE_RUNNER,
+                    REFERENCE_IDS,
+                ),
             ),
         )
     )

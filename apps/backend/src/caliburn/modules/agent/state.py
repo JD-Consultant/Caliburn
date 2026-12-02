@@ -35,6 +35,7 @@ class AgentInput(TypedDict, total=False):
     model_response: ParsedResponse[None] | None
     compaction_response: CompactedResponse | None
     model_step: int
+    tool_batch_status: None
     cancel_status: CancelStatus | None
     turn_completed: bool
 
@@ -52,6 +53,8 @@ class AgentState(TypedDict, total=False):
     model_response: ParsedResponse[None] | None
     compaction_response: CompactedResponse | None
     model_step: int
+    # LangGraph 只會投影已宣告的 channel。保留舊版完成證據供歷史查讀。
+    tool_batch_status: str | None
     cancel_status: CancelStatus | None
     turn_completed: bool
 

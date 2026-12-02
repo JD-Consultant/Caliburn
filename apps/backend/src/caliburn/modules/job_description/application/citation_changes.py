@@ -28,23 +28,28 @@ class CitationSourceComparison:
     source_changed: bool
 
 
+def read_fixed_memory_citation(
+    *, source: MemoryReference, queries: MemoryQueries
+) -> MemoryCitationContent:
+    snapshot = _read_snapshot(queries, source.workspace_id, source.published_version)
+    content = _content(snapshot, source.item_id)
+    if content is None:
+        raise CitationSourceDataError("固定 Memory 項目已遺失")
+    return content
+
+
 def compare_memory_citation(
     *,
     source: MemoryReference,
     published_version: int,
     queries: MemoryQueries,
 ) -> CitationSourceComparison:
-    before_snapshot = _read_snapshot(
-        queries, source.workspace_id, source.published_version
-    )
-    after_snapshot = (
-        before_snapshot
-        if source.published_version == published_version
-        else _read_snapshot(queries, source.workspace_id, published_version)
-    )
-    before = _content(before_snapshot, source.item_id)
-    if before is None:
-        raise CitationSourceDataError("固定 Memory 項目已遺失")
+    before = read_fixed_memory_citation(source=source, queries=queries)
+    if source.published_version == published_version:
+        return CitationSourceComparison(
+            before=before, after=before, source_changed=False
+        )
+    after_snapshot = _read_snapshot(queries, source.workspace_id, published_version)
     after = _content(after_snapshot, source.item_id)
     if after is None:
         return CitationSourceComparison(before=before, after=None, source_changed=True)

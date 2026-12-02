@@ -176,7 +176,7 @@ def turn_view(
     else:
         status = "completed"
     output = None
-    if isinstance(response, Response):
+    if status == "completed" and isinstance(response, Response):
         final = message_text(response, final_only=True)
         if final:
             output = final[-1]

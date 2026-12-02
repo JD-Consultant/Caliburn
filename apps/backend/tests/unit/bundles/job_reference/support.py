@@ -4,10 +4,12 @@ import json
 from threading import current_thread, main_thread
 from typing import Any
 from unittest.mock import create_autospec
-from uuid import UUID
+from uuid import UUID, uuid4
 
+from langchain_core.messages import ToolMessage
 from langgraph.prebuilt import ToolRuntime
 
+from caliburn.bundles.interview.services import INTERVIEW_QUERIES
 from caliburn.bundles.job_reference import create_bundle
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
@@ -16,6 +18,8 @@ from caliburn.bundles.job_reference.services import (
 )
 from caliburn.modules.agent.plugins.contracts import AgentContext
 from caliburn.modules.agent.plugins.services import PluginServices
+from caliburn.modules.interview.application.persistence import InterviewQueries
+from caliburn.modules.interview.application.results import TranscriptMessage
 from caliburn.modules.model_references.contracts import ModelReferences, ReferenceTarget
 from caliburn.modules.occupation_reference.application.errors import (
     ReferenceNotFoundError,
@@ -36,6 +40,12 @@ from tests.unit.modules.occupation_reference.source_support import (
 )
 
 WORKSPACE_ID = UUID("00000000-0000-0000-0000-000000000001")
+
+
+def interview_queries_stub(*messages: TranscriptMessage) -> Any:
+    queries = create_autospec(InterviewQueries, instance=True)
+    queries.list_messages.return_value = messages
+    return queries
 
 
 def reference_ids_stub() -> Any:
@@ -119,7 +129,12 @@ async def invoke(
     limit: int = 1_000_000,
     references: ModelReferences | None = None,
     workspace_id: UUID = WORKSPACE_ID,
+    interview_queries: InterviewQueries | None = None,
 ) -> dict[str, Any]:
+    if interview_queries is None:
+        interview_queries = interview_queries_stub(
+            TranscriptMessage(uuid4(), uuid4(), "employee", "text", "製作網頁", None)
+        )
     worker = RetrievalWorker()
     try:
         runtime: ToolRuntime[AgentContext, dict[str, object]] = ToolRuntime(
@@ -129,6 +144,7 @@ async def invoke(
                     {
                         REFERENCE_SEARCH: service,
                         REFERENCE_RUNNER: worker,
+                        INTERVIEW_QUERIES: interview_queries,
                         REFERENCE_IDS: references
                         if references is not None
                         else reference_ids_stub(),
@@ -144,10 +160,20 @@ async def invoke(
             tool.name: tool
             for tool in create_bundle({"max_result_characters": limit}).plugins[0].tools
         }
-        result = await tools[name].ainvoke({**arguments, "runtime": runtime})
-        assert isinstance(result, str)
-        decoded = json.loads(result)
+        result = await tools[name].ainvoke(
+            {
+                "type": "tool_call",
+                "name": name,
+                "id": "reference-call",
+                "args": {**arguments, "runtime": runtime},
+            }
+        )
+        assert isinstance(result, ToolMessage) and isinstance(result.content, str)
+        decoded = json.loads(result.content)
         assert isinstance(decoded, dict)
+        assert result.status == (
+            "error" if decoded.get("status") == "rejected" else "success"
+        )
         return decoded
     finally:
         await worker.aclose()

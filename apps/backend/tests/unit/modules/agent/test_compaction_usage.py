@@ -1,15 +1,15 @@
-"""已採用壓縮回覆的公開用量與模型回覆分開，跨快照及跨輪不重算。"""
+"""輪次及模型步從保存點投影答覆、模型用量及已採用的壓縮。"""
 
 from typing import Any, Literal, cast
 from uuid import UUID
 
 import pytest
-from langgraph.types import StateSnapshot
+from langgraph.types import Interrupt, StateSnapshot
 from openai.types.responses import CompactedResponse, Response
 
 from caliburn.modules.agent.application.turn_history import step_views, turn_view
 from tests.unit.bundles.context.support import compacted_payload
-from tests.unit.modules.agent.offline_openai import response_payload
+from tests.unit.modules.agent.offline_openai import call, message, response_payload
 
 TURN = UUID(int=101)
 WORKSPACE = UUID(int=201)
@@ -194,3 +194,40 @@ def test_known_compaction_usage_does_not_fill_unknown_model_usage() -> None:
 
     assert turn["usage"] is None
     assert turn["compactions"][0]["usage"]["total_tokens"] == 128020
+
+
+def test_mixed_step_text_becomes_turn_output_only_after_completion() -> None:
+    payload = response_payload([call(), message(text="已完成")])
+    response = Response.model_validate({**payload, "usage": None})
+    step = snapshot(1, response=response)
+    pending = step._replace(next=("execute_tool",))
+    waiting = pending._replace(interrupts=(Interrupt(value="請回答", id="question"),))
+    result = {"type": "function_call_output", "call_id": "call_alpha", "output": "ok"}
+    completed = step._replace(
+        values={
+            **step.values,
+            "turn_completed": True,
+            "tool_batch_status": "succeeded",
+            "model_request": {"input": [*response.output, result]},
+        }
+    )
+    for current, running, expected_status in (
+        (pending, True, "running"),
+        (waiting, False, "waiting_for_input"),
+        (pending, False, "interrupted"),
+        (completed, False, "completed"),
+    ):
+        turn = turn_view(
+            workspace_id=WORKSPACE,
+            turn_id=TURN,
+            history=[current],
+            current=current,
+            running=running,
+        )
+        assert turn.status == expected_status
+        assert turn.output == ("已完成" if expected_status == "completed" else None)
+        (recorded_step,) = step_views([current], TURN)
+        assert recorded_step.messages == ["已完成"]
+        assert recorded_step.tool_calls[0].status == (
+            "recorded" if expected_status == "completed" else "not_recorded"
+        )

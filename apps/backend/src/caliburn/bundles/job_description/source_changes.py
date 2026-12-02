@@ -8,6 +8,10 @@ from langchain_core.tools import StructuredTool, ToolException
 from langgraph.prebuilt import ToolRuntime
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
+from caliburn.bundles.job_description.memory_citation_projection import (
+    interview_targets,
+    project_memory_content,
+)
 from caliburn.bundles.job_description.reading import rejection
 from caliburn.bundles.job_description.services import (
     JD_MEMORY_QUERIES,
@@ -16,9 +20,6 @@ from caliburn.bundles.job_description.services import (
 )
 from caliburn.bundles.job_description.state import JobDescriptionToolState
 from caliburn.modules.agent.plugins.contracts import AgentContext
-from caliburn.modules.job_description.application.citation_changes import (
-    MemoryCitationContent,
-)
 from caliburn.modules.job_description.application.citations import (
     compare_citation_source,
 )
@@ -26,11 +27,7 @@ from caliburn.modules.job_description.application.errors import (
     CitationNotFoundError,
     InvalidCitationSourceError,
 )
-from caliburn.modules.memory.domain.items import WorkSituation
-from caliburn.modules.model_references.contracts import (
-    ModelReferenceError,
-    ReferenceTarget,
-)
+from caliburn.modules.model_references.contracts import ModelReferenceError
 
 
 class SourceChangesQuery(BaseModel):
@@ -97,59 +94,22 @@ async def read_jd_changes(
                 "讀取目前 JD，選擇其中的 Memory citation_ref。",
             )
         ) from error
-    targets: list[ReferenceTarget] = []
-    for content in (comparison.before, comparison.after):
-        if content is None:
-            continue
-        situations = (
-            (content.item,)
-            if isinstance(content.item, WorkSituation)
-            else content.situations
-        )
-        for situation in situations:
-            targets.extend(
-                ReferenceTarget("message", item_id)
-                for item_id in situation.interview_message_ids
-            )
+    targets = interview_targets(comparison.before)
+    if comparison.after is not None:
+        targets += interview_targets(comparison.after)
     mapped = await asyncio.to_thread(
         references.get_or_create_refs, workspace_id, targets
     )
-
-    def project(content: MemoryCitationContent | None) -> dict[str, object] | None:
-        if content is None:
-            return None
-
-        def situation(item: WorkSituation) -> dict[str, object]:
-            return {
-                "target_title": item.content.title,
-                "description": item.content.description,
-                "body": item.content.body,
-                "changed_version": item.changed_version,
-                "interview_refs": [
-                    mapped[ReferenceTarget("message", value)]
-                    for value in item.interview_message_ids
-                ],
-            }
-
-        item = content.item
-        if isinstance(item, WorkSituation):
-            return {"kind": item.kind, **situation(item)}
-        return {
-            "kind": item.kind,
-            "target_title": item.content.title,
-            "description": item.content.description,
-            "body": item.content.body,
-            "changed_version": item.changed_version,
-            "situations": [situation(value) for value in content.situations],
-        }
 
     return json.dumps(
         {
             "kind": "source",
             "citation_ref": query.citation_ref,
             "source_changed": comparison.source_changed,
-            "before": project(comparison.before),
-            "after": project(comparison.after),
+            "before": project_memory_content(comparison.before, mapped),
+            "after": project_memory_content(comparison.after, mapped)
+            if comparison.after is not None
+            else None,
         },
         ensure_ascii=False,
     )

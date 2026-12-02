@@ -173,7 +173,7 @@ async def _request_consolidation(
                 ToolMessage(
                     tool_call_id=runtime.tool_call_id,
                     content=encode(
-                        {"message": "已記錄整理要求；本輪成功完成後由系統處理。"}
+                        {"message": "本輪已登記整理，後續正式問答也會納入。"}
                     ),
                 )
             ],
@@ -184,9 +184,8 @@ async def _request_consolidation(
 def create_request_tool() -> StructuredTool:
     return memory_tool(
         "request_memory_consolidation",
-        "某項已知資訊足以形成有用工作情境時，傳 {} 登記背景整理要求。"
-        "只記意圖，本輪成功完成後納入完整正式訪談，包含之後的題答與略過；"
-        "不必每輪要求或等待發布。",
+        "傳 {} 登記本輪工作記憶整理。只需呼叫一次；本輪成功完成後，"
+        "系統會納入當輪後續正式問答並啟動背景整理。",
         EmptyArguments,
         _request_consolidation,
     )

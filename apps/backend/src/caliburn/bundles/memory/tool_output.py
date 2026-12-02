@@ -36,6 +36,56 @@ MODEL_REJECTIONS = (
     ModelReferenceError,
 )
 
+# 編修器提供不含正文的技術診斷；工具保留具體原因，供模型修正同一份工作稿。
+_PATCH_REASONS = {
+    "Diff contains an unsupported control character": "修改內容含不支援的控制字元",
+    "Body update is empty": "沒有提供正文修改內容",
+    "Numeric unified diff headers are not supported": "段首 @@ 後不能放數字行號",
+    "A source-text anchor cannot be blank": "@@ 後用來定位的原文不能只有空白",
+    "Each subsequent hunk must start with @@": "後續每段須另起一行，以 @@ 開始",
+    "Each hunk needs an edit and source context or an explicit EOF": (
+        "每段都要有新增或刪除，並提供非空白的原文定位；"
+        "若要在正文結尾定位，使用 *** End of File"
+    ),
+    "End of File must terminate the body diff": "*** End of File 須放在整份修改的末行",
+    "File operations and patch envelopes are not allowed": (
+        "只需提供正文修改段落，請移除檔案操作和外層標記"
+    ),
+    "Hunk lines must start with space, - or +": "段內每行須以空格、- 或 + 開頭",
+    "Hunk has no lines": "修改段內沒有正文行",
+    "Source anchor was not found": "在目前正文找不到 @@ 指定的原文",
+    "No source context qualifies": "找不到相符的正文上下文",
+    "Multiple source contexts qualify": "正文有多處符合上下文",
+}
+
+_PATCH_LIMIT_REPAIRS = {
+    "Initial body exceeds limit": (
+        "新項目的正文超過字數上限",
+        "精簡要建立的正文時，只合併重複措辭，保留各項事實與限定。仍無法容納時，由應用處理容量限制。",
+    ),
+    "Body exceeds the edit limit": (
+        "目前正文超過編修字數上限",
+        "停止修改該項正文，保留原稿。既有正文的容量限制須由應用處理。",
+    ),
+    "Patch exceeds the edit limit": (
+        "修改內容超過字數上限",
+        "分次提交較短的修改，每次成功後依最新正文接續。"
+        "若修改單一完整行仍超限，保留原稿，由應用處理。",
+    ),
+    "Patch exceeds the hunk limit": (
+        "修改段數超過上限",
+        "減少每次提交的修改段數，每次成功後依最新正文接續。",
+    ),
+    "Complete ambiguity scan exceeds the limit": (
+        "核對唯一位置所需的比對量超過上限",
+        "每次只改一處，選用較少且能唯一定位的原文行。單段仍超限時保留原稿，由應用處理。",
+    ),
+    "Revised body exceeds the configured edit limit": (
+        "修改後的正文超過字數上限",
+        "精簡新增或替換的文字時，只合併重複措辭，保留各項事實與限定。仍無法容納時保留原稿，由應用處理。",
+    ),
+}
+
 
 def encode(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
@@ -48,7 +98,7 @@ def bounded_output(value: object, *, limit: int, writing: bool = False) -> str:
             raise ToolRejection(
                 "write_result_limit_exceeded",
                 "完整效果回傳超出容量，本次未改。",
-                "縮小同次修改範圍。",
+                "縮小同次修改範圍。單一修改的完整結果仍超量時，由應用處理。",
             )
         raise ToolRejection(
             "read_limit_exceeded",
@@ -111,6 +161,18 @@ def model_rejection(error: Exception) -> ToolException:
             )
         )
     if isinstance(error, TextEditError):
+        if error.code == "patch_limit_exceeded":
+            reason, next_action = _PATCH_LIMIT_REPAIRS.get(
+                str(error), ("編修超出容量限制", "保留原稿，由應用核對容量限制。")
+            )
+        else:
+            reason = _PATCH_REASONS.get(str(error), "請核對修改格式與目前正文")
+            next_action = "核對目前正文及完整行，補足唯一定位的上下文或縮小修改範圍。"
+            if error.code == "invalid_patch" and str(error) == "Hunk has no lines":
+                next_action = (
+                    "若末行只有多餘的 @@，"
+                    "移除該行，再送出原本要保存的變更。若還要改另一處，在該段填入完整原行和要增刪的內容。"
+                )
         locations = "、".join(
             f"{match.start_line}–{match.end_line}" for match in error.candidates[:3]
         )
@@ -120,8 +182,8 @@ def model_rejection(error: Exception) -> ToolException:
         return ToolException(
             _rejected(
                 error.code,
-                f"正文修改未採用。{error}。{details}",
-                "核對目前正文及完整行，補足唯一定位的上下文或縮小修改範圍。",
+                f"正文修改未採用。{reason}。{details}",
+                next_action,
             )
         )
     if isinstance(error, DuplicateMemoryTitleError):

@@ -1,10 +1,10 @@
 {
   "agent_id": "consultant",
-  "resume_version": "13",
+  "resume_version": "21",
   "model": "gpt-6-luna",
-  "max_output_tokens": 16384,
+  "max_output_tokens": 128000,
   "max_active_turns": 8,
-  "reasoning_effort": "low",
+  "reasoning_effort": "max",
   "sdk_timeout_seconds": 120,
   "bundles": [
     {"module": "caliburn.bundles.consultant", "plugins": ["consultant"]},
@@ -17,6 +17,11 @@
       "plugins": ["memory_context", "memory_prompt", "memory_read", "memory_consolidation", "memory_window"]
     },
     {"module": "caliburn.bundles.human_questions", "plugins": ["human_questions"]},
+    {"module": "caliburn.bundles.job_reference", "plugins": ["job_reference"]},
+    {
+      "module": "caliburn.bundles.job_description",
+      "plugins": ["job_description", "job_description_tools", "job_description_changes", "job_description_prompt", "job_description_context"]
+    },
     {
       "module": "caliburn.bundles.plan",
       "plugins": ["plan_tools", "plan_lifecycle", "plan_prompt", "plan_context"]

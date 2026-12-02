@@ -11,13 +11,14 @@ from langgraph.errors import GraphDrained
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import RunControl
 from langgraph.types import Command, StateSnapshot, StateUpdate
-from openai.types.responses import ParsedResponse, Response
+from openai.types.responses import Response
 from openai.types.responses.response_input_param import ResponseInputParam
 
 from caliburn.modules.agent.completed_turns import previous_turn_snapshots
 from caliburn.modules.agent.infrastructure.openai.call_model import (
     ModelResponseError,
     classify_model_response,
+    has_legacy_tool_final,
     validate_response,
 )
 from caliburn.modules.agent.interrupts import ResumePoint
@@ -360,7 +361,7 @@ def _prepare_new_turn_input(
             )
         if has_pending_work(snapshot):
             raise AgentExecutionError("Cannot start a new turn while work is pending")
-    return {
+    new_turn: AgentInput = {
         "workspace_id": workspace_id,
         "turn_id": turn_id,
         "turn_input": input,
@@ -370,6 +371,9 @@ def _prepare_new_turn_input(
         "cancel_status": None,
         "turn_completed": False,
     }
+    if snapshot.values.get("tool_batch_status") is not None:
+        new_turn["tool_batch_status"] = None
+    return new_turn
 
 
 def _prepare_resume_input(
@@ -426,17 +430,20 @@ def completed_turn_id(snapshot: StateSnapshot) -> UUID | None:
         or not isinstance(response, Response)
     ):
         return None
-    # ParsedResponse 只增加解析輔助欄位；此兩個 Core 判讀只讀 Response 欄位。
-    parsed = cast(ParsedResponse[None], response)
     try:
-        validate_response(parsed)
+        validate_response(response)
     except ModelResponseError, ValueError:
         return None
-    return (
-        turn_id
-        if classify_model_response({"model_response": parsed}) == "finish"
-        else None
-    )
+    route = classify_model_response(cast(AgentState, snapshot.values))
+    if route == "finish":
+        return turn_id
+    if (
+        route == "tools"
+        and snapshot.values.get("tool_batch_status") == "succeeded"
+        and has_legacy_tool_final(response)
+    ):
+        return turn_id
+    return None
 
 
 def has_pending_work(snapshot: StateSnapshot) -> bool:

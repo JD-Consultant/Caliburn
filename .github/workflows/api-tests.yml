@@ -53,13 +53,11 @@ jobs:
           pnpm check
           pnpm test:integration
           pnpm test:docker
-      - name: Build the standalone application image
-        run: docker compose build app
-      - name: Initialize the isolated container database and start the app
+      - name: Deploy from the quick start on an empty database
         run: |
-          docker compose up -d --wait postgres qdrant
-          docker compose run --rm app python -m caliburn.migrate upgrade head
-          docker compose up -d --wait app
+          mkdir -p .local
+          docker compose run --rm --build app python -m caliburn.migrate upgrade head
+          docker compose up -d --wait
       - name: Verify the installed app, same-origin Web, database and PDF
         env:
           CALIBURN_SMOKE_URL: http://127.0.0.1:8101

@@ -1,23 +1,30 @@
-"""公開範例設定沿正式 Host 將顧問角色送進第一個模型請求。"""
+"""從正式 Host 核對公開顧問配置、公版工具邊界及 JD 引據。"""
 
 import asyncio
+import json
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 import httpx2
+import pytest
 from sqlalchemy import Engine
 
+from caliburn.bundles.job_reference.instructions import (
+    OCCUPATION_REFERENCE_INSTRUCTIONS,
+)
 from caliburn.host.agent_settings import load_agent_configuration
 from caliburn.host.app import build_app
 from caliburn.modules.agent.infrastructure.persistence.postgres_checkpointer import (
     open_postgres_checkpointer,
 )
 from tests.integration.agent.jd_bundle_support import wait_for_idle
+from tests.integration.agent.memory_reference_support import interview_ref
 from tests.reference_configuration import HOST_REFERENCE_CONFIGURATION
 from tests.unit.modules.agent.offline_openai import (
     EventStream,
+    call,
     offline_client,
     request_body,
     response_events,
@@ -26,14 +33,27 @@ from tests.unit.modules.agent.offline_openai import (
 )
 
 
-def test_sample_sends_consultant_role_and_breadth_before_depth_instructions(
-    pg_engine: Engine, checkpoint_conninfo: str
+@pytest.mark.parametrize(
+    "include_reference", [True, False], ids=["sample", "without-reference"]
+)
+def test_consultant_sample_saves_cited_jd_with_selected_reference_capability(
+    pg_engine: Engine, checkpoint_conninfo: str, include_reference: bool
 ) -> None:
     configuration = load_agent_configuration(
         Path(__file__).parents[3] / "agent.example.json",
         checkpoint_conninfo=checkpoint_conninfo,
     )
+    if not include_reference:
+        configuration = replace(
+            configuration,
+            bundles=tuple(
+                bundle
+                for bundle in configuration.bundles
+                if bundle.module != "caliburn.bundles.job_reference"
+            ),
+        )
     requests: list[dict[str, Any]] = []
+    employee_text = "我每天用倉管提供的公版清單核對收貨，核對後交給倉管。"
 
     def respond(request: httpx2.Request) -> httpx2.Response:
         if request.url.path.endswith("input_tokens"):
@@ -41,8 +61,28 @@ def test_sample_sends_consultant_role_and_breadth_before_depth_instructions(
                 200, json={"object": "response.input_tokens", "input_tokens": 1}
             )
         assert request.url.path == "/v1/responses"
-        requests.append(request_body(request))
-        return sse_response(EventStream(response_events(response_payload())))
+        body = request_body(request)
+        requests.append(body)
+        output = None
+        if len(requests) == 1 and any(
+            t["name"] == "create_jd_task" for t in body["tools"]
+        ):
+            source = interview_ref(body, employee_text)
+            output = [
+                call(
+                    "create_jd_task",
+                    "new_task",
+                    json.dumps(
+                        {
+                            "name": "核對收貨清單",
+                            "supporting_sources": [
+                                {"kind": "interview", "message_ref": source}
+                            ],
+                        }
+                    ),
+                )
+            ]
+        return sse_response(EventStream(response_events(response_payload(output))))
 
     async def run() -> None:
         async with open_postgres_checkpointer(checkpoint_conninfo, initialize=True):
@@ -67,16 +107,42 @@ def test_sample_sends_consultant_role_and_breadth_before_depth_instructions(
             assert workspace.status_code == 201, workspace.text
             submitted = await client.post(
                 f"/workspaces/{workspace.json()['workspace_id']}/agent/turns",
-                json={"turn_id": str(uuid4()), "input": "目前負責報價整理與交付核對"},
+                json={"turn_id": str(uuid4()), "input": employee_text},
             )
             assert submitted.status_code == 202, submitted.text
             turn = await wait_for_idle(client, submitted.headers["Location"])
             assert turn["status"] == "completed", turn
+            prefix = f"/workspaces/{workspace.json()['workspace_id']}"
+            draft = (await client.get(prefix + "/job-description")).json()
+            assert [task["name"] for task in draft["tasks"]] == ["核對收貨清單"]
+            (citation,) = draft["citations"]
+            assert citation["target_id"] == draft["tasks"][0]["id"]
+            detail = await client.get(
+                f"{prefix}/job-descriptions/{draft['job_description_id']}/citations/{citation['id']}"
+            )
+            assert detail.status_code == 200
+            assert detail.json()["source"]["text"] == employee_text
 
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
-    (request,) = requests
-    assert request["model"] == configuration.model_settings["model"]
-    instructions = request["instructions"]
-    assert "你是 Caliburn 的職務顧問。" in instructions
-    assert "初期先建立工作廣度" in instructions
-    assert "再選重要或最需釐清的主題深入" in instructions
+    assert requests
+    reference_tools = {"search_occupation_references", "read_occupation_reference"}
+    for request in requests:
+        assert request["model"] == configuration.model_settings["model"]
+        instructions = request["instructions"]
+        assert "你是 Caliburn 的職務顧問。" in instructions
+        assert "初期先建立工作廣度" in instructions
+        tool_names = {tool["name"] for tool in request["tools"]}
+        assert tool_names & reference_tools == (
+            reference_tools if include_reference else set()
+        )
+        assert instructions.count(OCCUPATION_REFERENCE_INSTRUCTIONS) == int(
+            include_reference
+        )
+        other_instructions = instructions.replace(OCCUPATION_REFERENCE_INSTRUCTIONS, "")
+        assert "依公版指引" not in other_instructions
+        assert "保留公版查漏的實際進度" not in other_instructions
+        other_tools = [t for t in request["tools"] if t["name"] not in reference_tools]
+        other_tool_text = json.dumps(other_tools, ensure_ascii=False)
+        for name in reference_tools:
+            assert name not in other_instructions
+            assert name not in other_tool_text

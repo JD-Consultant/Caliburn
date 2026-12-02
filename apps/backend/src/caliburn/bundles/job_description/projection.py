@@ -4,6 +4,9 @@ from collections.abc import Mapping
 from typing import Any, Literal
 from uuid import UUID
 
+from caliburn.bundles.job_description.memory_citation_projection import (
+    project_memory_links,
+)
 from caliburn.modules.job_description.application.citations import CitationResult
 from caliburn.modules.job_description.application.job_description_results import (
     JobDescriptionResult,
@@ -44,6 +47,7 @@ def project_jd(
     view: ReadView,
     target: ReferenceTarget | None = None,
     citation_results: Mapping[UUID, CitationResult] | None = None,
+    include_source_context: bool = False,
 ) -> dict[str, Any]:
     def ref(kind: ResourceKind, item_id: UUID) -> str:
         return references[ReferenceTarget(kind, item_id)]
@@ -142,7 +146,8 @@ def project_jd(
             else entries[ReferenceTarget(citation.target_kind, citation.target_id)]
         )
         owner.setdefault("supporting_sources", []).append(summary)
-        entries[ReferenceTarget("citation", citation.id)] = {
+        citation_target = ReferenceTarget("citation", citation.id)
+        detail = {
             **summary,
             "read_ref": ref("citation", citation.id),
             "target_ref": (
@@ -152,6 +157,23 @@ def project_jd(
             ),
             "source_text": source_view.text if source_view is not None else None,
         }
+        if (
+            include_source_context
+            and target == citation_target
+            and source_view is not None
+        ):
+            interview = source_view.interview
+            if interview is not None:
+                detail.update(
+                    speaker=interview.speaker,
+                    message_kind=interview.message_kind,
+                    reply_to=ref("message", interview.reply_to_message_id)
+                    if interview.reply_to_message_id is not None
+                    else None,
+                )
+            if source_view.memory is not None:
+                detail.update(project_memory_links(source_view.memory, references))
+        entries[citation_target] = detail
     if view == "item":
         if target not in entries:
             raise ValueError("指定項目不存在於目前 JD")

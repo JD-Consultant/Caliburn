@@ -13,14 +13,12 @@ def test_declares_only_search_and_required_nullable_task_read() -> None:
         "search_occupation_references",
         "read_occupation_reference",
     ]
-    for tool, fields in zip(
-        tools, ({"query"}, {"reference_id", "task_id"}), strict=True
-    ):
+    for tool, fields in zip(tools, (set(), {"reference_id", "task_id"}), strict=True):
         schema = tool.tool_call_schema
         assert isinstance(schema, type) and issubclass(schema, BaseModel)
         declaration = schema.model_json_schema()
         assert set(declaration["properties"]) == fields
-        assert set(declaration["required"]) == fields
+        assert set(declaration.get("required", [])) == fields
     read_schema = tools[1].tool_call_schema
     assert isinstance(read_schema, type) and issubclass(read_schema, BaseModel)
     task = read_schema.model_json_schema()["properties"]["task_id"]

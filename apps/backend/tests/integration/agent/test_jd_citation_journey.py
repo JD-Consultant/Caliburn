@@ -2,17 +2,27 @@
 
 import asyncio
 import json
+from dataclasses import dataclass
 from functools import partial
 from typing import Any
 from uuid import UUID, uuid4
 
 import httpx2
+import pytest
 from sqlalchemy import Engine
 
 from caliburn.host.app import build_app
 from caliburn.modules.agent.bootstrap import BundleConfig
-from caliburn.modules.interview.application.recording import record_turn_input
+from caliburn.modules.interview.application.recording import (
+    record_answers,
+    record_questions,
+    record_turn_input,
+)
 from caliburn.modules.interview.application.withdrawal import withdraw_turn
+from caliburn.modules.interview.domain.models.message_content import (
+    AnswerInput,
+    Question,
+)
 from caliburn.modules.interview.infrastructure.persistence.unit_of_work import (
     SqlAlchemyInterviewUnitOfWork,
 )
@@ -23,7 +33,10 @@ from caliburn.modules.job_description.application.citations import (
     ChangeCitationsInput,
     change_citations,
 )
-from caliburn.modules.job_description.domain.models.citation import MemoryReference
+from caliburn.modules.job_description.domain.models.citation import (
+    InterviewReference,
+    MemoryReference,
+)
 from caliburn.modules.job_description.infrastructure.persistence.unit_of_work import (
     SqlAlchemyJobDescriptionUnitOfWork,
 )
@@ -208,6 +221,11 @@ def test_host_citation_read_confirm_and_withdrawal_keep_original_source(
             first = tool_outputs(requests[3])
             citation = first["citation"]["item"]
             assert citation["source_text"] == employee_text
+            assert (citation["speaker"], citation["message_kind"]) == (
+                "employee",
+                "text",
+            )
+            assert citation.get("reply_to") is None
             assert citation["availability"] == "available"
             assert citation["needs_recheck"] is False
             assert citation["message_ref"] == message_ref
@@ -253,6 +271,7 @@ def test_host_citation_read_confirm_and_withdrawal_keep_original_source(
             withdrawn = tool_outputs(requests[8])["withdrawn"]["item"]
             assert withdrawn["availability"] == "unavailable"
             assert withdrawn["source_text"] is None
+            assert {"speaker", "message_kind", "reply_to"}.isdisjoint(withdrawn)
             assert withdrawn["message_ref"] == message_ref
             assert (
                 tool_outputs(requests[9])["reject_withdrawn"]["code"]
@@ -282,13 +301,157 @@ def test_host_citation_read_confirm_and_withdrawal_keep_original_source(
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
 
 
-def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
+def test_host_citation_distinguishes_same_words_and_links_the_answer_to_its_question(
     pg_engine: Engine, checkpoint_conninfo: str, jd_workspace_id: UUID
 ) -> None:
-    """以公開 Memory 用例備料；完成輪資格為測試邊界，不驗分析模型品質。"""
     baseline = prepare_jd(pg_engine, jd_workspace_id)
     sessions = create_session_factory(pg_engine)
+    interview = partial(SqlAlchemyInterviewUnitOfWork, sessions)
+    turn_id = uuid4()
+    same_text = "誰核對清單？"
+    employee = record_turn_input(
+        workspace_id=jd_workspace_id,
+        turn_id=turn_id,
+        text=same_text,
+        uow_factory=interview,
+    )
+    original_text = "退件後由誰核對？"
+    original, question = record_questions(
+        workspace_id=jd_workspace_id,
+        turn_id=turn_id,
+        questions=(Question(question=original_text), Question(question=same_text)),
+        uow_factory=interview,
+    )
+    (answer,) = record_answers(
+        workspace_id=jd_workspace_id,
+        turn_id=turn_id,
+        answers=(
+            AnswerInput(question_message_id=original.message_id, custom="由我核對。"),
+        ),
+        uow_factory=interview,
+    )
+    attached = change_citations(
+        workspace_id=jd_workspace_id,
+        input=ChangeCitationsInput(
+            job_description_id=baseline.job_description_id,
+            expected_version=baseline.version,
+            target_kind="job_description",
+            target_id=baseline.job_description_id,
+            changes=tuple(
+                AddCitationInput(
+                    source=InterviewReference(
+                        workspace_id=jd_workspace_id, message_id=message.message_id
+                    )
+                )
+                for message in (employee, question, answer)
+            ),
+        ),
+        uow_factory=partial(SqlAlchemyJobDescriptionUnitOfWork, sessions),
+    )
+    refs = SqlAlchemyModelReferences(sessions).get_or_create_refs(
+        jd_workspace_id,
+        tuple(ReferenceTarget("citation", c.id) for c in attached.citations),
+    )
+    labels = {
+        employee.message_id: "employee_words",
+        question.message_id: "consultant_question",
+        answer.message_id: "employee_answer",
+    }
+    calls = [
+        read_call(
+            labels[c.source.message_id], "item", refs[ReferenceTarget("citation", c.id)]
+        )
+        for c in attached.citations
+        if isinstance(c.source, InterviewReference)
+    ]
+    requests: list[dict[str, Any]] = []
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        body = request_body(request)
+        requests.append(body)
+        output = None
+        if len(requests) == 1:
+            output = calls
+        elif len(requests) == 2:
+            reply_to = tool_outputs(body)["employee_answer"]["item"].get("reply_to")
+            if reply_to:
+                output = [
+                    call(
+                        "read_interview",
+                        "original_question",
+                        json.dumps({"query": {"kind": "messages", "refs": [reply_to]}}),
+                    )
+                ]
+        return sse_response(EventStream(response_events(response_payload(output))))
+
+    async def run() -> None:
+        async with api_client(
+            pg_engine,
+            checkpoint_conninfo,
+            httpx2.MockTransport(respond),
+            bundles=(
+                BundleConfig("caliburn.bundles.job_description"),
+                BundleConfig("caliburn.bundles.interview", plugins=("interview_read",)),
+            ),
+        ) as client:
+            accepted = await client.post(
+                f"/workspaces/{jd_workspace_id}/agent/turns",
+                json={"turn_id": str(uuid4()), "input": "核對引用的發話者與提問"},
+            )
+            assert accepted.status_code == 202, accepted.text
+            assert (await wait_for_idle(client, accepted.headers["Location"]))[
+                "status"
+            ] == "completed"
+
+    asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
+    results = tool_outputs(requests[1])
+    employee_item, question_item, answer_item = (
+        results[label]["item"]
+        for label in ("employee_words", "consultant_question", "employee_answer")
+    )
+    assert employee_item["source_text"] == question_item["source_text"] == same_text
+    assert (employee_item["speaker"], employee_item["message_kind"]) == (
+        "employee",
+        "text",
+    )
+    assert (question_item["speaker"], question_item["message_kind"]) == (
+        "consultant",
+        "question",
+    )
+    assert (answer_item["speaker"], answer_item["message_kind"]) == (
+        "employee",
+        "answer",
+    )
+    assert question_item.get("reply_to") is None
+    assert answer_item["reply_to"] != question_item["message_ref"]
+    assert str(original.message_id) not in json.dumps(answer_item)
+    assert tool_outputs(requests[2])["original_question"]["messages"] == [
+        {
+            "ref": answer_item["reply_to"],
+            "speaker": "consultant",
+            "kind": "question",
+            "text": original_text,
+            "reply_to": None,
+        }
+    ]
+
+
+@dataclass(frozen=True)
+class PublishedEvidence:
+    situation_id: UUID
+    understanding_id: UUID
+    old_answer: UUID
+    new_message: UUID
+    old_version: int
+    new_version: int
+
+
+@pytest.fixture
+def published_evidence(pg_engine: Engine, jd_workspace_id: UUID) -> PublishedEvidence:
+    """以公開用例準備兩版不同的理解、情境及原話。"""
+    sessions = create_session_factory(pg_engine)
     source_turns: set[UUID] = set()
+    interview = partial(SqlAlchemyInterviewUnitOfWork, sessions)
 
     class CompletedSourceTurns:
         def completed_turn_ids(self, *, workspace_id: UUID) -> frozenset[UUID]:
@@ -315,7 +478,29 @@ def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
         source_turns.add(turn_id)
         return result.message_id
 
-    old_message = source("先核對數量，再交接。")
+    turn_id = uuid4()
+    source_turns.add(turn_id)
+    record_turn_input(
+        workspace_id=jd_workspace_id,
+        turn_id=turn_id,
+        text="說明交接分工。",
+        uow_factory=interview,
+    )
+    (question,) = record_questions(
+        workspace_id=jd_workspace_id,
+        turn_id=turn_id,
+        questions=(Question(question="交接前由誰核對數量？"),),
+        uow_factory=interview,
+    )
+    (answer,) = record_answers(
+        workspace_id=jd_workspace_id,
+        turn_id=turn_id,
+        answers=(
+            AnswerInput(question_message_id=question.message_id, custom="由我核對。"),
+        ),
+        uow_factory=interview,
+    )
+    old_message = answer.message_id
     memory.start(context(0), through_message_id=old_message)
     situation = memory.create_situation(
         context(1),
@@ -357,6 +542,136 @@ def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
         situation_ids=(situation.item_id,),
     )
     new_published = memory.publish(context(9)).version
+    return PublishedEvidence(
+        situation.item_id,
+        understanding.item_id,
+        old_message,
+        new_message,
+        old_published,
+        new_published,
+    )
+
+
+def test_host_reads_fixed_memory_citation_chain_without_a_comparison_version(
+    pg_engine: Engine,
+    checkpoint_conninfo: str,
+    jd_workspace_id: UUID,
+    published_evidence: PublishedEvidence,
+) -> None:
+    baseline = prepare_jd(pg_engine, jd_workspace_id)
+    evidence = published_evidence
+    sessions = create_session_factory(pg_engine)
+    change_citations(
+        workspace_id=jd_workspace_id,
+        input=ChangeCitationsInput(
+            job_description_id=baseline.job_description_id,
+            expected_version=baseline.version,
+            target_kind="job_description",
+            target_id=baseline.job_description_id,
+            changes=tuple(
+                AddCitationInput(
+                    source=MemoryReference(
+                        workspace_id=jd_workspace_id,
+                        published_version=evidence.old_version,
+                        item_id=item_id,
+                    )
+                )
+                for item_id in (evidence.understanding_id, evidence.situation_id)
+            ),
+        ),
+        uow_factory=partial(SqlAlchemyJobDescriptionUnitOfWork, sessions),
+    )
+    requests: list[dict[str, Any]] = []
+
+    def read_message(label: str, ref: str) -> dict[str, Any]:
+        return call(
+            "read_interview",
+            label,
+            json.dumps({"query": {"kind": "messages", "refs": [ref]}}),
+        )
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        body = request_body(request)
+        requests.append(body)
+        results = tool_outputs(body)
+        output = None
+        if len(requests) == 1:
+            output = [read_call("map", "map")]
+        elif len(requests) == 2:
+            output = [
+                read_call(source["memory_kind"], "item", source["citation_ref"])
+                for source in results["map"]["supporting_sources"]
+            ]
+        elif len(requests) == 3:
+            chain = results["work_understanding"]["item"].get("situations")
+            if chain:
+                output = [read_message("answer", chain[0]["interview_refs"][0])]
+        elif len(requests) == 4:
+            output = [
+                read_message("question", results["answer"]["messages"][0]["reply_to"])
+            ]
+        return sse_response(EventStream(response_events(response_payload(output))))
+
+    async def run() -> None:
+        async with api_client(
+            pg_engine,
+            checkpoint_conninfo,
+            httpx2.MockTransport(respond),
+            bundles=(
+                BundleConfig("caliburn.bundles.job_description"),
+                BundleConfig("caliburn.bundles.interview", plugins=("interview_read",)),
+            ),
+        ) as client:
+            accepted = await client.post(
+                f"/workspaces/{jd_workspace_id}/agent/turns",
+                json={
+                    "turn_id": str(uuid4()),
+                    "input": "回查引用時的工作理解、情境與問答",
+                },
+            )
+            assert accepted.status_code == 202, accepted.text
+            assert (await wait_for_idle(client, accepted.headers["Location"]))[
+                "status"
+            ] == "completed"
+
+    asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
+    for summary in tool_outputs(requests[1])["map"]["supporting_sources"]:
+        assert {"situations", "interview_refs", "source_text"}.isdisjoint(summary)
+    details = tool_outputs(requests[2])
+    understanding = details["work_understanding"]["item"]
+    situation = details["work_situation"]["item"]
+    assert understanding["source_text"] == "舊理解正文"
+    assert situation["source_text"] == "舊情境正文"
+    assert understanding["source_changed"] is understanding["needs_recheck"] is None
+    chain = understanding.get("situations")
+    assert chain, "工作理解引用須能回查其固定發布版的情境"
+    assert len(chain) == 1
+    assert (chain[0]["target_title"], chain[0]["body"]) == ("交接情境", "舊情境正文")
+    answer = tool_outputs(requests[3])["answer"]["messages"][0]
+    assert chain[0]["interview_refs"] == situation["interview_refs"] == [answer["ref"]]
+    assert (answer["speaker"], answer["kind"]) == ("employee", "answer")
+    assert "由我核對。" in answer["text"]
+    question = tool_outputs(requests[4])["question"]["messages"][0]
+    assert (question["ref"], question["speaker"], question["text"]) == (
+        answer["reply_to"],
+        "consultant",
+        "交接前由誰核對數量？",
+    )
+    assert str(evidence.situation_id) not in json.dumps(details)
+
+
+def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
+    pg_engine: Engine,
+    checkpoint_conninfo: str,
+    jd_workspace_id: UUID,
+    published_evidence: PublishedEvidence,
+) -> None:
+    baseline = prepare_jd(pg_engine, jd_workspace_id)
+    sessions = create_session_factory(pg_engine)
+    old_published, new_published = (
+        published_evidence.old_version,
+        published_evidence.new_version,
+    )
     attached = change_citations(
         workspace_id=jd_workspace_id,
         input=ChangeCitationsInput(
@@ -369,7 +684,7 @@ def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
                     source=MemoryReference(
                         workspace_id=jd_workspace_id,
                         published_version=old_published,
-                        item_id=understanding.item_id,
+                        item_id=published_evidence.understanding_id,
                     )
                 ),
             ),
@@ -476,14 +791,17 @@ def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
                 (*before_chain["interview_refs"], *after_chain["interview_refs"]),
             )
             assert resolved[before_chain["interview_refs"][0]] == ReferenceTarget(
-                "message", old_message
+                "message", published_evidence.old_answer
             )
             assert resolved[after_chain["interview_refs"][0]] == ReferenceTarget(
-                "message", new_message
+                "message", published_evidence.new_message
             )
-            assert str(understanding.item_id) not in json.dumps(comparison)
+            assert str(published_evidence.understanding_id) not in json.dumps(
+                comparison
+            )
             assert tool_outputs(requests[2])["confirm"]["status"] == "updated"
             confirmed = tool_outputs(requests[3])["confirmed"]["item"]
+            assert {"speaker", "message_kind", "reply_to"}.isdisjoint(confirmed)
             next_turn = tool_outputs(requests[5])
             assert confirmed["source_changed"] is confirmed["needs_recheck"] is False
             assert next_turn["next_turn"]["item"]["needs_recheck"] is False
@@ -493,7 +811,7 @@ def test_host_fixed_memory_changes_include_both_source_chains_and_confirm(
             assert saved["version"] == attached.version + 1
             assert saved["citations"][0]["id"] == str(attached.citations[0].id)
             assert saved["citations"][0]["source"]["item_id"] == str(
-                understanding.item_id
+                published_evidence.understanding_id
             )
             assert saved["citations"][0]["source"]["published_version"] == new_published
             detail = await client.get(

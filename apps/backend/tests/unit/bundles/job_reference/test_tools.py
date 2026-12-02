@@ -1,9 +1,11 @@
 """完整工具結果及明確拒絕，不把讀取或模型故障當空資料。"""
 
 import asyncio
+from uuid import uuid4
 
 import pytest
 
+from caliburn.modules.interview.application.results import TranscriptMessage
 from caliburn.modules.occupation_reference.application.errors import (
     ReferenceIndexError,
     ReferenceNotFoundError,
@@ -13,36 +15,50 @@ from caliburn.modules.occupation_reference.application.errors import (
     RetrievalBusy,
     RetrievalUnavailable,
 )
-from tests.unit.bundles.job_reference.support import invoke, search_service
+from tests.unit.bundles.job_reference.support import (
+    interview_queries_stub,
+    invoke,
+    search_service,
+)
 
 
-def test_search_preserves_query_and_returns_five_complete_catalogs_without_scores() -> (
-    None
-):
+def test_search_uses_saved_employee_text_and_answers_in_workspace_order() -> None:
     service, embedder = search_service(count=6)
-    query = "  維護網頁\n處理資料  "
-    result = asyncio.run(
-        invoke(service, "search_occupation_references", {"query": query})
+    workspace_id, turn_id, question_id = uuid4(), uuid4(), uuid4()
+    interview = interview_queries_stub(
+        TranscriptMessage(uuid4(), turn_id, "app", "text", "開場白", None),
+        TranscriptMessage(uuid4(), turn_id, "employee", "text", "維護網頁", None),
+        TranscriptMessage(
+            question_id, turn_id, "consultant", "question", "公版猜測", None
+        ),
+        TranscriptMessage(uuid4(), turn_id, "employee", "answer", "略過", question_id),
+        TranscriptMessage(
+            uuid4(), turn_id, "employee", "answer", "自填：追蹤交期", question_id
+        ),
+        TranscriptMessage(uuid4(), turn_id, "consultant", "text", "顧問摘要", None),
     )
-    assert embedder.queries == [query]
+    result = asyncio.run(
+        invoke(
+            service,
+            "search_occupation_references",
+            {},
+            workspace_id=workspace_id,
+            interview_queries=interview,
+        )
+    )
+    interview.list_messages.assert_called_once_with(workspace_id=workspace_id)
+    assert embedder.queries == ["維護網頁\n\n自填：追蹤交期"]
     assert set(result) == {"references"}
     assert len(result["references"]) == 5
     reference = result["references"][0]
     assert set(reference) == {
         "reference_id",
-        "source_sha256",
-        "source_file",
         "ocs_code",
         "title",
         "overview",
-        "category",
         "ocs_level",
-        "attitudes",
-        "notes",
-        "catalog_scope",
         "units",
     }
-    assert reference["catalog_scope"] == "all_parsed_task_groups"
     assert [task["task_id"] for task in reference["units"][0]["tasks"]] == [
         "u1-t1",
         "u1-t2",
@@ -50,15 +66,17 @@ def test_search_preserves_query_and_returns_five_complete_catalogs_without_score
     ]
 
 
-def test_null_read_matches_search_catalog_and_task_read_keeps_all_blocks() -> None:
+def test_catalog_keeps_source_metadata_and_task_read_keeps_all_blocks() -> None:
     service, _ = search_service()
 
     async def scenario() -> None:
-        found = await invoke(service, "search_occupation_references", {"query": "網頁"})
+        found = await invoke(service, "search_occupation_references", {})
         expected = found["references"][0]
         arguments = {"reference_id": expected["reference_id"], "task_id": None}
         catalog = await invoke(service, "read_occupation_reference", arguments)
-        assert catalog == expected
+        assert {field: catalog[field] for field in expected} == expected
+        assert catalog["source_sha256"]
+        assert catalog["catalog_scope"] == "all_parsed_task_groups"
         task = await invoke(
             service, "read_occupation_reference", {**arguments, "task_id": "u1-t1"}
         )
@@ -72,7 +90,7 @@ def test_null_read_matches_search_catalog_and_task_read_keeps_all_blocks() -> No
             "notes",
         }
         assert task["reference_id"] == expected["reference_id"]
-        assert task["source_sha256"] == expected["source_sha256"]
+        assert task["source_sha256"] == catalog["source_sha256"]
         assert task["names"] == [
             {"name": "介面製作"},
             {"name": "流程整合"},
@@ -105,13 +123,11 @@ def test_null_read_matches_search_catalog_and_task_read_keeps_all_blocks() -> No
 
 def test_empty_search_is_distinct_from_over_limit_rejection() -> None:
     empty_service, _ = search_service(count=0)
-    assert asyncio.run(
-        invoke(empty_service, "search_occupation_references", {"query": "網頁"})
-    ) == {"references": []}
+    assert asyncio.run(invoke(empty_service, "search_occupation_references", {})) == {
+        "references": []
+    }
     service, _ = search_service()
-    result = asyncio.run(
-        invoke(service, "search_occupation_references", {"query": "網頁"}, limit=50)
-    )
+    result = asyncio.run(invoke(service, "search_occupation_references", {}, limit=50))
     assert result == {
         "status": "rejected",
         "code": "read_limit_exceeded",
@@ -122,14 +138,7 @@ def test_empty_search_is_distinct_from_over_limit_rejection() -> None:
 
 @pytest.mark.parametrize(
     "arguments",
-    [
-        {},
-        {"query": None},
-        {"query": 3},
-        {"query": "  \u001c"},
-        {"query": "x" * 12001},
-        {"query": "工作", "limit": 1},
-    ],
+    [{"query": "模型生成"}, {"limit": 1}, {"workspace_id": "其他工作區"}],
 )
 def test_invalid_search_arguments_are_safe_and_never_reach_embedding(
     arguments: dict[str, object],
@@ -139,11 +148,31 @@ def test_invalid_search_arguments_are_safe_and_never_reach_embedding(
     assert result == {
         "status": "rejected",
         "code": "invalid_arguments",
-        "message": "query 或搜尋欄位不合法，本次未執行搜尋。",
-        "next_action": (
-            "只填非空 query，最多 12,000 字元；使用本人已確認的主要工作，不填其他參數。"
-        ),
+        "message": "搜尋工具不接受參數，本次未執行搜尋。",
+        "next_action": "以 {} 呼叫，系統會使用已保存的員工訪談。",
     }
+    assert embedder.queries == []
+
+
+@pytest.mark.parametrize(
+    ("employee_text", "code"),
+    [(None, "no_employee_interview"), ("工" * 12_001, "reference_query_invalid")],
+    ids=["missing", "oversized"],
+)
+def test_search_rejects_missing_or_oversized_interview_without_embedding(
+    employee_text: str | None, code: str
+) -> None:
+    service, embedder = search_service()
+    interview = interview_queries_stub()
+    if employee_text is not None:
+        interview = interview_queries_stub(
+            TranscriptMessage(uuid4(), uuid4(), "employee", "text", employee_text, None)
+        )
+    result = asyncio.run(
+        invoke(service, "search_occupation_references", {}, interview_queries=interview)
+    )
+    assert result["status"] == "rejected"
+    assert result["code"] == code
     assert embedder.queries == []
 
 
@@ -191,11 +220,7 @@ def test_known_failures_keep_their_meaning_and_hide_internal_text(
     error: Exception, code: str
 ) -> None:
     service, _ = search_service(error=error)
-    result = asyncio.run(
-        invoke(
-            service, "search_occupation_references", {"query": "private employee query"}
-        )
-    )
+    result = asyncio.run(invoke(service, "search_occupation_references", {}))
     assert result["status"] == "rejected"
     assert result["code"] == code
     assert "private" not in str(result)
@@ -204,4 +229,4 @@ def test_known_failures_keep_their_meaning_and_hide_internal_text(
 def test_unknown_failure_propagates() -> None:
     service, _ = search_service(error=ValueError("implementation defect"))
     with pytest.raises(ValueError, match="implementation defect"):
-        asyncio.run(invoke(service, "search_occupation_references", {"query": "網頁"}))
+        asyncio.run(invoke(service, "search_occupation_references", {}))

@@ -1,6 +1,6 @@
 # 交付與運作邊界
 
-標準交付為一個 FastAPI 應用程序、一個 PostgreSQL 與一個 Qdrant。建置後的 Web 由同一應用同源提供；公版解析及本機模型內聚在後端，資料服務一起啟停。部署圖由[系統規格](../../apps/backend/architecture.md#程序與技術)維護。
+標準交付為一個 FastAPI 應用程序、一個 PostgreSQL 與一個 Qdrant。建置後的 Web 由同一應用同源提供；公版解析及本機模型內聚在後端，資料服務一起啟停。[系統規格的應用與資料儲存圖](../../apps/backend/architecture.md#程序與技術)說明各執行元件的責任與連線。
 
 ## 1. 啟動與部署
 

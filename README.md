@@ -4,15 +4,13 @@ Caliburn 是 AI 職務顧問。員工用日常語言說明工作，顧問代理�
 
 ## 開始使用
 
-1. 啟動可執行 Linux x86-64（`linux/amd64`）容器的 Docker，需搭配 Compose 2.24.0 以上版本。[安裝 Docker Compose](https://docs.docker.com/compose/install/)
-2. 下載並解壓 [Caliburn 安裝包（ZIP）](https://github.com/JD-Consultant/Caliburn/releases/latest/download/caliburn-docker.zip)。用文字編輯器開啟 `compose.yaml` 旁的 `.env`，在 `OPENAI_API_KEY=` 後貼上你的 OpenAI API 金鑰並儲存。想先試建檔和下載 PDF，可以將金鑰留白。
-3. 在有 `compose.yaml` 的資料夾開啟終端機，執行以下指令。Docker 會下載預建映像、準備資料庫並啟動服務。
+**[下載 Caliburn 完整安裝包（ZIP）](https://github.com/JD-Consultant/Caliburn/releases/latest/download/caliburn-docker-linux-amd64.zip)**。下載免登入 GitHub，ZIP 已包含建好的應用程式。安裝只需要 Docker 與 Compose 2.24.0 以上版本。[安裝 Docker](https://docs.docker.com/compose/install/)
 
-```sh
-docker compose up -d --wait
-```
+1. 在 x86-64 電腦啟動 Docker。Windows 使用 Docker Desktop 的 Linux 容器模式。
+2. 解壓整個 ZIP，用文字編輯器開啟裡面的 `.env`，在 `OPENAI_API_KEY=` 後貼上你的 OpenAI API 金鑰並儲存。若想先試建檔和下載 PDF，可以將金鑰留白。
+3. **Windows** 雙擊 `start.cmd`。**Linux** 在解壓後的資料夾執行 `sh start.sh`。首次啟動會連到 Docker Hub 下載 PostgreSQL 與 Qdrant。
 
-開啟 [Caliburn](http://127.0.0.1:8101)，選「建立工作區」，輸入受訪者姓名。在「訪談」送出一件平常負責的事，即可開始和顧問交談。訪談進度保存在本機，模型請求會將工作資料傳至 OpenAI，費用依 API 帳戶用量計算。服務供單人在自己的電腦使用，沒有登入功能。
+啟動完成後，開啟畫面顯示的網址（預設為 [127.0.0.1:8101](http://127.0.0.1:8101)），選「建立工作區」並輸入受訪者姓名。接著就能和顧問交談。訪談進度保存在本機，模型請求會將工作資料傳至 OpenAI，費用依 API 帳戶用量計算。服務供單人在自己的電腦使用，沒有登入功能。
 
 要自行修改程式或在本機建置，可[從原始碼安裝](docs/operations/getting-started.md#從原始碼安裝)。要讓顧問查找公版職能基準，另需準備來源、模型權重及搜尋索引。[公版準備步驟](docs/operations/getting-started.md#4-準備公版檢索)
 

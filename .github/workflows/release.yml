@@ -93,14 +93,34 @@ jobs:
           docker compose -f compose.yaml -f compose.local-image.yaml config --format json |
             jq -e --arg image "caliburn-app:$RELEASE_TAG" '.services.app | .image == $image and .pull_policy == "never"'
 
-      - name: Publish installer, backup image and checksums
+      - name: Assemble the single-download installer and verify its launcher
+        env:
+          OPENAI_API_KEY: synthetic-release-smoke-no-model-calls
+          CALIBURN_SMOKE_URL: http://127.0.0.1:8101
+          CALIBURN_SMOKE_EXPECT_AGENT: "1"
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/package-venv/bin/python" scripts/package-docker-release.py \
+            --tag "$RELEASE_TAG" --installer release/caliburn-docker.zip \
+            --app-archive release/caliburn-app-linux-amd64.tar.gz \
+            --output release/caliburn-docker-linux-amd64.zip
+          docker compose down
+          docker image rm "caliburn-app:$RELEASE_TAG"
+          unzip -q release/caliburn-docker-linux-amd64.zip -d "$RUNNER_TEMP/complete-installer"
+          sh "$RUNNER_TEMP/complete-installer/start.sh"
+          test "$(docker image inspect "caliburn-app:$RELEASE_TAG" --format '{{.Id}}')" = \
+            "$(docker image inspect "$COMPOSE_PROJECT_NAME-app:latest" --format '{{.Id}}')"
+          node scripts/smoke-app.mjs
+          rm -- "$RUNNER_TEMP/complete-installer/caliburn-app-linux-amd64.tar.gz"
+
+      - name: Publish complete and lightweight installers, app image and checksums
         working-directory: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha256sum caliburn-docker.zip caliburn-app-linux-amd64.tar.gz > SHA256SUMS
+          sha256sum caliburn-docker-linux-amd64.zip caliburn-docker.zip caliburn-app-linux-amd64.tar.gz > SHA256SUMS
           gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Caliburn $RELEASE_TAG" \
-            --notes "Linux AMD64 安裝包為 caliburn-docker.zip。應用映像備援檔為 caliburn-app-linux-amd64.tar.gz。安裝與載入步驟請見此版本的 [第一次使用]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/operations/getting-started.md)。" \
-            caliburn-docker.zip caliburn-app-linux-amd64.tar.gz SHA256SUMS
+            --notes "請下載 caliburn-docker-linux-amd64.zip 完整安裝包，解壓後填寫 .env，再雙擊 start.cmd（Windows）或執行 sh start.sh（Linux x86-64）。首次啟動會從 Docker Hub 下載 PostgreSQL 與 Qdrant。另提供輕量安裝包與獨立應用映像。[第一次使用]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$RELEASE_TAG/docs/operations/getting-started.md)。" \
+            caliburn-docker-linux-amd64.zip caliburn-docker.zip caliburn-app-linux-amd64.tar.gz SHA256SUMS

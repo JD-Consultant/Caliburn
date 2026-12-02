@@ -40,17 +40,17 @@ docker compose stop
 
 新安裝自動產生的資料庫密碼保存在 `postgres_credentials` 卷（Docker 預設名稱為 `caliburn-rebuild_postgres_credentials`）。請將這個卷或原密碼與資料庫配對備份，限制含密碼與 API 金鑰的備份存取權。沿用舊部署時，保留根 `.env` 的原 `CALIBURN_POSTGRES_PASSWORD`、既有 `.local/app.env`、顧問設定與原資料卷。
 
-**使用 ZIP 安裝包時**，請先將新版 ZIP 解壓到另一個資料夾，再將新版 Compose 檔與隨附的 `docker/` 檔案放入原安裝目錄。保留原有 `.env`、`.local/` 和自訂公版設定。在原安裝目錄執行以下指令下載新版映像、升級資料庫並重新啟動。
+**使用完整安裝包時**，請將新版 ZIP 解壓到新的資料夾，複製原有的 `.env`、`.local/` 及自訂設定到新資料夾。沿用原 Compose 專案名稱，才能讀到原來的資料卷。若舊版的 `compose.override.yaml` 指定了舊版應用映像，請先檢查並移除其中的舊版映像設定。
+
+在新資料夾執行以下指令，載入新版應用映像、更新資料服務並升級既有資料庫。完成後，Windows 雙擊 `start.cmd`，Linux x86-64 執行 `sh start.sh`。
 
 ```powershell
-docker compose pull
+docker load -i caliburn-app-linux-amd64.tar.gz
+docker compose pull postgres qdrant
 docker compose run --rm app python -m caliburn.migrate upgrade head --with-checkpoints
-docker compose up -d --wait
 ```
 
-**從原始碼建置時**，取得新版程式後，在 checkout 根目錄將第一行換成 `docker compose build app`，再執行相同的遷移和啟動指令。
-
-**手動載入應用映像時**，用 `docker load` 載入與新版 ZIP 配對的應用映像。若原安裝的 `compose.override.yaml` 是從安裝包改名而來，也請換成新版的 `compose.local-image.yaml` 並沿用覆寫檔名，再將第一行改為 `docker compose pull postgres qdrant`。若自己另外維護覆寫檔，仍依原先順序以 `-f` 載入各檔。[載入與啟動指令](getting-started.md#無法從映像登錄站下載應用時)
+**使用輕量安裝包或原始碼時**，取得新版 Compose 與對應設定後，輕量安裝包使用者在有 GHCR 讀取權限的 Docker 環境執行 `docker compose pull`。從原始碼建置時執行 `docker compose build app`。兩種方式接著都要執行上方的遷移指令，再以 `docker compose up -d --wait` 啟動。
 
 遷移命令會升級業務資料表並初始化或升級訪談保存點，即使上一版尚未啟用 AI 也可使用。自訂保存點連線時，先在目標資料庫備妥指定的 schema。遷移只適用本專案支援的資料格式。若更新包含不相容的工具或訪談流程，原有未完成輪次只能用相容的 `resume_version` 接續。[相容版本與恢復](../../apps/backend/src/caliburn/modules/agent/README.md#明示設定)
 

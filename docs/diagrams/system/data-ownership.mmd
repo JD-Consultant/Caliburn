@@ -46,7 +46,7 @@ flowchart TB
     direction LR
     sources["來源檔案<br/>PDF、OCS JSON、解析診斷"]
     index[("Qdrant · 向量資料庫<br/>固定來源／hash、向量索引<br/>ready manifest")]
-    weights["模型資產<br/>Embedding／Reranker 權重"]
+    weights["模型資產<br/>Embedding 權重"]
     sources ~~~ index ~~~ weights
   end
   postgres ~~~ questions ~~~ reference

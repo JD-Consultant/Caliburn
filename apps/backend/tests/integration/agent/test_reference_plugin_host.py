@@ -45,7 +45,7 @@ from tests.unit.modules.agent.offline_openai import (
     sse_response,
 )
 from tests.unit.modules.occupation_reference.source_support import (
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 
@@ -134,7 +134,7 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             service = ReferenceSearch(
                 QdrantReferenceStore(database, config.collection, embedder.signature),
                 embedder,
-                FixedReranker(),
+                FixedLexical(),
             )
             worker = RetrievalWorker()
             try:

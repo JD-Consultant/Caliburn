@@ -8,7 +8,7 @@
 
 1. 保留原始 PDF 與來源識別；以模組 `convert-pdf` 轉換，輸出與診斷分目錄。拒絕資料不冒充已解析，也不自動 OCR。
 2. 核對轉換結果及正式採用來源，每個 OCS code 選一份，放在獨立目錄；清洗副本不能當原始 OCS JSON 回灌。
-3. 準備鎖定 revision 的 BGE-M3 與 BGE-reranker-v2-m3 權重。模組只使用既有本機 cache，不自動下載或載入 remote code。
+3. 準備鎖定 revision 的 BGE-M3 權重。模組只使用既有本機 cache，不自動下載或載入 remote code。
 4. 指定尚不存在的 collection，明示執行 `index`，核對 ready manifest；失敗 collection 保留診斷，不自動覆寫或刪除。
 5. 更新應用公版配置，重啟並驗證搜尋及固定來源回讀，再讓 Agent 工具使用。
 

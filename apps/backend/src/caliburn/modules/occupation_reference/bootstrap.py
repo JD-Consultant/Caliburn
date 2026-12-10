@@ -1,4 +1,4 @@
-"""Own reference clients, lazy local models and their blocking execution lane."""
+"""Own reference clients, lazy local models, the lazy lexical index and their lane."""
 
 from collections.abc import AsyncIterator, Iterator
 from contextlib import ExitStack, asynccontextmanager, contextmanager
@@ -10,6 +10,9 @@ from caliburn.modules.occupation_reference.application.search import ReferenceSe
 from caliburn.modules.occupation_reference.configuration import ReferenceConfiguration
 from caliburn.modules.occupation_reference.infrastructure.execution import (
     RetrievalWorker,
+)
+from caliburn.modules.occupation_reference.infrastructure.lexical import (
+    StoredLexicalIndex,
 )
 from caliburn.modules.occupation_reference.infrastructure.models.local import (
     LocalModels,
@@ -40,7 +43,6 @@ def open_reference_resources(
         stack.callback(client.close)
         models = LocalModels(
             embedding_path=configuration.embedding_path,
-            reranker_path=configuration.reranker_path,
             cache_dir=configuration.cache_dir,
             device=configuration.device,
             use_fp16=configuration.use_fp16,
@@ -52,7 +54,10 @@ def open_reference_resources(
             client,
             models,
             ReferenceSearch(
-                store, models, models, candidate_limit=configuration.candidate_limit
+                store,
+                models,
+                StoredLexicalIndex(store),
+                candidate_limit=configuration.candidate_limit,
             ),
         )
 

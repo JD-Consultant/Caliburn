@@ -38,6 +38,6 @@ sequenceDiagram
   Refs-->>Bundle: ReferenceTarget
   Bundle->>Bundle: 核對種類為 occupation
   Bundle->>Public: read_task(來源 UUID, task_id)
-  Note right of Public: 核 manifest、原件身分及任務位置<br/>不執行 embedding／rerank
+  Note right of Public: 核 manifest、原件身分及任務位置<br/>不執行 embedding 或詞彙檢索
   Public-->>Bundle: 固定來源中的完整任務群組
   Bundle-->>Agent: JSON 任務物件，保留全部區塊與 O/P/K/S

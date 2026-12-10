@@ -90,14 +90,11 @@ class FixedEmbedder:
         return [self.embed_query(text) for text in texts]
 
 
-class FixedReranker:
-    model = "test-reranker"
-    revision = "weights:test;policy:1"
+class FixedLexical:
+    """Lexical route substitute; the BM25 index itself has its own tests."""
 
-    def __init__(self, scores: list[float] | None = None) -> None:
-        self.scores = scores
+    def __init__(self, hits: list[tuple[str, float]] | None = None) -> None:
+        self.hits = hits or []
 
-    def score(self, query: str, documents: list[str]) -> list[float]:
-        if self.scores is not None:
-            return self.scores
-        return [8.0 if "特有工作" in text else -1.0 for text in documents]
+    def search(self, query: str, *, limit: int) -> list[tuple[str, float]]:
+        return self.hits[:limit]

@@ -152,19 +152,49 @@ class QdrantReferenceStore:
             )
         if not records:
             raise ReferenceNotFoundError("reference not found")
-        try:
-            payload = SourcePayload.model_validate(records[0].payload)
-            doc = build_reference(payload.source_utf8, source_file=payload.source_file)
-        except (ValueError, ValidationError) as exc:
-            raise ReferenceIndexError("stored public source is invalid") from exc
-        if (
-            payload.kind != "document"
-            or payload.reference_id != reference_id
-            or doc.reference_id != reference_id
-            or doc.source_sha256 != payload.source_sha256
-        ):
-            raise ReferenceIndexError("stored public source identity differs")
-        return doc
+        return _stored_document(records[0].payload, reference_id)
+
+    def documents(self) -> list[ReferenceDocument]:
+        """Read every stored public source once, for the in-process lexical route."""
+        documents: list[ReferenceDocument] = []
+        offset = None
+        while True:
+            with qdrant_errors():
+                records, offset = self.client.scroll(
+                    self.collection,
+                    scroll_filter=models.Filter(
+                        must=[
+                            models.FieldCondition(
+                                key="kind", match=models.MatchValue(value="document")
+                            )
+                        ]
+                    ),
+                    limit=256,
+                    offset=offset,
+                    with_payload=True,
+                    with_vectors=False,
+                )
+            documents.extend(
+                _stored_document(record.payload, str(record.id)) for record in records
+            )
+            if offset is None:
+                return documents
+
+
+def _stored_document(payload_value: object, reference_id: str) -> ReferenceDocument:
+    try:
+        payload = SourcePayload.model_validate(payload_value)
+        doc = build_reference(payload.source_utf8, source_file=payload.source_file)
+    except (ValueError, ValidationError) as exc:
+        raise ReferenceIndexError("stored public source is invalid") from exc
+    if (
+        payload.kind != "document"
+        or payload.reference_id != reference_id
+        or doc.reference_id != reference_id
+        or doc.source_sha256 != payload.source_sha256
+    ):
+        raise ReferenceIndexError("stored public source identity differs")
+    return doc
 
 
 def index_references(

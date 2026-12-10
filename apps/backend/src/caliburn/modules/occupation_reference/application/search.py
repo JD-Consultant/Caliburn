@@ -1,4 +1,9 @@
-"""Reference search use case: complete D/T union, rerank, then final quota."""
+"""Reference search use case: lexical, document and task routes fused by RRF.
+
+The policy is the one selected by the pooled retrieval evaluation: BM25 over
+character bigrams, full-document dense and overview/task dense candidates, each
+limited per route, fused by reciprocal rank (k=60) without reranking.
+"""
 
 from __future__ import annotations
 
@@ -14,11 +19,13 @@ from caliburn.modules.occupation_reference.application.errors import (
     ReferenceProviderError,
     ReferenceQueryError,
 )
-from caliburn.modules.occupation_reference.application.models import Embedder, Reranker
+from caliburn.modules.occupation_reference.application.models import Embedder
 from caliburn.modules.occupation_reference.domain.source import (
     ReferenceDocument,
     TaskEntry,
 )
+
+RRF_K = 60
 
 
 @dataclass(frozen=True)
@@ -37,6 +44,10 @@ class ReferenceStore(Protocol):
     def read(self, reference_id: str) -> ReferenceDocument: ...
 
 
+class LexicalIndex(Protocol):
+    def search(self, query: str, *, limit: int) -> list[tuple[str, float]]: ...
+
+
 @dataclass(frozen=True)
 class ReferenceHit:
     document: ReferenceDocument
@@ -44,7 +55,8 @@ class ReferenceHit:
     task_cosine: float | None
     matched_task_ids: tuple[str, ...]
     overview_matched: bool
-    rerank_logit: float
+    lexical_score: float | None
+    fused_score: float
 
 
 @dataclass(frozen=True)
@@ -68,7 +80,7 @@ class ReferenceSearch:
         self,
         store: ReferenceStore,
         embedder: Embedder,
-        reranker: Reranker,
+        lexical: LexicalIndex,
         *,
         candidate_limit: int = 20,
     ) -> None:
@@ -76,7 +88,7 @@ class ReferenceSearch:
             raise ValueError("candidate_limit must be between 1 and 80")
         self.store = store
         self.embedder = embedder
-        self.reranker = reranker
+        self.lexical = lexical
         self.candidate_limit = candidate_limit
 
     def search_work_descriptions(self, descriptions: Sequence[str]) -> SearchResult:
@@ -93,6 +105,14 @@ class ReferenceSearch:
             or not any(dense)
         ):
             raise ReferenceProviderError("invalid query embedding")
+        ranked = self.lexical.search(query, limit=self.candidate_limit)
+        lexical = dict(ranked)
+        if (
+            len(lexical) != len(ranked)
+            or len(lexical) > self.candidate_limit
+            or not all(math.isfinite(score) and score > 0 for score in lexical.values())
+        ):
+            raise ReferenceProviderError("invalid lexical candidates")
         routes = {}
         for route in ("document", "task"):
             candidates = self.store.search(
@@ -105,19 +125,16 @@ class ReferenceSearch:
             ):
                 raise ReferenceProviderError("invalid candidate groups")
             routes[route] = {hit.reference_id: hit for hit in candidates}
-        reference_ids = sorted(routes["document"].keys() | routes["task"].keys())
-        if not reference_ids:
-            return SearchResult((), 0)
-        documents = [self.store.read(reference_id) for reference_id in reference_ids]
-        scores = self.reranker.score(query, [doc.document_text for doc in documents])
-        if len(scores) != len(documents) or not all(
-            math.isfinite(score) for score in scores
-        ):
-            raise ReferenceProviderError("invalid reranker scores")
+        fused: dict[str, float] = {}
+        for ranking in (lexical, routes["document"], routes["task"]):
+            for rank, reference_id in enumerate(ranking, 1):
+                fused[reference_id] = fused.get(reference_id, 0.0) + 1 / (RRF_K + rank)
+        selected = sorted(fused, key=lambda key: (-fused[key], key))[:limit]
         hits = []
-        for doc, score in zip(documents, scores, strict=True):
-            document_hit = routes["document"].get(doc.reference_id)
-            task_hit = routes["task"].get(doc.reference_id)
+        for reference_id in selected:
+            doc = self.store.read(reference_id)
+            document_hit = routes["document"].get(reference_id)
+            task_hit = routes["task"].get(reference_id)
             task_ids = task_hit.task_ids if task_hit else ()
             if not set(task_ids) <= {task.task_id for task in doc.tasks}:
                 raise ReferenceProviderError(
@@ -130,17 +147,11 @@ class ReferenceSearch:
                     task_hit.cosine if task_hit else None,
                     task_ids,
                     task_hit.overview_matched if task_hit else False,
-                    score,
+                    lexical.get(reference_id),
+                    fused[reference_id],
                 )
             )
-        hits.sort(
-            key=lambda hit: (
-                -hit.rerank_logit,
-                hit.document.ocs_code,
-                hit.document.reference_id,
-            )
-        )
-        return SearchResult(tuple(hits[:limit]), len(reference_ids))
+        return SearchResult(tuple(hits), len(fused))
 
     def read(self, reference_id: str) -> ReferenceDocument:
         self.store.validate_index()

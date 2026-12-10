@@ -35,7 +35,7 @@ from caliburn.modules.occupation_reference.infrastructure.execution import (
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 
@@ -117,7 +117,7 @@ def search_service(
     embedder = QueryEmbedder()
     documents = [source_document(f"OC{index}") for index in range(count)]
     return ReferenceSearch(
-        SourceStore(documents, error), embedder, FixedReranker()
+        SourceStore(documents, error), embedder, FixedLexical()
     ), embedder
 
 

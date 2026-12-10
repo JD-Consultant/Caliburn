@@ -19,7 +19,7 @@ from caliburn.modules.occupation_reference.presentation.api.projection import (
 from tests.unit.bundles.job_reference.support import SourceStore, invoke
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 
@@ -45,7 +45,7 @@ def test_model_reads_keep_clean_content_and_note_context_from_the_same_source() 
     raw_source = json.dumps(source, ensure_ascii=False)
     document = build_reference(raw_source, source_file="synthetic.json")
     original_source = document.source.model_dump(mode="json")
-    service = ReferenceSearch(SourceStore([document]), FixedEmbedder(), FixedReranker())
+    service = ReferenceSearch(SourceStore([document]), FixedEmbedder(), FixedLexical())
     target = ReferenceTarget("occupation", UUID(document.reference_id))
     references = create_autospec(ModelReferences, instance=True)
     references.get_or_create_refs.return_value = {target: "occupation_101"}

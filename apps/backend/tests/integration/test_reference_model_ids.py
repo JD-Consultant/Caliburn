@@ -28,7 +28,7 @@ from caliburn.shared.infrastructure.persistence.database import (
 from tests.unit.bundles.job_reference.support import invoke
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 
@@ -43,7 +43,7 @@ def reference_search() -> Iterator[ReferenceSearch]:
         yield ReferenceSearch(
             QdrantReferenceStore(database, "reference_test", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
 
 

@@ -43,8 +43,7 @@ retain their own full license notices. Exact artifacts and hashes are in
 | jsonschema (development only) | PDF output validation against the formal OCS schema | MIT |
 
 The separately obtained [BGE-M3 fixed snapshot](https://huggingface.co/BAAI/bge-m3/tree/5617a9f61b028005a4858fdac845db406aefb181)
-declares MIT; the [BGE reranker fixed snapshot](https://huggingface.co/BAAI/bge-reranker-v2-m3/tree/953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e)
-declares Apache-2.0. Weights are not included in the repository or downloaded by
+declares MIT. Weights are not included in the repository or downloaded by
 the running module. Preserve the model repository's notices when distributing
 weights. PDF source selection, source fidelity, publication readiness and
-full-document reranking policy remain Caliburn responsibilities.
+hybrid retrieval policy remain Caliburn responsibilities.

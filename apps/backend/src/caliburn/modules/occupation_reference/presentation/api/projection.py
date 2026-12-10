@@ -16,6 +16,7 @@ from indexer_contract.references import (
 )
 
 from caliburn.modules.occupation_reference.application.search import (
+    RRF_K,
     ReferenceSearch,
     ReferenceTask,
     SearchResult,
@@ -74,12 +75,13 @@ def project_search(
             OccupationReferenceHit(
                 reference=project_reference(hit.document),
                 retrieval_evidence=ReferenceEvidence(
+                    lexical_score=hit.lexical_score,
                     document_cosine=hit.document_cosine,
                     task_cosine=hit.task_cosine,
                     matched_task_ids=list(hit.matched_task_ids),
                     overview_matched=hit.overview_matched,
                 ),
-                rerank_logit=hit.rerank_logit,
+                fused_score=hit.fused_score,
             )
             for hit in result.hits
         ],
@@ -87,10 +89,9 @@ def project_search(
             preprocessing=PREPROCESSING,
             candidate_limit_per_route=service.candidate_limit,
             candidate_count=result.candidate_count,
+            rrf_k=RRF_K,
             embedding_model=service.embedder.signature.model,
             embedding_dimensions=service.embedder.signature.dim,
-            reranker_model=service.reranker.model,
-            reranker_revision=service.reranker.revision,
         ),
     )
 

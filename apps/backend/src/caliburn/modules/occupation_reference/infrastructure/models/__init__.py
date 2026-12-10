@@ -1,1 +1,1 @@
-"""Fixed local BGE inference and full-document reranking."""
+"""Fixed local BGE dense inference."""

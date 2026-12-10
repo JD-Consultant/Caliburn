@@ -13,7 +13,6 @@ class ReferenceConfiguration(BaseModel):
     qdrant_url: str = "http://127.0.0.1:6333"
     qdrant_timeout_seconds: int = Field(default=30, gt=0)
     embedding_path: Path | None = None
-    reranker_path: Path | None = None
     cache_dir: Path | None = None
     device: Literal["cpu", "cuda"] = "cpu"
     use_fp16: bool = True

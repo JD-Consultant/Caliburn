@@ -24,7 +24,7 @@ from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 
@@ -41,7 +41,7 @@ def test_indexed_sources_are_searchable_and_readable_in_full() -> None:
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         result = search.search("網頁")
         assert result.candidate_count == 1
@@ -60,7 +60,7 @@ def test_task_read_returns_the_complete_pinned_group() -> None:
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         task = search.read_task(doc.reference_id, "u1-t1")
         assert task.reference_id == doc.reference_id
@@ -92,7 +92,7 @@ def test_task_read_rejects_unknown_task_within_the_selected_reference() -> None:
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         with pytest.raises(ReferenceNotFoundError, match="task not found"):
             search.read_task(doc.reference_id, "u9-t1")
@@ -109,7 +109,7 @@ def test_unready_reference_index_cannot_serve_reads() -> None:
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         with pytest.raises(ReferenceIndexError, match="ready manifest"):
             search.read(doc.reference_id)
@@ -154,7 +154,7 @@ def test_legacy_wrapped_text_index_cannot_serve_searches_or_reads() -> None:
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         with pytest.raises(ReferenceIndexError, match="preprocessing differs"):
             search.search("quality control")
@@ -253,7 +253,7 @@ def test_disconnected_store_reports_unavailable() -> None:
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         with pytest.raises(ReferenceUnavailableError):
             search.read(source_document().reference_id)

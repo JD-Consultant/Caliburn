@@ -8,7 +8,7 @@
 | 能力模組與 Agent Plugin 分責 | 模組持有規則、資料及公開用例；Plugin 決定模型如何使用它。啟停 Plugin 不取消模組資料與必要清理責任。 |
 | PostgreSQL＋官方 Saver | 業務交易與原生執行保存分責，不自行發明第二套 Checkpoint 格式或恢復平台。 |
 | JD 直接保存及完整版本 | 人工與 AI 使用相同 Application 用例；每次有效操作形成版本，取消依模組恢復。 |
-| 公版能力內聚 | PDF 解析、Embedding、rerank、索引與回讀位於 `occupation_reference`；Qdrant 是標準部署依賴。公版 Agent 工具仍可選取。 |
+| 公版能力內聚 | PDF 解析、Embedding、混合檢索、索引與回讀位於 `occupation_reference`；Qdrant 是標準部署依賴。公版 Agent 工具仍可選取。 |
 | 工作記憶單向分析 | B1 整理情境，B2 建立理解，完成後發布；角色沿 Memory Bundle 配置，共用 Core。 |
 | 持久短碼 | Workspace 內由 Model References 提供穩定定位，正式關聯仍使用 UUID；短碼不授予權限。 |
 | 明示恢復相容版本 | 破壞性執行契約變更更新 `resume_version`；不相容未完成輪拒絕恢復，不猜測舊格式。 |

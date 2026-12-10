@@ -34,10 +34,10 @@ flowchart LR
     query[/"query 與 limit<br/>HTTP 可指定上限<br/>Bundle 固定五份"/]
     validate["核對索引 ready<br/>及 embedding／前處理身分"]
     embed["本機 embedding<br/>產生查詢向量"]
-    retrieve["D/T 兩路各取候選<br/>按公版分組，再取完整聯集"]
+    retrieve["三路各取候選<br/>BM25 詞彙、全文 D、概述／任務 T<br/>D/T 按公版分組"]
     candidates{"有候選？"}
-    rerank["讀回候選原始來源，重建清洗正文<br/>本機 reranker 排序"]
-    quota["排序後才套回傳上限<br/>最多五份，保留來源與檢索證據"]
+    rerank["RRF（k=60）合併三路名次<br/>不重排"]
+    quota["合併後才套回傳上限<br/>讀回最多五份原始來源<br/>保留檢索證據"]
     result[/"搜尋結果；無候選則回空清單"/]
     query --> validate --> embed --> retrieve --> candidates
     candidates -->|"有"| rerank --> quota --> result

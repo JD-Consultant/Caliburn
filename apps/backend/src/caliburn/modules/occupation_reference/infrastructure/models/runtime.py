@@ -32,40 +32,6 @@ class ModelRuntime:
         if self.device.split(":", 1)[0] == "cuda":
             self.torch.cuda.empty_cache()
 
-    def encode(self, text: str) -> list[int]:
-        tokens: object = self.tokenizer.encode(
-            text, add_special_tokens=False, truncation=False
-        )
-        if not isinstance(tokens, list) or not all(
-            isinstance(token, int) for token in tokens
-        ):
-            raise ReferenceProviderError("tokenizer returned invalid token IDs")
-        return [int(token) for token in tokens]
-
-    def pair_score(self, query: list[int], document: list[int]) -> float:
-        bos = self.tokenizer.bos_token_id
-        eos = self.tokenizer.eos_token_id
-        if not isinstance(bos, int) or not isinstance(eos, int):
-            raise ReferenceProviderError("reranker tokenizer lacks pair delimiters")
-        # Fixed BGE reranker uses XLM-R's four-token pair template, including
-        # empty documents. Preserve window token IDs without decoding them.
-        ids = [bos, *query, eos, eos, *document, eos]
-        if len(ids) > 8192:
-            raise ReferenceProviderError("reranker pair exceeds model token capacity")
-        inputs = {
-            "input_ids": self.torch.tensor([ids], device=self.device),
-            "attention_mask": self.torch.ones(
-                (1, len(ids)), device=self.device, dtype=self.torch.long
-            ),
-        }
-        with self.torch.inference_mode():
-            return float(
-                self.encoder(**inputs, return_dict=True)
-                .logits.flatten()[0]
-                .float()
-                .item()
-            )
-
     def embed(self, texts: list[str]) -> list[list[float]]:
         encoded = self.tokenizer(
             texts, padding=True, truncation=True, max_length=8192, return_tensors="pt"
@@ -101,7 +67,6 @@ def load_runtime(
     cache_dir: Path | None,
     device: str,
     use_fp16: bool,
-    classification: bool = False,
 ) -> ModelRuntime:
     """Load only a fixed cached snapshot; never fetch code or model files."""
     if path is not None and (not path.is_dir() or path.name != revision):
@@ -119,17 +84,12 @@ def load_runtime(
             "cache_dir": str(cache_dir) if cache_dir is not None else None,
         }
         tokenizer = transformers.AutoTokenizer.from_pretrained(source, **options)
-        factory = (
-            transformers.AutoModelForSequenceClassification
-            if classification
-            else transformers.AutoModel
-        )
         dtype = (
             torch.float16
             if use_fp16 and device.split(":", 1)[0] != "cpu"
             else torch.float32
         )
-        encoder = factory.from_pretrained(
+        encoder = transformers.AutoModel.from_pretrained(
             source, **options, dtype=dtype, attn_implementation="sdpa"
         )
         encoder = encoder.to(device).eval()

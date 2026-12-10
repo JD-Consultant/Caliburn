@@ -16,7 +16,7 @@
 
 後端啟動必須依[公版模組配置](../../modules/occupation_reference/README.md#明示配置與本機模型)設定 `CALIBURN_REBUILD_REFERENCE_CONFIG`，備妥相容索引與本機權重。公版資源隨後端生命週期管理；工具仍由 Bundle 配置獨立啟停。
 
-Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `ReferenceSearch`）、`REFERENCE_RUNNER`（公開 `SearchRunner`）及 `REFERENCE_IDS`（共用 `ModelReferences`）。Bundle 不建立模型、Qdrant client、worker 或短碼儲存。搜尋共用 Host 的有界執行席位；取消仍等待真正推論收束，資源關閉由 Host 負責。一般來源讀取及短碼操作在線程執行，不阻塞事件迴圈；讀取不載入 embedding／reranker。
+Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `ReferenceSearch`）、`REFERENCE_RUNNER`（公開 `SearchRunner`）及 `REFERENCE_IDS`（共用 `ModelReferences`）。Bundle 不建立模型、Qdrant client、worker 或短碼儲存。搜尋共用 Host 的有界執行席位；取消仍等待真正推論收束，資源關閉由 Host 負責。一般來源讀取及短碼操作在線程執行，不阻塞事件迴圈；讀取不載入 embedding 模型。
 
 `create_bundle` 提供名為 `job_reference` 的單一 Plugin，攜帶提示與兩個工具。搜尋另透過 Host 已綁定的 `INTERVIEW_QUERIES` 取得訪談。讀既有訪談只需要模組查詢服務。若要在搜尋時包含本輪新發話，需啟用 Interview 的保存 Plugin。
 

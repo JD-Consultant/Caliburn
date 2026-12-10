@@ -37,7 +37,7 @@ OPENAI_API_KEY=
 
 ## 4. 準備公版檢索
 
-一般訪談可先開始。若要讓顧問查找公版職能基準，請準備來源 PDF 或符合規格的 OCS JSON，將固定版本的 BGE-M3 與 BGE-reranker-v2-m3 權重放進 `.local/models` 的模型快取，建立並驗證 `occupation_references_selected` 索引。詳細來源與索引步驟見[公版操作](rag.md)與 [Docker 公版設定](../../docker/reference.json)。
+一般訪談可先開始。若要讓顧問查找公版職能基準，請準備來源 PDF 或符合規格的 OCS JSON，將固定版本的 BGE-M3 權重放進 `.local/models` 的模型快取，建立並驗證 `occupation_references_selected` 索引。詳細來源與索引步驟見[公版操作](rag.md)與 [Docker 公版設定](../../docker/reference.json)。
 
 ## 使用輕量安裝包
 

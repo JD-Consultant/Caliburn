@@ -30,7 +30,7 @@
 
 [放大 SVG](../../docs/diagrams/system/deployment.svg) · [圖源](../../docs/diagrams/system/deployment.mmd)
 
-標準部署是一個 Python／FastAPI 應用程序、PostgreSQL 與 Qdrant。應用程序提供建置後的 Web 與 `/api`；公版解析、Embedding／Reranker 由 `occupation_reference` 模組負責，不另拆 HTTP 或 GPU 服務。PDF 匯入與建索引走維護 CLI，HTTP 搜尋在應用程序執行。整套由同一部署入口啟停；PG／QD 仍各自是資料庫程序，不嵌進 Python。
+標準部署是一個 Python／FastAPI 應用程序、PostgreSQL 與 Qdrant。應用程序提供建置後的 Web 與 `/api`；公版解析、Embedding 與詞彙檢索由 `occupation_reference` 模組負責，不另拆 HTTP 或 GPU 服務。PDF 匯入與建索引走維護 CLI，HTTP 搜尋在應用程序執行。整套由同一部署入口啟停；PG／QD 仍各自是資料庫程序，不嵌進 Python。
 
 | 技術 | 明確用途 |
 |---|---|
@@ -43,7 +43,7 @@
 | SQLAlchemy、Psycopg、Alembic | 模組業務資料、短交易及業務 Schema 遷移 |
 | `langgraph-checkpoint-postgres` | 官方 PostgreSQL Saver；不自製 Checkpoint 格式、排程或恢復表 |
 | PostgreSQL | 一個關聯式資料庫，保存業務表與官方 Checkpoint 表；兩種存取責任分開 |
-| Qdrant、Embedding／Reranker | 公版檢索索引與模型運算；底稿使用 BGE-M3／BGE-reranker-v2-m3 |
+| Qdrant、Embedding、BM25 | 公版檢索索引與模型運算；使用 BGE-M3 向量與程序內 BM25，以 RRF 合併 |
 | pdfplumber 等解析工具 | 公版 PDF→結構化 JSON 的匯入實作；解析失敗與來源可追查 |
 | Playwright／Chromium | JD 的唯讀 PDF 列印；Host 明示配置字型與瀏覽器、管理 renderer 生命週期，列印不持有資料庫交易 |
 | pytest、HTTPX、Playwright、靜態型別／依賴檢查 | 行為、真資料庫、瀏覽器與架構驗證 |
@@ -142,7 +142,7 @@ apps/
 
 公版底稿分開的解析器、索引器與 GPU 服務是功能參考，不是本次部署要求。其解析、索引、搜尋與回讀能力已內聚於 `occupation_reference`，共用後端生命週期；同程序本機模型延遲載入，耗時計算交由有界背景 worker，不阻塞 HTTP 事件迴圈。三個公版 HTTP 與 PDF／索引維護 CLI 沿[模組操作文件](src/caliburn/modules/occupation_reference/README.md)，真模型與真 Qdrant 的部署驗收須另行確認。能力內部按業務分檔；Prompt、工具及其參數說明放在消費它的插件附近，不散進 Core 或全域提示庫。
 
-`occupation_reference` 是獨立模組。PDF 解析、Embedding、索引建立、搜尋及 rerank 都由它管理，即使內部使用模型也不因此成為 Agent 插件。[Job Reference Bundle](src/caliburn/bundles/job_reference/README.md) 呼叫其公開方法，提供模型提示、兩個唯讀工具、參數與結果投影；文件使用共用 occupation 短碼，文件內任務座標仍連同文件定位。Host 將同一服務及有界 worker 注入 HTTP 與插件；公版匯入、維護與 HTTP 查讀不以 Agent 或 Bundle 啟用為前提。
+`occupation_reference` 是獨立模組。PDF 解析、Embedding、索引建立及混合搜尋都由它管理，即使內部使用模型也不因此成為 Agent 插件。[Job Reference Bundle](src/caliburn/bundles/job_reference/README.md) 呼叫其公開方法，提供模型提示、兩個唯讀工具、參數與結果投影；文件使用共用 occupation 短碼，文件內任務座標仍連同文件定位。Host 將同一服務及有界 worker 注入 HTTP 與插件；公版匯入、維護與 HTTP 查讀不以 Agent 或 Bundle 啟用為前提。
 
 ## 3. 資料所有權與保存
 

@@ -40,7 +40,7 @@ def test_empty_embedding_and_close_do_not_load_models() -> None:
     assert "transformers" not in set(sys.modules) - imported
 
 
-def test_failed_cuda_cache_cleanup_still_releases_both_models(
+def test_failed_cuda_cache_cleanup_still_releases_the_model(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     torch = pytest.importorskip("torch")
@@ -51,9 +51,6 @@ def test_failed_cuda_cache_cleanup_still_releases_both_models(
     class Tokenizer:
         def __call__(self, texts: list[str], **options: object) -> dict[str, Any]:
             return {}
-
-        def encode(self, text: str, **options: object) -> list[int]:
-            return [4]
 
     class Encoder:
         def to(self, device: str) -> Encoder:
@@ -83,18 +80,12 @@ def test_failed_cuda_cache_cleanup_still_releases_both_models(
         lambda *args, **kwargs: Tokenizer(),
     )
     monkeypatch.setattr(transformers.AutoModel, "from_pretrained", encoder_factory)
-    monkeypatch.setattr(
-        transformers.AutoModelForSequenceClassification,
-        "from_pretrained",
-        encoder_factory,
-    )
     models = LocalModels(device="cuda")
     try:
         assert len(models.embed_query("query").dense) == 1024
-        assert models.score("query", []) == []
         with pytest.raises(RuntimeError, match="CUDA cleanup failed"):
             models.close()
-        assert len(owned) == 2
+        assert len(owned) == 1
         assert all(model() is None for model in owned)
         models.close()
     finally:
@@ -160,56 +151,22 @@ def test_embedding_uses_normalized_cls_in_input_order_and_8192_limit(
         models.close()
 
 
-def test_lazy_reranker_load_failure_preserves_embedding_until_owner_closes(
+def test_missing_snapshot_is_unavailable_and_owner_stays_closable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    torch = pytest.importorskip("torch")
+    pytest.importorskip("torch")
     transformers = pytest.importorskip("transformers")
-    owned: list[weakref.ReferenceType[Encoder]] = []
 
-    class Tokenizer:
-        def __call__(self, texts: list[str], **options: object) -> dict[str, Any]:
-            return {}
+    def missing(*args: object, **options: object) -> None:
+        raise OSError("fixed embedding snapshot is missing")
 
-    class Encoder:
-        def to(self, device: str) -> Encoder:
-            return self
-
-        def eval(self) -> Encoder:
-            return self
-
-        def __call__(self, **inputs: Any) -> SimpleNamespace:
-            return SimpleNamespace(last_hidden_state=torch.ones((1, 1, 1024)))
-
-    def encoder_factory(*args: object, **options: object) -> Encoder:
-        encoder = Encoder()
-        owned.append(weakref.ref(encoder))
-        return encoder
-
-    def missing_ranker(*args: object, **options: object) -> None:
-        raise OSError("fixed reranker snapshot is missing")
-
-    monkeypatch.setattr(
-        transformers.AutoTokenizer,
-        "from_pretrained",
-        lambda *args, **kwargs: Tokenizer(),
-    )
-    monkeypatch.setattr(transformers.AutoModel, "from_pretrained", encoder_factory)
-    monkeypatch.setattr(
-        transformers.AutoModelForSequenceClassification,
-        "from_pretrained",
-        missing_ranker,
-    )
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", missing)
     models = LocalModels()
     try:
-        first = models.embed_query("query")
         with pytest.raises(ReferenceUnavailableError, match="could not be loaded"):
-            models.score("query", ["document"])
-        assert models.embed_query("query") == first
+            models.embed_query("query")
     finally:
         models.close()
-    assert len(owned) == 1
-    assert owned[0]() is None
     with pytest.raises(ReferenceUnavailableError, match="closed"):
         models.embed_query("query")
 
@@ -270,30 +227,27 @@ def test_close_waits_for_physical_inference_before_rejecting_new_work(
                 shutdown.result(timeout=3)
             models.close()
     with pytest.raises(ReferenceUnavailableError, match="closed"):
-        models.score("query", ["document"])
+        models.embed_query("query")
 
 
 @pytest.mark.parametrize("failure_stage", ["tokenizer", "model"])
-def test_reranker_operational_value_error_is_a_provider_failure(
+def test_embedding_operational_value_error_is_a_provider_failure(
     monkeypatch: pytest.MonkeyPatch, failure_stage: str
 ) -> None:
-    pytest.importorskip("torch")
+    torch = pytest.importorskip("torch")
     transformers = pytest.importorskip("transformers")
 
     class Tokenizer:
-        bos_token_id = 0
-        eos_token_id = 2
-
-        def encode(self, text: str, **options: object) -> list[int]:
+        def __call__(self, texts: list[str], **options: object) -> dict[str, Any]:
             if failure_stage == "tokenizer":
                 raise ValueError("tokenizer computation failed")
-            return [4]
+            return {"input_ids": torch.tensor([[1]])}
 
-    class Ranker:
-        def to(self, device: str) -> Ranker:
+    class Encoder:
+        def to(self, device: str) -> Encoder:
             return self
 
-        def eval(self) -> Ranker:
+        def eval(self) -> Encoder:
             return self
 
         def __call__(self, **inputs: Any) -> SimpleNamespace:
@@ -305,13 +259,11 @@ def test_reranker_operational_value_error_is_a_provider_failure(
         lambda *args, **kwargs: Tokenizer(),
     )
     monkeypatch.setattr(
-        transformers.AutoModelForSequenceClassification,
-        "from_pretrained",
-        lambda *args, **kwargs: Ranker(),
+        transformers.AutoModel, "from_pretrained", lambda *args, **kwargs: Encoder()
     )
     models = LocalModels()
     try:
         with pytest.raises(ReferenceProviderError):
-            models.score("valid query", ["valid document"])
+            models.embed_query("valid query")
     finally:
         models.close()

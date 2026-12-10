@@ -1411,9 +1411,9 @@ export type OccupationReferenceHit = {
   reference: OccupationReference;
   retrieval_evidence: ReferenceEvidence;
   /**
-   * Rerank Logit
+   * Fused Score
    */
-  rerank_logit: number;
+  fused_score: number;
 };
 
 /**
@@ -1541,6 +1541,10 @@ export type ReferenceCompetencyBlock = {
  */
 export type ReferenceEvidence = {
   /**
+   * Lexical Score
+   */
+  lexical_score: number | null;
+  /**
    * Document Cosine
    */
   document_cosine: number | null;
@@ -1607,13 +1611,21 @@ export type ReferenceRetrievalPolicy = {
    */
   candidate_count: number;
   /**
-   * Search
+   * Lexical Search
    */
-  search?: 'exact_dense_cosine';
+  lexical_search?: 'bm25_character_bigram';
+  /**
+   * Dense Search
+   */
+  dense_search?: 'exact_dense_cosine';
   /**
    * Fusion
    */
-  fusion?: 'full_union_before_rerank';
+  fusion?: 'reciprocal_rank_fusion';
+  /**
+   * Rrf K
+   */
+  rrf_k: number;
   /**
    * Embedding Model
    */
@@ -1622,14 +1634,6 @@ export type ReferenceRetrievalPolicy = {
    * Embedding Dimensions
    */
   embedding_dimensions: number;
-  /**
-   * Reranker Model
-   */
-  reranker_model: string;
-  /**
-   * Reranker Revision
-   */
-  reranker_revision: string;
 };
 
 /**

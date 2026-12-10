@@ -12,13 +12,13 @@
 
 ## 來源、索引與搜尋
 
-本圖分開維護 CLI 與後端搜尋的控制順序。兩者存取 Qdrant 中的固定來源與索引；PDF 解析在維護 CLI 內執行，建索引的 embedding 也在該 CLI 程序執行。HTTP／Bundle 搜尋使用後端程序內的 embedding 與 reranker，沒有獨立 GPU 服務。
+本圖分開維護 CLI 與後端搜尋的控制順序。兩者存取 Qdrant 中的固定來源與索引；PDF 解析在維護 CLI 內執行，建索引的 embedding 也在該 CLI 程序執行。HTTP／Bundle 搜尋使用後端程序內的 embedding 與 BM25 詞彙索引，沒有獨立 GPU 服務。
 
 ![公版模組：來源建索引與查詢](../../../../../../docs/diagrams/occupation-reference/source-search-flow.png)
 
 [放大 SVG](../../../../../../docs/diagrams/occupation-reference/source-search-flow.svg) · [圖源](../../../../../../docs/diagrams/occupation-reference/source-search-flow.mmd)
 
-圖中省略逐檔拒絕、診斷與各種依賴錯誤，詳見下方維護規則。建索引失敗不發布 ready manifest；即使建立成功，也須明示改配置並重啟才切換。`clean-json` 另存的清洗副本不作索引來源，索引從完整來源產生清洗搜尋投影。兩個 GET 回讀入口只驗索引並讀固定來源，不經 embedding／rerank；目前配置之外的舊 collection 不在回讀契約內。
+圖中省略逐檔拒絕、診斷與各種依賴錯誤，詳見下方維護規則。建索引失敗不發布 ready manifest；即使建立成功，也須明示改配置並重啟才切換。`clean-json` 另存的清洗副本不作索引來源，索引從完整來源產生清洗搜尋投影。兩個 GET 回讀入口只驗索引並讀固定來源，不經 embedding 或詞彙檢索；目前配置之外的舊 collection 不在回讀契約內。
 
 ## 資料身分與儲存
 
@@ -26,7 +26,7 @@ Qdrant 的一個 collection 同時保存固定來源、搜尋向量與 ready man
 
 | 資料 | 定位及內容 | 使用方式 |
 |---|---|---|
-| 全文 point | ID 為 `reference_id`；保存原始 UTF-8、來源檔名、SHA-256 及清洗全文 D 的向量 | 回讀時從原始 bytes 重建來源並重驗身分；rerank 使用完整清洗正文 |
+| 全文 point | ID 為 `reference_id`；保存原始 UTF-8、來源檔名、SHA-256 及清洗全文 D 的向量 | 回讀時從原始 bytes 重建來源並重驗身分；BM25 詞彙索引使用完整清洗正文 |
 | 概述／任務 point | ID 由來源 ID 與段落位置產生；payload 保存 `reference_id`、種類及適用的 `task_id`，向量來自清洗概述／完整任務群組 | 按父來源分組召回；任務正文由固定來源讀取，沒有另一份任務內容副本 |
 | ready manifest | collection 內固定 ID 的無向量 point；包含 embedding／前處理身分與文件、資料點數 | 建置全部成功後才保存；查讀前核對就緒與相容性 |
 
@@ -44,7 +44,7 @@ Qdrant 的一個 collection 同時保存固定來源、搜尋向量與 ready man
 
 錯誤語意：輸入無效 422、來源／任務不存在 404、索引未 ready 或身分不相容 409、模型／儲存回覆無效 502、依賴不可用 503。HTTP 錯誤不輸出本機完整路徑與查詢全文；完整欄位沿啟動後的 `/docs` 及 `/openapi.json`。
 
-兩個 GET 只讀取 Qdrant 中已固定的來源，不執行 embedding／rerank，也不載入模型權重；仍會核對索引 manifest 與目前配置的 embedding／前處理身分。搜尋才按需載入本機 embedding 及 reranker。後端啟動必須提供公版配置；關閉 Agent 不會停用公版能力。啟動只建立延遲資源，不驗全索引或載入權重，服務是否可查仍須經實際查讀確認。
+兩個 GET 只讀取 Qdrant 中已固定的來源，不執行 embedding 或詞彙檢索，也不載入模型權重；仍會核對索引 manifest 與目前配置的 embedding／前處理身分。搜尋才按需載入本機 embedding，並在第一次搜尋時從已就緒的 collection 讀出全部來源、於記憶體建立 BM25 詞彙索引。後端啟動必須提供公版配置；關閉 Agent 不會停用公版能力。啟動只建立延遲資源，不驗全索引或載入權重，服務是否可查仍須經實際查讀確認。
 
 HTTP 保留正式契約的原始來源欄位投影；模型工具另沿同一清洗規則整理正文，並提供分類、整體級別、態度及註解，詳見 [Bundle 契約](../../bundles/job_reference/README.md#模型可見契約)。完整原始 UTF-8 由固定來源保存；目前 HTTP 目錄與任務回應並非整份原始 JSON 的下載介面。
 
@@ -70,7 +70,7 @@ uv sync --locked --extra local-models
 | `collection` | 必填；明示要建立或讀取的 Qdrant collection |
 | `qdrant_url` | Qdrant 位址，預設 `http://127.0.0.1:6333` |
 | `qdrant_timeout_seconds` | Qdrant 請求逾時，預設 30 秒 |
-| `embedding_path`、`reranker_path` | 可選的既有本機 snapshot 目錄；目錄名須是程式固定的 revision |
+| `embedding_path` | 可選的既有本機 snapshot 目錄；目錄名須是程式固定的 revision |
 | `cache_dir` | 可選 Hugging Face cache 根目錄；未指定路徑時從既有 cache 找固定 revision |
 | `device` | `cpu` 或 `cuda`；程式預設 `cpu`，範例設定為 `cuda` |
 | `use_fp16` | 預設 true；只在 CUDA 生效，CPU 使用 fp32 |
@@ -80,7 +80,7 @@ uv sync --locked --extra local-models
 
 配置檔內的相對路徑以程序工作目錄為準。權重必須事先備妥；本模組使用 `local_files_only=True`、停用 remote code，啟動、搜尋及建索引均不自動下載模型。缺少權重或推論套件會明確回 unavailable。
 
-模型固定為 `BAAI/bge-m3` 及 `BAAI/bge-reranker-v2-m3`。索引 manifest 核對的是 embedding provider、模型、維度、權重 revision／方法／精度及前處理；reranker 的固定 revision 由[本機模型實作](infrastructure/models/local.py)維護，不在索引 manifest 中。CPU／CUDA 或精度變更可能需要新索引；不能只因 embedding 模型同名就沿用舊 manifest。CPU 適合可用性檢查；CUDA 須有相容 driver、wheel 與足夠顯存，配置存在不代表硬體容量已驗收。
+模型固定為 `BAAI/bge-m3`。索引 manifest 核對的是 embedding provider、模型、維度、權重 revision／方法／精度及前處理。搜尋不使用重排模型；舊配置若仍有 `reranker_path` 須刪除該欄，否則配置驗證會拒絕。CPU／CUDA 或精度變更可能需要新索引；不能只因 embedding 模型同名就沿用舊 manifest。CPU 適合可用性檢查；CUDA 須有相容 driver、wheel 與足夠顯存，配置存在不代表硬體容量已驗收。
 
 ### 資源生命週期與取消
 
@@ -157,9 +157,9 @@ uv run --locked --extra local-models python -m caliburn.modules.occupation_refer
 
 搜尋使用 `ocs_clean_document_v1`：全文 D 是完整清洗 JSON，包含職稱、職業別、K/S、級別、態度及註解。概述段保存任務正文以外的頂層內容；每個任務 T 段保留清洗後的 profile、職責名稱、同群所有職能區塊與註解，不跨群去重。索引使用的清洗函式與另存 JSON 相同；原始 JSON bytes、來源 ID 與任務座標保持不變。舊前處理版本的索引不相容，須建立新 collection。
 
-BGE-M3 使用 1024 維向量，每個 embedding 輸入最多 8192 tokens，超出時由模型 tokenizer 截斷；建索引前須核對概述／任務分段是否完整涵蓋長全文的尾段，不能只看全文檔案有保存。D/T 兩路各以 exact cosine 按父公版分組取候選。兩路完整聯集的每份完整清洗正文均 rerank，再截取最多 5 份，同分依 OCS code／reference ID 排序。
+BGE-M3 使用 1024 維向量，每個 embedding 輸入最多 8192 tokens，超出時由模型 tokenizer 截斷；建索引前須核對概述／任務分段是否完整涵蓋長全文的尾段，不能只看全文檔案有保存。搜尋有三路，每路取 `candidate_limit` 份父公版：BM25 詞彙路（完整清洗正文的每個 JSON 字串，依空白分段後取相鄰字母／數字的字元雙詞；Lucene BM25，k1 0.9、b 0.4，只收分數大於 0 者）、全文 D 路與概述／任務 T 路（各以 exact cosine 按父公版分組）。三路以 reciprocal rank fusion（k=60）合併，不重排，取前最多 5 份；同分依 reference ID 排序。這是 2026-12 檢索評估中、在最終 5 份內遺漏工作最少的策略，比較了 BM25、單路與多路向量、各種重排與 RRF 組合。
 
-Rerank 以 8192-token pair、64-token 重疊及完整尾段分窗，取最大 logit；query 占滿容量會拒絕。`document_cosine`、`task_cosine` 與 `rerank_logit` 是檢索及排序證據，不是符合率或適用門檻。
+`lexical_score`、`document_cosine`、`task_cosine` 與 `fused_score` 是檢索及排序證據，不是符合率或適用門檻。詞彙索引在每個後端程序內建立一次；collection 不可覆寫，所以索引內容與目前配置的 collection 一致，換 collection 須重啟。
 
 ## 程式責任與驗證範圍
 
@@ -167,14 +167,15 @@ Rerank 以 8192-token pair、64-token 重疊及完整尾段分窗，取最大 lo
 |---|---|
 | [domain/source.py](domain/source.py) | 唯一 OCS contract 的固定來源、完整任務群組與 D/T 純投影 |
 | [domain/cleaning.py](domain/cleaning.py)、[infrastructure/cleaning.py](infrastructure/cleaning.py) | 保留關係的通用文字清洗，以及另存副本／逐檔診斷 |
-| [application/search.py](application/search.py) | 兩路候選聯集、完整 rerank、固定來源／任務回讀 |
+| [application/search.py](application/search.py) | 三路候選、RRF 合併、固定來源／任務回讀 |
 | [infrastructure/pdf/](infrastructure/pdf/) | PDF 抽取、組裝、來源覆蓋、原子寫入與逐檔拒絕 |
 | [infrastructure/qdrant/](infrastructure/qdrant/) | 新 collection、ready manifest、exact grouped query 與來源身分重驗 |
-| [infrastructure/models/](infrastructure/models/) | 同程序本機模型與完整長文 rerank |
+| [infrastructure/models/](infrastructure/models/) | 同程序本機 embedding 模型 |
+| [infrastructure/lexical.py](infrastructure/lexical.py) | 字元雙詞 BM25 與首次搜尋時建立的程序內詞彙索引 |
 | [infrastructure/execution.py](infrastructure/execution.py) | 搜尋准入、取消後的實際 worker 容量與關閉 |
 | [bootstrap.py](bootstrap.py)、[configuration.py](configuration.py) | 明示組裝、配置與資源生命週期 |
 | [presentation/api/](presentation/api/)、[cli.py](cli.py) | 三個 HTTP 與四個維護命令；批次／解析規則由各自的 infrastructure 擁有 |
 
 受影響離線測試位於[公版單元測試](../../../../tests/unit/modules/occupation_reference/)，整體檢查命令沿[後端 README](../../../../README.md#安裝與檢查)。[真 Qdrant 測試](../../../../tests/integration/test_occupation_reference.py)以 `CALIBURN_REBUILD_TEST_QDRANT_URL` 指向專用 loopback server，每例建立及清理自己的 collection；未設定時跳過。
 
-離線測試核對來源身分、清洗投影、完整任務回讀、候選聯集及 worker 取消／關閉；目標環境還須以相容權重與持久 Qdrant 驗證建置、搜尋及回讀。資料批次的採用範圍與限制沿[資料 README](data/README.md)，不由成功解析或少數搜尋結果推定全語料正確。模組 router、完整 Host 接線與 Agent 工具使用是不同驗證範圍；離線替身及記憶體 Qdrant 測試不能取代目標環境驗證。
+離線測試核對來源身分、清洗投影、完整任務回讀、BM25 分數、三路 RRF 合併及 worker 取消／關閉；目標環境還須以相容權重與持久 Qdrant 驗證建置、搜尋及回讀。資料批次的採用範圍與限制沿[資料 README](data/README.md)，不由成功解析或少數搜尋結果推定全語料正確。模組 router、完整 Host 接線與 Agent 工具使用是不同驗證範圍；離線替身及記憶體 Qdrant 測試不能取代目標環境驗證。

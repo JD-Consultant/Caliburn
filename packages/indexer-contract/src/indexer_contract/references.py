@@ -50,6 +50,7 @@ class OccupationReference(BaseModel):
 
 
 class ReferenceEvidence(BaseModel):
+    lexical_score: float | None
     document_cosine: float | None
     task_cosine: float | None
     matched_task_ids: list[str]
@@ -60,19 +61,19 @@ class ReferenceEvidence(BaseModel):
 class OccupationReferenceHit(BaseModel):
     reference: OccupationReference
     retrieval_evidence: ReferenceEvidence
-    rerank_logit: float
+    fused_score: float
 
 
 class ReferenceRetrievalPolicy(BaseModel):
     preprocessing: str
     candidate_limit_per_route: int
     candidate_count: int
-    search: Literal["exact_dense_cosine"] = "exact_dense_cosine"
-    fusion: Literal["full_union_before_rerank"] = "full_union_before_rerank"
+    lexical_search: Literal["bm25_character_bigram"] = "bm25_character_bigram"
+    dense_search: Literal["exact_dense_cosine"] = "exact_dense_cosine"
+    fusion: Literal["reciprocal_rank_fusion"] = "reciprocal_rank_fusion"
+    rrf_k: int
     embedding_model: str
     embedding_dimensions: int
-    reranker_model: str
-    reranker_revision: str
 
 
 class ReferenceSearchResponse(BaseModel):

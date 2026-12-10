@@ -37,7 +37,7 @@ from caliburn.shared.presentation.api.app import build_http_app
 from caliburn.shared.presentation.api.diagnostics import logger as diagnostics_logger
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 
@@ -67,7 +67,7 @@ def test_http_search_and_complete_pinned_reads_share_the_public_contract() -> No
         service = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
             embedder,
-            FixedReranker(),
+            FixedLexical(),
         )
         with TestClient(reference_app(service)) as client:
             response = client.post(
@@ -78,7 +78,7 @@ def test_http_search_and_complete_pinned_reads_share_the_public_contract() -> No
             reference = result["references"][0]["reference"]
             assert len(reference["units"][0]["tasks"]) == 3
             assert result["retrieval_policy"]["candidate_count"] == 1
-            assert result["retrieval_policy"]["fusion"] == "full_union_before_rerank"
+            assert result["retrieval_policy"]["fusion"] == "reciprocal_rank_fusion"
             base = f"/occupation-references/{document.reference_id}"
             assert client.get(base).json() == reference
             detail = client.get(base + "/tasks/u1-t1").json()
@@ -126,7 +126,7 @@ class UnavailableStore:
 def test_http_failures_keep_their_meaning_without_leaking_content(
     error: Exception, status: int, code: str, caplog: pytest.LogCaptureFixture
 ) -> None:
-    service = ReferenceSearch(UnavailableStore(error), FixedEmbedder(), FixedReranker())
+    service = ReferenceSearch(UnavailableStore(error), FixedEmbedder(), FixedLexical())
     with TestClient(reference_app(service)) as client:
         response = client.post(
             "/occupation-references:search", json={"query": "employee-private-content"}
@@ -152,7 +152,7 @@ def test_external_failures_have_correlated_safe_diagnostics(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     error = error_type("S:\\private_employee\\source.json underlying-secret-message")
-    service = ReferenceSearch(UnavailableStore(error), FixedEmbedder(), FixedReranker())
+    service = ReferenceSearch(UnavailableStore(error), FixedEmbedder(), FixedLexical())
     with TestClient(reference_app(service)) as client:
         if operation == "search":
             response = client.post(

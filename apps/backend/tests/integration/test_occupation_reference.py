@@ -22,7 +22,7 @@ from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
-    FixedReranker,
+    FixedLexical,
     source_document,
 )
 from tests.unit.modules.occupation_reference.test_http_queries import reference_app
@@ -65,7 +65,7 @@ def test_real_server_search_reads_and_immutable_publication(
     service = ReferenceSearch(
         QdrantReferenceStore(client, collection, embedder.signature),
         embedder,
-        FixedReranker(),
+        FixedLexical(),
     )
     with TestClient(reference_app(service)) as http:
         response = http.post("/occupation-references:search", json={"query": "網頁"})
@@ -108,7 +108,7 @@ def test_failed_real_server_build_remains_unpublished(
     service = ReferenceSearch(
         QdrantReferenceStore(client, collection, embedder.signature),
         embedder,
-        FixedReranker(),
+        FixedLexical(),
     )
     with TestClient(reference_app(service)) as http:
         response = http.post("/occupation-references:search", json={"query": "網頁"})
@@ -124,7 +124,7 @@ def test_missing_real_collection_is_an_index_error(
     service = ReferenceSearch(
         QdrantReferenceStore(client, collection, embedder.signature),
         embedder,
-        FixedReranker(),
+        FixedLexical(),
     )
     with TestClient(reference_app(service)) as http:
         assert http.get(f"/occupation-references/{uuid4()}").status_code == 409

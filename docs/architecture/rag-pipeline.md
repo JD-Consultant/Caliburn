@@ -1,6 +1,6 @@
 # 公版來源、索引與檢索
 
-公版是後端的 `occupation_reference` 能力模組，負責 PDF 轉換、內容驗證、固定來源、索引、搜尋與回讀。它使用 Qdrant 與同程序本機 Embedding／Reranker，不另開解析、索引或 GPU HTTP 服務。
+公版是後端的 `occupation_reference` 能力模組，負責 PDF 轉換、內容驗證、固定來源、索引、搜尋與回讀。它使用 Qdrant、同程序本機 Embedding 與程序內 BM25，三路候選以 RRF 合併，不另開解析、索引或 GPU HTTP 服務。
 
 [公版模組](../../apps/backend/src/caliburn/modules/occupation_reference/README.md)維護匯入與搜尋流程圖、配置、來源身分、索引版本及限制；[Job Reference Bundle](../../apps/backend/src/caliburn/bundles/job_reference/README.md)維護模型提示與唯讀工具。這兩個責任不可混為一個開關：公版維護與 HTTP 查讀不以 Agent 啟用為前提。
 

@@ -254,5 +254,5 @@ def test_selected_question_does_not_imply_its_omitted_answer_is_missing() -> Non
     assert [(item["kind"], item["text"]) for item in material["messages"]] == [
         ("question", "已回答的題目？")
     ]
-    assert "未選入答案不代表該題尚未回答，不得推定未答" in request["instructions"]
+    assert "預載資料裡沒有某題的答案，不代表員工沒回答" in request["instructions"]
     assert "尚無 answer 的題目仍是未答" not in request["instructions"]

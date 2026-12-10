@@ -199,7 +199,7 @@ def test_invalid_read_arguments_provide_locator_repair(
         "message": "reference_id 或 task_id 不合法，本次未讀取公版。",
         "next_action": (
             "原樣帶回已提供的 occupation_ 公版短碼；task_id 必填，"
-            "null 讀目錄，任務定位讀細節。"
+            "null 讀公版導覽，任務定位讀細節。"
         ),
     }
 

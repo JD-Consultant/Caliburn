@@ -91,7 +91,7 @@ export function TaskEditor({ task }: { task: TaskResponse }) {
           />
           <DeleteButton
             label={`任務「${task.name}」`}
-            description="此任務及其工作成果、工作要求將刪除。共用知識與技能定義會保留。"
+            description="此任務及其工作產出、行為指標將刪除。共用知識與技能定義會保留。"
             disabled={blocked || editingKey !== null}
             onDelete={() =>
               execute((current) =>
@@ -120,7 +120,7 @@ export function TaskEditor({ task }: { task: TaskResponse }) {
 
 const textOperations = {
   outcomes: {
-    label: '工作成果',
+    label: '工作產出',
     marker: 'O',
     add: api.addOutcome,
     update: api.updateOutcome,
@@ -128,7 +128,7 @@ const textOperations = {
     move: api.moveOutcome,
   },
   requirements: {
-    label: '工作要求',
+    label: '行為指標',
     marker: 'P',
     add: api.addRequirement,
     update: api.updateRequirement,

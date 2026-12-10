@@ -45,7 +45,7 @@ class CreateSituation(CreateContent):
     )
     body: Text = Field(
         description="把與本篇有關的問答整理成可單獨讀懂的經過，保留全部細節、分工與仍待釐清之處。"
-        "另一項工作請另建或更新其篇目；正文的小標不會出現在目錄。數值連同計量對象、單位與適用範圍一起寫。"
+        "另一項工作請另建或更新其篇目；正文的小標不會出現在導覽。數值連同計量對象、單位與適用範圍一起寫。"
     )
     interview_references: list[MessageReference] = Field(
         description="支持本篇的原話 ref。簡答須合讀前問時，列兩則。無來源傳 []。"

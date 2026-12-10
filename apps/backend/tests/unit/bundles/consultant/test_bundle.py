@@ -94,13 +94,13 @@ def test_selected_roles_and_tools_reach_the_model(
         assert "你是 Caliburn 的職務顧問。" in instructions
         assert "先建立工作廣度" in instructions
         assert "準備邀請員工核對整份 JD 時" in instructions
-        assert "未入稿" in instructions
+        assert "未寫入 JD" in instructions
         assert "自然答覆" in instructions
         assert "本輪可執行的下一步" in instructions
         assert "有已讀且仍有效的已發布工作記憶正文時" in instructions
         assert "本輪可查讀工作記憶時" in instructions
         assert "有訪談查讀工具才補讀" in instructions
-        assert "本輪提供計畫寫入工具時" in instructions
+        assert "本輪提供工作計畫寫入工具時" in instructions
     else:
         assert "instructions" not in body
 

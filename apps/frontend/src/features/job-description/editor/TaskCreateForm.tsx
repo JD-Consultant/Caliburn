@@ -98,14 +98,14 @@ export function TaskCreateForm({
         onChange={(value) => draft.setValue({ ...draft.value, level: value })}
       />
       <details className="jd-progressive-form">
-        <summary>一併加入成果、要求與知識技能</summary>
+        <summary>一併加入工作產出、行為指標與知識技能</summary>
         <DraftTextList
-          label="工作成果"
+          label="工作產出"
           items={outcomes}
           onChange={(value) => draft.setValue({ ...draft.value, outcomes: value })}
         />
         <DraftTextList
-          label="工作要求"
+          label="行為指標"
           items={requirements}
           onChange={(value) => draft.setValue({ ...draft.value, requirements: value })}
         />

@@ -18,10 +18,10 @@ function Harness({
       onSaved={() => undefined}
     >
       {showFirst && (
-        <CreatePanel title="新增工作成果" draftKey="create-outcome">
+        <CreatePanel title="新增工作產出" draftKey="create-outcome">
           {(close) => (
             <TextCreateForm
-              label="工作成果"
+              label="工作產出"
               onCreate={() => Promise.resolve(true)}
               onDone={close}
               disabled={false}
@@ -50,42 +50,42 @@ function Harness({
 it('持久草稿初次展開不搶焦點，放棄後焦點返回新增按鈕', async () => {
   storeDrafts(jobDescription.workspace_id, jobDescription.job_description_id, {
     'create-outcome': {
-      value: JSON.stringify({ text: '保留的工作成果' }),
+      value: JSON.stringify({ text: '保留的工作產出' }),
       baseValue: null,
-      label: '新增工作成果',
+      label: '新增工作產出',
     },
   });
   render(<button type="button">文件工具</button>);
   const currentControl = screen.getByRole('button', { name: '文件工具' });
   currentControl.focus();
   render(<Harness />);
-  expect(screen.getByRole('textbox', { name: '工作成果' })).toHaveValue('保留的工作成果');
+  expect(screen.getByRole('textbox', { name: '工作產出' })).toHaveValue('保留的工作產出');
   expect(currentControl).toHaveFocus();
 
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: '放棄新增' }));
-  expect(screen.queryByRole('textbox', { name: '工作成果' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: '新增工作成果' })).toHaveFocus();
+  expect(screen.queryByRole('textbox', { name: '工作產出' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '新增工作產出' })).toHaveFocus();
 });
 
 it('使用者開啟表單會聚焦輸入，放棄後可再次開啟並聚焦', async () => {
   const user = userEvent.setup();
   render(<Harness />);
-  await user.click(screen.getByRole('button', { name: '新增工作成果' }));
-  expect(screen.getByRole('textbox', { name: '工作成果' })).toHaveFocus();
-  await user.type(screen.getByRole('textbox', { name: '工作成果' }), '尚未建立的成果');
+  await user.click(screen.getByRole('button', { name: '新增工作產出' }));
+  expect(screen.getByRole('textbox', { name: '工作產出' })).toHaveFocus();
+  await user.type(screen.getByRole('textbox', { name: '工作產出' }), '尚未建立的成果');
   await user.click(screen.getByRole('button', { name: '放棄新增' }));
-  expect(screen.getByRole('button', { name: '新增工作成果' })).toHaveFocus();
+  expect(screen.getByRole('button', { name: '新增工作產出' })).toHaveFocus();
 
-  await user.click(screen.getByRole('button', { name: '新增工作成果' }));
-  expect(screen.getByRole('textbox', { name: '工作成果' })).toHaveFocus();
+  await user.click(screen.getByRole('button', { name: '新增工作產出' }));
+  expect(screen.getByRole('textbox', { name: '工作產出' })).toHaveFocus();
 });
 
 it('新增目標被外部移除時釋放編輯槽，保留尚未確認草稿', async () => {
   const user = userEvent.setup();
   const view = render(<Harness showSecond />);
-  await user.click(screen.getByRole('button', { name: '新增工作成果' }));
-  await user.type(screen.getByRole('textbox', { name: '工作成果' }), '不應遺失的草稿');
+  await user.click(screen.getByRole('button', { name: '新增工作產出' }));
+  await user.type(screen.getByRole('textbox', { name: '工作產出' }), '不應遺失的草稿');
   expect(screen.getByRole('button', { name: '新增第二筆' })).toBeDisabled();
   view.rerender(<Harness showFirst={false} showSecond />);
   expect(screen.getByRole('button', { name: '新增第二筆' })).not.toBeDisabled();

@@ -122,12 +122,12 @@ describe('JobDescriptionDocument', () => {
     expect(task.getByText('依據需求製作原型，與團隊確認。')).toBeVisible();
     expect(duties.getByText('第 5 級')).toBeVisible();
     expect(
-      within(task.getByRole('list', { name: '工作成果' }))
+      within(task.getByRole('list', { name: '工作產出' }))
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['主要情境與例外狀況的流程圖。', '可供團隊驗證的互動原型。']);
     expect(
-      within(task.getByRole('list', { name: '工作要求' }))
+      within(task.getByRole('list', { name: '行為指標' }))
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['涵蓋空白、錯誤與完成狀態。']);

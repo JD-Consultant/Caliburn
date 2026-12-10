@@ -106,7 +106,7 @@ def create_read_tools(role: Role, *, limit: int) -> tuple[StructuredTool, ...]:
                 f"read_work_{kind}",
                 f"取得一項{label}完整正文與來源；已有足夠且仍有效的正文就沿用。"
                 + (
-                    "訪談引用只供定位，需要核對原句時才用 read_interview。"
+                    "訪談引用只供定位。"
                     if kind == "situation"
                     else "來源只含情境導覽；按需另讀情境正文，"
                     "已有充分正文就停止展開來源鏈。"

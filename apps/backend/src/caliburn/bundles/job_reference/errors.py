@@ -44,7 +44,7 @@ def invalid_read_arguments(error: ValidationError | ValidationErrorV1) -> str:
         "invalid_arguments",
         "reference_id 或 task_id 不合法，本次未讀取公版。",
         "原樣帶回已提供的 occupation_ 公版短碼；task_id 必填，"
-        "null 讀目錄，任務定位讀細節。",
+        "null 讀公版導覽，任務定位讀細節。",
     )
 
 
@@ -56,7 +56,7 @@ def reference_errors() -> Iterator[None]:
         raise ToolException(
             rejection(
                 "invalid_reference",
-                "公版短碼無效或不屬於目前工作區。",
+                "公版短碼無效或不屬於目前職務檔案。",
                 "核對已提供的 occupation_ 公版短碼；找不到時重新搜尋，"
                 "不猜造或改用 UUID。",
             )

@@ -107,8 +107,8 @@ def _tasks(
         if task.competency_level is not None:
             blocks.append(_paragraph(f"職能級別：{task.competency_level}"))
         for details, label in (
-            (task.outcomes, "成果 O"),
-            (task.requirements, "執行要求 P"),
+            (task.outcomes, "工作產出 O"),
+            (task.requirements, "行為指標 P"),
         ):
             if details:
                 blocks.extend((_heading(5, label), "<ul>"))

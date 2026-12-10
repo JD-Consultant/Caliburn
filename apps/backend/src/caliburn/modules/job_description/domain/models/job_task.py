@@ -80,7 +80,7 @@ class JobTask(BaseEntity[UUID]):
 
     @model_validator(mode="after")
     def _validate_content_identities(self) -> JobTask:
-        for kind, entries in (("成果", self.outcomes), ("工作要求", self.requirements)):
+        for kind, entries in (("工作產出", self.outcomes), ("行為指標", self.requirements)):
             identities = [entry.id for entry in entries]
             if len(identities) != len(set(identities)):
                 raise DuplicateIdentityError(f"同一任務的{kind} ID 不可重複")
@@ -112,7 +112,7 @@ class JobTask(BaseEntity[UUID]):
         return True
 
     def _add_outcome(self, *, outcome: TaskOutcome) -> None:
-        """接收根建立並核對的成果。"""
+        """接收根建立並核對的工作產出。"""
         object.__setattr__(self, "outcomes", (*self.outcomes, outcome))
 
     def _reclassify(self, *, duty_id: UUID | None) -> bool:
@@ -127,20 +127,20 @@ class JobTask(BaseEntity[UUID]):
         object.__setattr__(self, "requirements", (*self.requirements, requirement))
 
     def get_outcome(self, *, outcome_id: UUID) -> TaskOutcome:
-        """回本任務指定成果供當次操作使用；文字寫入仍經聚合方法。"""
+        """回本任務指定工作產出供當次操作使用；文字寫入仍經聚合方法。"""
         identity = _UUID_ADAPTER.validate_python(outcome_id, strict=True)
         for outcome in self.outcomes:
             if outcome.id == identity:
                 return outcome
-        raise TaskOutcomeNotFoundError("指定成果不存在於此任務")
+        raise TaskOutcomeNotFoundError("指定工作產出不存在於此任務")
 
     def get_requirement(self, *, requirement_id: UUID) -> TaskRequirement:
-        """回本任務指定工作要求供當次操作使用；文字寫入仍經聚合方法。"""
+        """回本任務指定行為指標供當次操作使用；文字寫入仍經聚合方法。"""
         identity = _UUID_ADAPTER.validate_python(requirement_id, strict=True)
         for requirement in self.requirements:
             if requirement.id == identity:
                 return requirement
-        raise TaskRequirementNotFoundError("指定工作要求不存在於此任務")
+        raise TaskRequirementNotFoundError("指定行為指標不存在於此任務")
 
     def _update_outcome(self, *, outcome_id: UUID, text: str) -> bool:
         return self.get_outcome(outcome_id=outcome_id)._update_text(text)
@@ -149,7 +149,7 @@ class JobTask(BaseEntity[UUID]):
         return self.get_requirement(requirement_id=requirement_id)._update_text(text)
 
     def _remove_outcome(self, *, outcome_id: UUID) -> None:
-        """移除本任務指定成果；缺項拒絕，其餘 Entity 與相對次序不變。"""
+        """移除本任務指定工作產出；缺項拒絕，其餘 Entity 與相對次序不變。"""
         outcome = self.get_outcome(outcome_id=outcome_id)
         object.__setattr__(
             self,

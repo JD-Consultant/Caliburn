@@ -1,6 +1,6 @@
 {
   "agent_id": "consultant",
-  "resume_version": "21",
+  "resume_version": "22",
   "model": "gpt-6-luna",
   "max_output_tokens": 128000,
   "max_active_turns": 8,

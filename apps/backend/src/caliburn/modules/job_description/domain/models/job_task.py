@@ -80,7 +80,10 @@ class JobTask(BaseEntity[UUID]):
 
     @model_validator(mode="after")
     def _validate_content_identities(self) -> JobTask:
-        for kind, entries in (("工作產出", self.outcomes), ("行為指標", self.requirements)):
+        for kind, entries in (
+            ("工作產出", self.outcomes),
+            ("行為指標", self.requirements),
+        ):
             identities = [entry.id for entry in entries]
             if len(identities) != len(set(identities)):
                 raise DuplicateIdentityError(f"同一任務的{kind} ID 不可重複")

@@ -1,7 +1,9 @@
 """顧問收到的整份提示詞：名詞統一、每條規則只寫一次。
 
-名稱以勞動部 iCAP 職能基準格式為準（工作產出、行為指標、知識、技能、職能級別、基準級別）。
-本測試只讀原始碼文字，不需要啟動 Agent，也不評估提示詞的品質；品質比較沿貢獻指南的模型品質比較。
+名稱以勞動部 iCAP 職能基準格式為準（工作產出、行為指標、知識、技能、職能級別、基準級別）
+。
+本測試只讀原始碼文字，不需要啟動 Agent，也不評估提示詞的品質；
+品質比較沿貢獻指南的模型品質比較。
 """
 
 import importlib.util
@@ -92,10 +94,16 @@ def test_retired_terms_are_not_used_in_prompts_or_tool_text() -> None:
 
 
 def test_icap_definitions_are_written_once_in_the_jd_section() -> None:
-    sections = {name: _constant(relative, name) for relative, name in CONSULTANT_SECTIONS}
+    sections = {
+        name: _constant(relative, name) for relative, name in CONSULTANT_SECTIONS
+    }
     problems = []
     for definition in ICAP_DEFINITIONS:
-        owners = [name for name, text in sections.items() for _ in range(text.count(definition))]
+        owners = [
+            name
+            for name, text in sections.items()
+            for _ in range(text.count(definition))
+        ]
         if owners != ["JD_INSTRUCTIONS"]:
             problems.append(f"{definition}：出現在 {owners or '無'}")
     assert not problems, "\n".join(problems)

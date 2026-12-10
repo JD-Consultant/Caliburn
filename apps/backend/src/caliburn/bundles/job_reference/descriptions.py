@@ -8,7 +8,8 @@ SEARCH_DESCRIPTION = (
     "原件代碼 ocs_code、職位概述 overview、整體級別 ocs_level，"
     "以及全部已解析的任務導覽 units[].tasks[]。"
     "任務導覽有名稱、task_id 與職能區塊數 competency_block_count。"
-    "用 reference_id 及 task_id 按需讀任務詳情。職業分類、態度及原件註解可在公版導覽查讀。"
+    "用 reference_id 及 task_id 按需讀任務詳情。"
+    "職業分類、態度及原件註解可在公版導覽查讀。"
     "references 為空表示本次沒有候選。status=rejected 時依 next_action 處理。"
 )
 

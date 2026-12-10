@@ -84,7 +84,8 @@ def _result(content: str, *, version: int, call_id: str | None) -> Command[objec
 async def read_interview_plan(
     runtime: ToolRuntime[AgentContext, PlanToolState],
 ) -> Command[object]:
-    """看不到目前工作計畫的正文，或無法確認所見是最新進度時（例如換窗或壓縮後）使用。傳 {}，回完整 Markdown 正文。
+    """看不到目前工作計畫的正文，或無法確認所見是最新進度時（例如換窗或壓縮後）使用。
+    傳 {}，回完整 Markdown 正文。
 
     回傳的 plan 與預載資料 consultant_interview_plan 的 plan，是同一份工作計畫。
     null 表示尚無正文，空字串表示正文為空；兩者都不能用來判定工作是否完成。
@@ -108,12 +109,14 @@ async def edit_interview_plan(
     ],
     runtime: ToolRuntime[AgentContext, PlanToolState],
 ) -> Command[object]:
-    """用 V4A diff 更新目前的工作計畫。整次修改全部成立才寫入，否則整次不寫；正文沒有變動時沿用現有版本。
+    """用 V4A diff 更新目前的工作計畫。整次修改全部成立才寫入，否則整次不寫；
+    正文沒有變動時沿用現有版本。
 
     以預載或讀回的正文，加上之後成功的修改，作為底稿。null 或空字串，可按空正文建立。
     updated 表示修改已保存，並附實際的 unified diff（不能原樣當成下次的 V4A 輸入）；
     unchanged 表示正文沒有變。
-    status=rejected 時依 next_action 處理；target_stale 須先用 read_interview_plan 讀目前的工作計畫。
+    status=rejected 時依 next_action 處理；
+    target_stale 須先用 read_interview_plan 讀目前的工作計畫。
     """
     expected_version = runtime.state["plan_version"]
     if expected_version is None:

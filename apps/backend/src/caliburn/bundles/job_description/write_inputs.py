@@ -129,9 +129,7 @@ class ExistingCapability(WriteInput):
     capability_read_ref: ReadRef
 
 
-_CAPABILITY_NAME = (
-    "知識以須瞭解的原則或事實命名；技能以可觀察的方法及其作用對象命名。"
-)
+_CAPABILITY_NAME = "知識以須瞭解的原則或事實命名；技能以可觀察的方法及其作用對象命名。"
 _CAPABILITY_DESCRIPTION = (
     "只補名稱未交代的判斷內容、方法或適用範圍；名稱已清楚填 null，不重述整項任務。"
 )
@@ -161,9 +159,7 @@ class DutyItem(SourceInput):
 class CapabilityItem(SourceInput):
     kind: Annotated[
         Literal["knowledge", "skill"],
-        Field(
-            description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"
-        ),
+        Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
     ]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[
@@ -180,9 +176,7 @@ class CollaborationItem(SourceInput):
     ]
     scope: Annotated[
         Text | None,
-        Field(
-            description="協作內容（寫法見 JD 指引的「協作」）；不需補述時填 null。"
-        ),
+        Field(description="協作內容（寫法見 JD 指引的「協作」）；不需補述時填 null。"),
     ] = None
 
 
@@ -191,9 +185,7 @@ class ConditionItem(SourceInput):
     condition_kind: ConditionKind
     text: Annotated[
         Text,
-        Field(
-            description="條件內容與適用範圍（寫法見 JD 指引的「工作條件」）。"
-        ),
+        Field(description="條件內容與適用範圍（寫法見 JD 指引的「工作條件」）。"),
     ]
 
 
@@ -260,9 +252,7 @@ class CreateCapability(WriteInput):
     action: Literal["create_capability"]
     kind: Annotated[
         Literal["knowledge", "skill"],
-        Field(
-            description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"
-        ),
+        Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
     ]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[

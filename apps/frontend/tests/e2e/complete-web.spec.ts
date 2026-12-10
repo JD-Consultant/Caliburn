@@ -460,7 +460,9 @@ for (const width of [1440, 390]) {
     await taskForm
       .getByLabel('任務說明（選填）', { exact: true })
       .fill('先核對定義，再確認差異。');
-    await taskForm.getByText('一併加入工作產出、行為指標與知識技能', { exact: true }).click();
+    await taskForm
+      .getByText('一併加入工作產出、行為指標與知識技能', { exact: true })
+      .click();
     for (const [label, texts] of [
       ['工作產出', ['附來源的分析報告', '差異追蹤清單']],
       ['行為指標', ['保留資料日期', '交叉核對定義', '列出待確認項目']],

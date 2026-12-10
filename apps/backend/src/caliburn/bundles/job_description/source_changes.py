@@ -43,7 +43,8 @@ async def read_jd_changes(
     query: SourceChangesQuery,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> str:
-    """比較 JD 上一筆「工作記憶引用」：固定的舊版，和本輪發布版，回傳兩邊的正文與來源鏈。
+    """比較 JD 上一筆「工作記憶引用」：固定的舊版，和本輪發布版，
+    回傳兩邊的正文與來源鏈。
 
     何時用：引用顯示 source_changed=true，或需要重新核對引用時，用它看來源改了什麼，
     再決定要更正內容、調整引用，還是確認引用仍然成立。

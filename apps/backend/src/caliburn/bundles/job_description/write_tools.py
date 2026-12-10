@@ -318,15 +318,11 @@ async def create_jd_task(
     ] = None,
     description: Annotated[
         wire.Text | None,
-        Field(
-            description="任務說明（寫法見 JD 指引的「任務」）；不需補述時填 null。"
-        ),
+        Field(description="任務說明（寫法見 JD 指引的「任務」）；不需補述時填 null。"),
     ] = None,
     competency_level: Annotated[
         wire.Level | None,
-        Field(
-            description="這項任務的職能級別 1 到 6；依據不足填 null。"
-        ),
+        Field(description="這項任務的職能級別 1 到 6；依據不足填 null。"),
     ] = None,
     outcomes: Annotated[
         tuple[wire.TaskDetail, ...],
@@ -348,21 +344,24 @@ async def create_jd_task(
         tuple[wire.Capability, ...],
         Field(
             max_length=64,
-            description="這項任務需要的知識：kind=existing 沿用已讀定義，kind=new 新建；無已知項目填 []。",
+            description="這項任務需要的知識：kind=existing 沿用已讀定義，"
+            "kind=new 新建；無已知項目填 []。",
         ),
     ] = (),
     required_skills: Annotated[
         tuple[wire.Capability, ...],
         Field(
             max_length=64,
-            description="這項任務需要的技能：kind=existing 沿用已讀定義，kind=new 新建；無已知項目填 []。",
+            description="這項任務需要的技能：kind=existing 沿用已讀定義，"
+            "kind=new 新建；無已知項目填 []。",
         ),
     ] = (),
     supporting_sources: Annotated[
         tuple[wire.Source, ...],
         Field(
             max_length=64,
-            description="支持本任務內容的來源（範圍見 JD 指引的「引用」）；無來源填 []。",
+            description="支持本任務內容的來源（範圍見 JD 指引的「引用」）；"
+            "無來源填 []。",
         ),
     ] = (),
 ) -> Command[object]:
@@ -370,7 +369,8 @@ async def create_jd_task(
     任一項失敗，整次都不寫入。
 
     何時用：已確認本人做什麼、做到哪裡、怎樣算做好時，直接建立完整的任務，不先建空任務再逐項補。
-    成功回傳 created、任務的 read_ref，以及新建的工作產出、行為指標、知識、技能的 created_refs。
+    成功回傳 created、任務的 read_ref，以及新建的工作產出、行為指標、知識、
+    技能的 created_refs。
     """
     kinds: list[ResourceKind] = ["task"]
     kinds.extend("outcome" for _ in outcomes)
@@ -416,7 +416,8 @@ async def create_jd_item(
 
     kind=duty 建立職責；kind=knowledge 或 skill 建立知識或技能；
     kind=collaboration 寫入「協作」；kind=condition 寫入「工作條件」。
-    新建的知識或技能若有任務要用，之後再對該任務建立連結（revise_jd_item 的 set_capability）。
+    新建的知識或技能若有任務要用，
+    之後再對該任務建立連結（revise_jd_item 的 set_capability）。
     要建立任務，請用 create_jd_task，不要用本工具。
     來源只能用已讀而且有效的訪談，或本輪固定的已發布工作記憶。
     """
@@ -436,8 +437,10 @@ async def revise_jd_profile(
     """一次修改基本資料（職稱、單位、直屬主管、職務目的）和基準級別。沒列出的欄位保持不變。
 
     set_field 設定文字；clear_field 清空；基準級別填 1 到 6，或填 null 表示清空。
-    同一個欄位在同一次只能改一次。全部成立才寫入，否則整次不寫；成功回傳 updated 或 unchanged。
-    add_source、remove_source、confirm_reference_alignment 處理的是「整組基本資料」的引用。
+    同一個欄位在同一次只能改一次。全部成立才寫入，否則整次不寫；
+    成功回傳 updated 或 unchanged。
+    add_source、remove_source、confirm_reference_alignment 處理的是「整組基本資料」
+    的引用。
     確認引用前，須先核對目前內容是否仍被來源支持；來源是工作記憶時，確認後會保留原來的引用物件，
     並改為對齊本輪固定的發布版。
     """
@@ -455,18 +458,22 @@ async def revise_jd_item(
     changes: wire.ItemChanges,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> Command[object]:
-    """一次修改同一個項目。changes 裡有任何一項不成立，整次都不寫入；沒列出的內容保持不變。
+    """一次修改同一個項目。changes 裡有任何一項不成立，整次都不寫入；
+    沒列出的內容保持不變。
 
     任務：可同次修改名稱、說明、職能級別、工作產出與行為指標，或調整它連結的知識與技能。
     - create_capability 會新建一項知識或技能，並自動連結到這項任務，不必再連結。
     - 既有的知識或技能：set_capability 連結或解除連結；reorder_capability 調整順序
-      （before_read_ref=null 表示排到最後；排序的參照項目須是同一任務、同類的知識或技能）。
+      （before_read_ref=null 表示排到最後；排序的參照項目須是同一任務、
+      同類的知識或技能）。
     - 知識或技能本身的文字，要選該知識或技能的短碼來改。
     其他項目（職責、協作、工作條件、知識、技能）只接受自己有的欄位；工作條件可以改種類。
-    同一個欄位或同一筆明細，在同一次不能重複修改，也不能互相矛盾；先 link 再 reorder 同一項是允許的。
+    同一個欄位或同一筆明細，在同一次不能重複修改，也不能互相矛盾；
+    先 link 再 reorder 同一項是允許的。
     add_source、remove_source、confirm_reference_alignment 只處理這個項目自己的引用。
     改文字、排序或移動，都會保留既有引用；確認引用前，須先核對目前內容。
-    成功回傳 updated 或 unchanged；新建項目的 created_refs，依 changes 中新增動作的順序排列。
+    成功回傳 updated 或 unchanged；新建項目的 created_refs，
+    依 changes 中新增動作的順序排列。
     """
     kinds = [
         change.kind
@@ -496,12 +503,15 @@ async def move_jd_item(
 ) -> Command[object]:
     """調整項目的順序，或把任務移到另一個職責（或「未分類」）；項目的短碼與內容保持不變。
 
-    - before_read_ref：要排在它前面的項目短碼，必須是目的地同一組裡的項目；null 表示排到最後。
+    - before_read_ref：要排在它前面的項目短碼，必須是目的地同一組裡的項目；
+      null 表示排到最後。
       要排成第一項時，填目的地目前第一項的短碼。
     - destination：current_container 表示留在原來的所屬；task_parent 只用於任務，
       parent_read_ref 填新職責的短碼，null 表示移到「未分類」。
-    - 任務換職責時，可同次修改任務的文字或職能級別，並新增或修改它的工作產出與行為指標（content_changes）。
-    - set_duty_scope 可同次設定原職責或目的職責的範圍，scope=null 表示清空；只排序時，content_changes 填 []。
+    - 任務換職責時，可同次修改任務的文字或職能級別，
+      並新增或修改它的工作產出與行為指標（content_changes）。
+    - set_duty_scope 可同次設定原職責或目的職責的範圍，scope=null 表示清空；只排序時，
+      content_changes 填 []。
     全部成立才寫入。成功回傳 moved 或 unchanged；移到未分類時，附 detached_task_count。
     """
     kinds = [
@@ -532,7 +542,8 @@ async def delete_jd_item(
     - 刪除任務：連同它的工作產出、行為指標和來源引用一併刪除；知識與技能仍保留。
     - 刪除知識或技能：會解除它與所有任務的連結。只想解除某一任務的連結，
       用 revise_jd_item 的 set_capability（relationship=unlink）。
-    - 工作產出和行為指標不能直接刪除：改用所屬任務的 revise_jd_item，action=remove_detail。
+    - 工作產出和行為指標不能直接刪除：改用所屬任務的 revise_jd_item，
+      action=remove_detail。
     成功回傳 deleted；有任務被移出或有連結被解除時，另回傳筆數。
     """
     return await _execute(
@@ -588,7 +599,8 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
     return _rejection(
         "invalid_arguments",
         message,
-        "依工具欄位傳入明確種類與內容；定位使用 JD 短碼，不填 UUID、職務檔案代號或版本。",
+        "依工具欄位傳入明確種類與內容；"
+        "定位使用 JD 短碼，不填 UUID、職務檔案代號或版本。",
     )
 
 

@@ -45,7 +45,8 @@ async def read_jd(
     view: Annotated[
         ReadView,
         Field(
-            description="map：JD 導覽（短碼、名稱、所屬職責、任務與知識技能的連結），找項目位置時用；"
+            description="map：JD 導覽（短碼、名稱、所屬職責、任務與知識技能的連結），"
+            "找項目位置時用；"
             "item：一個項目的全文（任務含工作產出與行為指標），或一筆引用的來源原件；"
             "full：整份 JD，整份核對時用。"
         ),
@@ -62,7 +63,8 @@ async def read_jd(
 ) -> Command[object]:
     """讀取目前的 JD；目前看得到的導覽不夠時才用，只讀會影響本次修改或核對的部分。
 
-    回傳這次查詢的 JD 版本與內容；工作記憶引用的來源原件可往下看到固定發布版的情境與訪談原話。
+    回傳這次查詢的 JD 版本與內容；
+    工作記憶引用的來源原件可往下看到固定發布版的情境與訪談原話。
     「找不到項目」和「JD 是空的」會分開說明。正文裡的短碼和代號，照原樣使用。
     """
     if (view == "item") != (read_ref is not None):
@@ -82,7 +84,9 @@ async def read_jd(
     if snapshot is None:
         raise ToolException(
             rejection(
-                "jd_not_found", "此職務檔案尚無 JD。", "請先在職務檔案中建立 JD，再讀取。"
+                "jd_not_found",
+                "此職務檔案尚無 JD。",
+                "請先在職務檔案中建立 JD，再讀取。",
             )
         )
     target = None

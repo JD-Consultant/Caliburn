@@ -80,16 +80,16 @@ function TaskRow({
         </p>
         <div className="jd-task-text-groups">
           <TaskTextList
-            title="工作成果"
+            title="工作產出"
             marker="O"
             items={task.outcomes}
-            emptyText="尚未填寫成果。"
+            emptyText="尚未填寫工作產出。"
           />
           <TaskTextList
-            title="工作要求"
+            title="行為指標"
             marker="P"
             items={task.requirements}
-            emptyText="尚未填寫要求。"
+            emptyText="尚未填寫行為指標。"
           />
         </div>
         <div className="jd-task-references">

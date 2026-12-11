@@ -43,22 +43,29 @@ def rejection(code: str, message: str, next_action: str) -> str:
 
 async def read_jd(
     view: Annotated[
-        ReadView, Field(description="map 讀完整導覽；item 讀一項全文；full 讀整份 JD。")
+        ReadView,
+        Field(
+            description="map：JD 導覽（短碼、名稱、所屬職責、任務與知識技能的連結），"
+            "找項目位置時用；"
+            "item：一個項目的全文（任務含工作產出與行為指標），或一筆引用的來源原件；"
+            "full：整份 JD，整份核對時用。"
+        ),
     ],
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
     read_ref: Annotated[
         str | None,
         Field(
-            description="item 填已提供的 JD 短碼；"
-            "讀來源原件填 supporting_sources 的 citation_ref；map/full 填 null。"
+            description="view=item 時必填：填已提供的 JD 短碼，"
+            "或填 supporting_sources 的 citation_ref 以讀來源原件；"
+            "view=map 或 full 時填 null。"
         ),
     ] = None,
 ) -> Command[object]:
-    """查讀目前 JD。導覽列出項目、分類及任務與知識、技能的連結。
+    """讀取目前的 JD；目前看得到的導覽不夠時才用，只讀會影響本次修改或核對的部分。
 
-    任務全文包含工作成果與工作要求。展開工作記憶引用可循固定發布版的情境與訪談原話。
-    回傳同一次查詢的版本與內容。
-    未找到與空 JD 分開。正文中的定位文字保持原樣。
+    回傳這次查詢的 JD 版本與內容；
+    工作記憶引用的來源原件可往下看到固定發布版的情境與訪談原話。
+    「找不到項目」和「JD 是空的」會分開說明。正文裡的短碼和代號，照原樣使用。
     """
     if (view == "item") != (read_ref is not None):
         raise ToolException(
@@ -77,7 +84,9 @@ async def read_jd(
     if snapshot is None:
         raise ToolException(
             rejection(
-                "jd_not_found", "此工作區尚無 JD。", "請先由工作區建立 JD，再讀取。"
+                "jd_not_found",
+                "此職務檔案尚無 JD。",
+                "請先在職務檔案中建立 JD，再讀取。",
             )
         )
     target = None
@@ -120,7 +129,7 @@ async def read_jd(
         raise ToolException(
             rejection(
                 "target_not_found",
-                "指定短碼在此工作區不可用。",
+                "指定短碼在此職務檔案不可用。",
                 "以 read_jd map 取得短碼，不要填 UUID 或猜名稱。",
             )
         ) from error

@@ -80,7 +80,7 @@ def test_jd_field_guidance_reaches_consultant_only_with_jd_prompt() -> None:
 
     assert consultant_instructions is not None
     assert combined_instructions is not None
-    heading = "### 欄位與工作粒度"
+    heading = "### 一、欄位：定義、判斷問題與寫法"
     assert heading not in consultant_instructions
     assert combined_instructions.count(heading) == 1
     assert "你是 Caliburn 的職務顧問。" in combined_instructions

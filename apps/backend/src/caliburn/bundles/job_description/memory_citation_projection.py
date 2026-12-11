@@ -1,4 +1,4 @@
-"""以工作區短碼投影同一發布版的 Memory 引用與來源鏈。"""
+"""以職務檔案內的短碼，投影同一發布版的工作記憶引用與來源鏈。"""
 
 from collections.abc import Mapping
 

@@ -107,7 +107,7 @@ def create_reference_tools(*, max_result_characters: int) -> tuple[StructuredToo
         ],
         runtime: ToolRuntime[AgentContext, _ReferenceToolState],
     ) -> str:
-        """讀固定公版的完整目錄或任務群組細節；可以直接讀取，不必先選用。"""
+        """讀固定公版的完整導覽或任務群組細節；可以直接讀取，不必先選用。"""
         service = runtime.context.services.require(REFERENCE_SEARCH)
         references = runtime.context.services.require(REFERENCE_IDS)
         with reference_errors():

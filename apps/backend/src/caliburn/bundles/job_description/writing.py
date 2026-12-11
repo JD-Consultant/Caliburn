@@ -552,7 +552,7 @@ def _revision_fields(
         if isinstance(change, (wire.AddSource, wire.RemoveSource, wire.ConfirmSource)):
             if target.resource_kind in ("outcome", "requirement"):
                 raise InvalidJobDescriptionInputError(
-                    "工作成果與工作要求的來源由所屬任務管理"
+                    "工作產出與行為指標的來源由所屬任務管理"
                 )
             citation_changes.append(change)
         elif isinstance(change, (wire.SetField, wire.ClearField)):
@@ -760,5 +760,5 @@ def delete_item(context: WriteContext, read_ref: str) -> JobDescriptionResult:
             )
         case _:
             raise InvalidJobDescriptionInputError(
-                "刪除成果／要求請選所屬任務及 remove_detail"
+                "刪除工作產出／行為指標請選所屬任務及 remove_detail"
             )

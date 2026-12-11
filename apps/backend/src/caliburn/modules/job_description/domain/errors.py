@@ -24,15 +24,15 @@ class InvalidCompetencyLevelError(DomainError):
 
 
 class InvalidTextError(DomainError):
-    """成果、工作要求或條件不可使用空白正文。"""
+    """工作產出、行為指標或條件不可使用空白正文。"""
 
 
 class TaskOutcomeNotFoundError(DomainError):
-    """指定成果不存在於此任務。"""
+    """指定工作產出不存在於此任務。"""
 
 
 class TaskRequirementNotFoundError(DomainError):
-    """指定工作要求不存在於此任務。"""
+    """指定行為指標不存在於此任務。"""
 
 
 class InvalidTaskOrderError(DomainError):

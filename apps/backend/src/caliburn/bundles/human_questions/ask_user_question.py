@@ -88,7 +88,7 @@ _OptionInput = create_model(
     "QuestionOptionInput",
     __base__=QuestionOption,
     label=_described_field(
-        QuestionOption, "label", "供使用者選擇的名稱；同題不可重複。", model_text=True
+        QuestionOption, "label", "供員工選擇的名稱；同題不可重複。", model_text=True
     ),
     description=_described_field(
         QuestionOption,
@@ -101,7 +101,7 @@ _QuestionInput = create_model(
     "QuestionInput",
     __base__=Question,
     question=_described_field(
-        Question, "question", "要詢問使用者的具體問題。", model_text=True
+        Question, "question", "要詢問員工的具體問題。", model_text=True
     ),
     header=_described_field(
         Question, "header", "題目的簡短標題；不使用時傳 null。", model_text=True
@@ -109,11 +109,13 @@ _QuestionInput = create_model(
     options=_described_field(
         Question,
         "options",
-        "適合提供明確選項時列出。開放敘述填空陣列，讓使用者自填。",
+        "列出 2 到 4 個彼此不同的建議答案，不偏向其中一個；建議只取自員工說過的內容、"
+        "已讀的工作記憶或公版，不編造數字或名稱。員工仍可自行填寫其他答案或略過。"
+        "沒有明確選項的問題，不要用本工具，改在自然答覆中提問。",
         item_model=_OptionInput,
     ),
     multi_select=_described_field(
-        Question, "multi_select", "允許複選才填 true。單選或無選項填 false。"
+        Question, "multi_select", "允許複選才填 true；單選填 false。"
     ),
 )
 _QuestionsInput = create_model(
@@ -155,9 +157,11 @@ _answer_records = TypeAdapter(list[_AnswerRecord])
 async def ask_user_question(
     questions: list[Question], runtime: ToolRuntime[AgentContext, QuestionToolState]
 ) -> str:
-    """需要依答案接續本輪工作，或適合提供明確選項時，向使用者提出簡明問題。
+    """低頻使用，能在自然答覆中問就不要呼叫。只有本輪必須先取得答案才能接續分析或編修，
+    且答案是少數幾個明確選項時，才向員工提出簡明問題。
+    選項是顧問給的建議答案，不是事實；員工選了哪一項，才確認那一項寫出的內容。
 
-    提問後等待使用者，答案回到同一輪。需要先看到前一題的答案時，分開提問。
+    提問後等待員工，答案回到同一輪。需要先看到前一題的答案時，分開提問。
     answers 按原題順序回實際題幹 question、已選標籤 selected 和自填 custom。
     selected 為空且未提供 custom 表示略過，不表示同意或拒絕。不要強迫回答或補造答案。
     question_ref、answer_ref 定位已保存的題目與答案。有 read_interview 時可用來核對。

@@ -43,10 +43,14 @@ async def read_jd_changes(
     query: SourceChangesQuery,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> str:
-    """比較一筆既有 JD Memory 引用的固定舊版與本輪發布版，返回兩端正文及來源鏈。
+    """比較 JD 上一筆「工作記憶引用」：固定的舊版，和本輪發布版，
+    回傳兩邊的正文與來源鏈。
 
-    比較版刪除同一物件會明示，保留舊標題；不以同名新項目接替。
-    此工具只讀來源差異；人工 JD 差異由本輪 Context 提供，讀取不核清引用。
+    何時用：引用顯示 source_changed=true，或需要重新核對引用時，用它看來源改了什麼，
+    再決定要更正內容、調整引用，還是確認引用仍然成立。
+    query 只傳 kind=source 與 citation_ref（取自 read_jd 讀到的 supporting_sources）。
+    若發布版刪除了同一個物件，會明示並保留舊標題；不會用同名的新項目代替。
+    本工具只讀來源的差異；人工修改 JD 的差異由本輪資料區塊提供。讀取本身不會核對引用。
     """
     jd_id = runtime.state["jd_id"]
     published_version = runtime.state.get("memory_published_version")

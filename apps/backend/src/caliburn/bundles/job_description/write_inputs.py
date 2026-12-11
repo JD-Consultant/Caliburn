@@ -46,9 +46,9 @@ type ConditionKind = Annotated[
         "qualification",
     ],
     Field(
-        description="work_environment 工作環境；schedule_travel 時程／出差；"
+        description="work_environment 工作環境；schedule_travel 工時／出差；"
         "shared_authority 共通權限；shared_collaboration 共通協作；"
-        "qualification 必要資格。"
+        "qualification 必要資格（各種類的意思見 JD 指引的「工作條件」）。"
     ),
 ]
 
@@ -129,9 +129,7 @@ class ExistingCapability(WriteInput):
     capability_read_ref: ReadRef
 
 
-_CAPABILITY_NAME = (
-    "知識以須理解的特性、原理、關係或規則命名；技能以可觀察的方法及其作用對象命名。"
-)
+_CAPABILITY_NAME = "知識以須瞭解的原則或事實命名；技能以可觀察的方法及其作用對象命名。"
 _CAPABILITY_DESCRIPTION = (
     "只補名稱未交代的判斷內容、方法或適用範圍；名稱已清楚填 null，不重述整項任務。"
 )
@@ -151,20 +149,17 @@ type Capability = ExistingCapability | NewCapability
 
 class DutyItem(SourceInput):
     kind: Literal["duty"]
-    name: Annotated[Text, Field(description="以這組任務共同服務的目的或責任範圍命名。")]
+    name: Annotated[Text, Field(description="職責名稱（寫法見 JD 指引的「職責」）。")]
     scope: Annotated[
         Text | None,
-        Field(description="只補名稱未涵蓋的責任界線；名稱已足夠時填 null。"),
+        Field(description="職責範圍；名稱已說清時填 null。"),
     ] = None
 
 
 class CapabilityItem(SourceInput):
     kind: Annotated[
         Literal["knowledge", "skill"],
-        Field(
-            description="knowledge 是工作須理解的內容；"
-            "skill 是運用方法完成工作與判斷的能力。"
-        ),
+        Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
     ]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[
@@ -177,13 +172,11 @@ class CollaborationItem(SourceInput):
     kind: Literal["collaboration"]
     collaborator_name: Annotated[
         Text,
-        Field(description="已知且與工作有關的協作角色、單位或對象；不自動視為主管。"),
+        Field(description="協作對象：角色、單位或對象的名稱。"),
     ]
     scope: Annotated[
         Text | None,
-        Field(
-            description="協作事項、本人分工及必要交接／核准界線；不需補述時填 null。"
-        ),
+        Field(description="協作內容（寫法見 JD 指引的「協作」）；不需補述時填 null。"),
     ] = None
 
 
@@ -192,10 +185,7 @@ class ConditionItem(SourceInput):
     condition_kind: ConditionKind
     text: Annotated[
         Text,
-        Field(
-            description="有依據的共通工作條件及適用範圍；任務特有條件留在任務。"
-            "資格須是職位確實必要，不由個人持證推定；未知不寫成不需要。"
-        ),
+        Field(description="條件內容與適用範圍（寫法見 JD 指引的「工作條件」）。"),
     ]
 
 
@@ -218,7 +208,7 @@ class SetCompetencyLevel(WriteInput):
     value: Annotated[
         Level | None,
         Field(
-            description="有已確認定級依據才設定任務級別；"
+            description="有已確認定級依據才設定職能級別；"
             "null 清空，未取得新依據時不送此動作。"
         ),
     ]
@@ -234,9 +224,8 @@ class AddDetail(WriteInput):
     kind: Annotated[
         Literal["outcome", "requirement"],
         Field(
-            description="outcome 是形成、交付或維持的結果；"
-            "requirement 是已確認的執行／完成要求，"
-            "不可把單次做法升為固定要求。"
+            description="outcome 新增一筆工作產出；requirement 新增一筆行為指標"
+            "（定義見 JD 指引）。不可把單次做法升為固定標準。"
         ),
     ]
     text: Text
@@ -263,10 +252,7 @@ class CreateCapability(WriteInput):
     action: Literal["create_capability"]
     kind: Annotated[
         Literal["knowledge", "skill"],
-        Field(
-            description="knowledge 是工作須理解的內容；"
-            "skill 是運用方法完成工作與判斷的能力。"
-        ),
+        Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
     ]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
     description: Annotated[
@@ -279,7 +265,7 @@ class ReorderCapability(WriteInput):
     action: Literal["reorder_capability"]
     capability_read_ref: ReadRef
     before_read_ref: ReadRef | None = Field(
-        description="放在同任務已連結的同類能力前；null 表示組末。"
+        description="放在同任務已連結的同類知識或技能前；null 表示組末。"
     )
 
 
@@ -306,10 +292,8 @@ class SetProfileField(WriteInput):
     field: Annotated[
         Literal["job_title", "organization_unit", "reports_to", "purpose"],
         Field(
-            description="job_title 真實職稱；organization_unit 已知單位；"
-            "reports_to 已確認匯報角色；"
-            "purpose 概括服務對象、主要工作及持續價值；"
-            "只約束單項任務的操作、時點或數值寫在該任務。"
+            description="job_title 職稱；organization_unit 單位；reports_to 直屬主管；"
+            "purpose 職務目的（各欄寫法見 JD 指引的「基本資料」與「職務目的」）。"
         ),
     ]
     value: Text
@@ -325,7 +309,7 @@ class SetBaselineLevel(WriteInput):
     value: Annotated[
         Level | None,
         Field(
-            description="有已確認定級依據才設定職務共同基準級別；"
+            description="有已確認定級依據才設定基準級別；"
             "null 清空，未取得新依據時不送此動作。"
         ),
     ]

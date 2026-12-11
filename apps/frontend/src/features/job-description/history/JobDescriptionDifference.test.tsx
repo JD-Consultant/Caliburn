@@ -81,7 +81,7 @@ const difference: JobDescriptionDifferenceResponse = {
   ],
 };
 
-it('將欄位、所屬職責、刪除的成果與引用順序顯示為業務名稱', () => {
+it('將欄位、所屬職責、刪除的工作產出與引用順序顯示為業務名稱', () => {
   const { container } = render(
     <JobDescriptionDifference difference={difference} before={before} after={after} />,
   );
@@ -89,7 +89,7 @@ it('將欄位、所屬職責、刪除的成果與引用順序顯示為業務名�
   expect(screen.getByText('所屬職責')).toBeVisible();
   expect(screen.getByText('客戶服務')).toBeVisible();
   expect(screen.getByText('未分類任務')).toBeVisible();
-  expect(screen.getByRole('heading', { name: '工作成果 · 回覆詢問' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: '工作產出 · 回覆詢問' })).toBeVisible();
   expect(screen.getByText('刪除')).toBeVisible();
   expect(screen.getByText('新增')).toBeVisible();
   expect(screen.getByText('依法處理客戶資料')).toBeVisible();

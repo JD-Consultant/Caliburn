@@ -138,7 +138,7 @@ def create_read_interview_tool(
             raise rejection(
                 code,
                 f"{_reference_path(query, error.reference)} 的 ref 無法讀取。",
-                "請改用目前材料提供的 message_N；不要猜號、UUID 或其他 Workspace。",
+                "請改用目前材料提供的 message_N；不要猜號、UUID 或其他職務檔案的訊息。",
             ) from error
         positions = {source.message_id: index for index, source in enumerate(sources)}
         for ref in requested:

@@ -22,7 +22,7 @@ function renderForm(children: ReactNode) {
   return render(<Harness>{children}</Harness>);
 }
 
-it('建立任務一次送出獨立多筆成果、要求及新／既有知識技能', async () => {
+it('建立任務一次送出獨立多筆工作產出、行為指標及新／既有知識技能', async () => {
   const onCreate = vi.fn().mockResolvedValue(true);
   const user = userEvent.setup();
   renderForm(
@@ -37,13 +37,13 @@ it('建立任務一次送出獨立多筆成果、要求及新／既有知識技�
     />,
   );
   await user.type(screen.getByRole('textbox', { name: '任務名稱' }), '查核');
-  await user.click(screen.getByText('一併加入成果、要求與知識技能'));
-  await user.click(screen.getByRole('button', { name: '加入工作成果' }));
-  await user.type(screen.getByRole('textbox', { name: '工作成果 1' }), '報告');
-  await user.click(screen.getByRole('button', { name: '加入工作成果' }));
-  await user.type(screen.getByRole('textbox', { name: '工作成果 2' }), '紀錄');
-  await user.click(screen.getByRole('button', { name: '加入工作要求' }));
-  await user.type(screen.getByRole('textbox', { name: '工作要求 1' }), '可追溯');
+  await user.click(screen.getByText('一併加入工作產出、行為指標與知識技能'));
+  await user.click(screen.getByRole('button', { name: '加入工作產出' }));
+  await user.type(screen.getByRole('textbox', { name: '工作產出 1' }), '報告');
+  await user.click(screen.getByRole('button', { name: '加入工作產出' }));
+  await user.type(screen.getByRole('textbox', { name: '工作產出 2' }), '紀錄');
+  await user.click(screen.getByRole('button', { name: '加入行為指標' }));
+  await user.type(screen.getByRole('textbox', { name: '行為指標 1' }), '可追溯');
   await user.click(screen.getByRole('checkbox', { name: '法規' }));
   await user.click(screen.getByRole('button', { name: '加入新技能' }));
   await user.type(screen.getByRole('textbox', { name: '新技能名稱 1' }), '訪談');

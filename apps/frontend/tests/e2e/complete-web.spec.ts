@@ -144,17 +144,17 @@ for (const width of [1440, 390, 320]) {
 
       const task = detail(page, '營運資訊分析：整理現況與辨識差異');
       await expect(
-        task.getByRole('list', { name: '工作成果', exact: true }).getByRole('listitem'),
+        task.getByRole('list', { name: '工作產出', exact: true }).getByRole('listitem'),
       ).toHaveCount(3);
       await expect(
-        task.getByRole('list', { name: '工作要求', exact: true }).getByRole('listitem'),
+        task.getByRole('list', { name: '行為指標', exact: true }).getByRole('listitem'),
       ).toHaveCount(5);
       await task
         .getByRole('group', { name: '任務職能級別', exact: true })
         .scrollIntoViewIfNeeded();
       await capture(page, testInfo, `editor-task-controls-${String(width)}-${theme}`);
       await task
-        .getByRole('list', { name: '工作要求', exact: true })
+        .getByRole('list', { name: '行為指標', exact: true })
         .scrollIntoViewIfNeeded();
       await capture(page, testInfo, `editor-task-content-${String(width)}-${theme}`);
       for (const [section, name] of [
@@ -300,7 +300,7 @@ test('keyboard focus survives saved levels and ordering boundaries without steal
   await expect(level(5)).toBeChecked();
 
   const task = detail(page, '營運資訊分析：整理現況與辨識差異');
-  const outcomes = task.getByRole('list', { name: '工作成果', exact: true });
+  const outcomes = task.getByRole('list', { name: '工作產出', exact: true });
   const outcomeText = '責任、完成期限與驗收方式清楚的改善追蹤表。';
   const controls = outcomes.getByRole('group', {
     name: `排序：${outcomeText}`,
@@ -460,10 +460,12 @@ for (const width of [1440, 390]) {
     await taskForm
       .getByLabel('任務說明（選填）', { exact: true })
       .fill('先核對定義，再確認差異。');
-    await taskForm.getByText('一併加入成果、要求與知識技能', { exact: true }).click();
+    await taskForm
+      .getByText('一併加入工作產出、行為指標與知識技能', { exact: true })
+      .click();
     for (const [label, texts] of [
-      ['工作成果', ['附來源的分析報告', '差異追蹤清單']],
-      ['工作要求', ['保留資料日期', '交叉核對定義', '列出待確認項目']],
+      ['工作產出', ['附來源的分析報告', '差異追蹤清單']],
+      ['行為指標', ['保留資料日期', '交叉核對定義', '列出待確認項目']],
     ] as const) {
       for (const [index, text] of texts.entries()) {
         await taskForm.getByRole('button', { name: `加入${label}`, exact: true }).click();
@@ -482,10 +484,10 @@ for (const width of [1440, 390]) {
     );
     const task = detail(page, '比對交接資料');
     await expect(
-      task.getByRole('list', { name: '工作成果', exact: true }).getByRole('listitem'),
+      task.getByRole('list', { name: '工作產出', exact: true }).getByRole('listitem'),
     ).toHaveCount(2);
     await expect(
-      task.getByRole('list', { name: '工作要求', exact: true }).getByRole('listitem'),
+      task.getByRole('list', { name: '行為指標', exact: true }).getByRole('listitem'),
     ).toHaveCount(3);
     expect(added.tasks[0]).toMatchObject({
       knowledge_ids: [added.knowledge[0]?.id],
@@ -507,7 +509,7 @@ for (const width of [1440, 390]) {
       .getByRole('radio', { name: '第 4 級', exact: true });
     await write(page, () => taskLevel.click());
     await expect(taskLevel).toBeChecked();
-    const outcomes = task.getByRole('list', { name: '工作成果', exact: true });
+    const outcomes = task.getByRole('list', { name: '工作產出', exact: true });
     await write(page, () =>
       outcomes.getByRole('button', { name: '上移差異追蹤清單', exact: true }).click(),
     );
@@ -516,23 +518,23 @@ for (const width of [1440, 390]) {
     );
     await edit(
       page,
-      outcomes.getByRole('button', { name: '修改工作成果', exact: true }).first(),
+      outcomes.getByRole('button', { name: '修改工作產出', exact: true }).first(),
       '已確認差異追蹤清單',
     );
-    await task.getByRole('button', { name: '新增工作成果', exact: true }).click();
+    await task.getByRole('button', { name: '新增工作產出', exact: true }).click();
     const outcomeForm = task
       .locator('form')
-      .filter({ has: page.getByRole('button', { name: '建立工作成果', exact: true }) });
-    await outcomeForm.getByLabel('工作成果', { exact: true }).fill('驗收紀錄');
+      .filter({ has: page.getByRole('button', { name: '建立工作產出', exact: true }) });
+    await outcomeForm.getByLabel('工作產出', { exact: true }).fill('驗收紀錄');
     await write(page, () =>
-      outcomeForm.getByRole('button', { name: '建立工作成果', exact: true }).click(),
+      outcomeForm.getByRole('button', { name: '建立工作產出', exact: true }).click(),
     );
     await confirmDelete(
       page,
       outcomes
         .getByRole('listitem')
         .last()
-        .getByRole('button', { name: '刪除工作成果', exact: true }),
+        .getByRole('button', { name: '刪除工作產出', exact: true }),
       '其他項目不受影響',
     );
     await expect(outcomes.getByRole('listitem')).toHaveCount(2);

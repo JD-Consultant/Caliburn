@@ -68,6 +68,7 @@ def test_interview_covers_every_work_item_and_keeps_answered_unknowns() -> None:
     assert "直到員工明確表示沒有了或想不到了，才轉入階段三" in instructions
     assert "一項工作問過一輪就換下一項" in instructions
     assert "一點答不出，不代表整項工作問完" in instructions
+    assert "每項工作從平常的做法問起" in instructions
     assert "目前只知道名稱的工作，也先用員工的說法建立任務" in instructions
     assert "改寫或濃縮工作計畫時照樣保留" in instructions
     assert "已給員工補充其他範圍的機會" not in instructions

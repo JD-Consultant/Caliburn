@@ -15,6 +15,9 @@ from caliburn.modules.occupation_reference.application.errors import (
     ReferenceProviderError,
     ReferenceUnavailableError,
 )
+from caliburn.modules.occupation_reference.domain.errors import (
+    ReferenceDutyNotFoundError,
+)
 
 
 def rejection(code: str, message: str, next_action: str) -> str:
@@ -41,10 +44,10 @@ def invalid_search_arguments(error: ValidationError | ValidationErrorV1) -> str:
 def invalid_read_arguments(error: ValidationError | ValidationErrorV1) -> str:
     return rejection(
         "invalid_arguments",
-        "reference_id 或 task_id 的格式不對；這次沒有讀取。",
+        "reference_id 或 duty_id 的格式不對；這次沒有讀取。",
         (
-            "reference_id 照工具給的短碼填，例如 occupation_101；task"
-            "_id 填任務導覽裡的編號，要讀整份導覽時填 null。"
+            "reference_id 照工具給的短碼填，例如 occupation_101；"
+            "duty_id 填公版裡那一項職責的編號，例如 u2，要讀整份概要時填 null。"
         ),
     )
 
@@ -61,13 +64,13 @@ def reference_errors() -> Iterator[None]:
                 "照工具給過的短碼填，例如 occupation_101；找不到短碼時，再搜尋一次。",
             )
         ) from error
-    except ReferenceNotFoundError as error:
+    except (ReferenceNotFoundError, ReferenceDutyNotFoundError) as error:
         raise ToolException(
             rejection(
                 "reference_not_found",
-                "找不到這份公版，或公版裡沒有這項任務。",
+                "找不到這份公版，或公版裡沒有這項職責。",
                 (
-                    "核對 reference_id 和 task_id，照原樣填；還是找不到，就照"
+                    "核對 reference_id 和 duty_id，照原樣填；還是找不到，就照"
                     "員工說的繼續訪談，不改用名稱相近的公版。"
                 ),
             )
@@ -109,7 +112,7 @@ def encode_result(value: object, *, max_characters: int) -> str:
                 "read_limit_exceeded",
                 "這次的公版資料太長，沒有回傳內容。",
                 (
-                    "讀整份公版時，改填 task_id，一次讀一項任務；還是太長，就"
+                    "讀整份概要時，改填 duty_id，一次讀一項職責；還是太長，就"
                     "照員工說的繼續訪談。不要當成已經讀過。"
                 ),
             )

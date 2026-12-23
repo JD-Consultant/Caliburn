@@ -16,14 +16,15 @@ from caliburn.modules.occupation_reference.application.errors import (
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.domain.errors import (
     DuplicateReferenceVersionError,
+    ReferenceDutyNotFoundError,
 )
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
-    index_references,
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
     FixedLexical,
+    build_index,
     source_document,
 )
 
@@ -34,9 +35,7 @@ def test_indexed_sources_are_searchable_and_readable_in_full() -> None:
     doc = source_document()
     embedder = FixedEmbedder()
     with closing(QdrantClient(":memory:")) as database:
-        assert (
-            index_references(database, "references", [doc], embedder, batch_size=2) == 5
-        )
+        assert build_index(database, "references", [doc], embedder, batch_size=2) == 5
         assert max(embedder.batch_sizes) <= 2
         search = ReferenceSearch(
             QdrantReferenceStore(database, "references", embedder.signature),
@@ -45,18 +44,18 @@ def test_indexed_sources_are_searchable_and_readable_in_full() -> None:
         )
         assert search.search("網頁") == [doc]
         assert search.read(doc.reference_id) == doc
-        assert search.read_task(doc.reference_id, "u1-t3").entry == doc.tasks[2]
+        assert search.read_duty(doc.reference_id, "u1") == doc.duties[0]
         with pytest.raises(ReferenceNotFoundError):
             search.read(source_document("OC2").reference_id)
-        with pytest.raises(ReferenceNotFoundError):
-            search.read_task(doc.reference_id, "u9-t1")
+        with pytest.raises(ReferenceDutyNotFoundError):
+            search.read_duty(doc.reference_id, "u9")
 
 
 def test_index_built_by_another_model_is_not_used() -> None:
     embedder = FixedEmbedder()
     other = replace(embedder.signature, revision="weights:other;policy:1")
     with closing(QdrantClient(":memory:")) as database:
-        index_references(database, "references", [source_document()], embedder)
+        build_index(database, "references", [source_document()], embedder)
         with pytest.raises(ReferenceIndexError, match="differs"):
             QdrantReferenceStore(database, "references", other).require_ready()
 
@@ -66,11 +65,11 @@ def test_index_accepts_one_version_per_code_and_never_overwrites() -> None:
     embedder = FixedEmbedder()
     with closing(QdrantClient(":memory:")) as database:
         with pytest.raises(DuplicateReferenceVersionError):
-            index_references(database, "references", [doc, doc], embedder)
+            build_index(database, "references", [doc, doc], embedder)
         assert not database.collection_exists("references")
-        index_references(database, "references", [doc], embedder)
+        build_index(database, "references", [doc], embedder)
         with pytest.raises(ReferenceIndexError, match="new collection"):
-            index_references(database, "references", [doc], embedder)
+            build_index(database, "references", [doc], embedder)
 
 
 class FailingEmbedder(FixedEmbedder):
@@ -84,7 +83,7 @@ def test_interrupted_build_is_never_ready() -> None:
     embedder = FailingEmbedder()
     with closing(QdrantClient(":memory:")) as database:
         with pytest.raises(ReferenceProviderError):
-            index_references(
+            build_index(
                 database, "references", [source_document()], embedder, batch_size=2
             )
         with pytest.raises(ReferenceIndexError, match="not ready"):

@@ -5,9 +5,10 @@ import json
 from pathlib import Path
 
 from caliburn.modules.occupation_reference.bootstrap import (
-    build_reference_index,
     convert_pdfs,
     json_problems,
+    open_indexing,
+    read_references,
 )
 from caliburn.modules.occupation_reference.configuration import (
     load_reference_configuration,
@@ -43,8 +44,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"valid": not problems, "errors": problems}))
         return 1 if problems else 0
     configuration = load_reference_configuration(arguments.config)
-    count = build_reference_index(
-        arguments.source, configuration, batch_size=arguments.batch_size
-    )
+    documents = read_references(arguments.source)
+    with open_indexing(configuration, batch_size=arguments.batch_size) as indexing:
+        count = indexing.build(documents)
     print(json.dumps({"collection": configuration.collection, "point_count": count}))
     return 0

@@ -50,66 +50,54 @@ def test_search_uses_saved_employee_text_and_answers_in_workspace_order() -> Non
     reference = result["references"][0]
     assert set(reference) == {
         "reference_id",
-        "ocs_code",
         "title",
         "overview",
-        "ocs_level",
-        "units",
+        "duties",
     }
-    assert [task["task_id"] for task in reference["units"][0]["tasks"]] == [
-        "u1-t1",
-        "u1-t2",
-        "u1-t3",
+    assert reference["duties"] == [
+        {
+            "duty_id": "u1",
+            "name": "開發",
+            "tasks": ["介面製作", "流程整合", "資料串接", "測試"],
+        }
     ]
 
 
-def test_catalog_keeps_source_metadata_and_task_read_keeps_all_blocks() -> None:
+def test_overview_keeps_source_metadata_and_duty_read_keeps_all_blocks() -> None:
     service, _ = search_service()
 
     async def scenario() -> None:
         found = await invoke(service, "search_occupation_references", {})
         expected = found["references"][0]
-        arguments = {"reference_id": expected["reference_id"], "task_id": None}
+        arguments = {"reference_id": expected["reference_id"], "duty_id": None}
         catalog = await invoke(service, "read_occupation_reference", arguments)
         assert {field: catalog[field] for field in expected} == expected
-        task = await invoke(
-            service, "read_occupation_reference", {**arguments, "task_id": "u1-t1"}
+        duty = await invoke(
+            service, "read_occupation_reference", {**arguments, "duty_id": "u1"}
         )
-        assert set(task) == {
-            "reference_id",
-            "task_id",
-            "unit_id",
-            "names",
-            "competency_blocks",
-            "notes",
-        }
-        assert task["reference_id"] == expected["reference_id"]
-        assert task["names"] == [
-            {"name": "介面製作"},
-            {"name": "流程整合"},
-            {"name": "資料串接"},
-        ]
+        assert set(duty) == {"reference_id", "duty_id", "name", "tasks", "notes"}
+        assert duty["reference_id"] == expected["reference_id"]
+        assert duty["name"] == "開發"
+        task, untested, empty = duty["tasks"]
+        assert task["names"] == ["介面製作", "流程整合", "資料串接"]
         assert task["competency_blocks"] == [
             {
                 "competency_level": None,
-                "outputs": [{"name": "網頁"}],
-                "indicators": [{"text": "顯示資料"}],
-                "knowledge": [{"name": "工程識圖"}],
-                "skills": [{"name": "資料閱讀"}],
+                "outputs": ["網頁"],
+                "indicators": ["顯示資料"],
+                "knowledge": ["工程識圖"],
+                "skills": ["資料閱讀"],
             },
             {
                 "competency_level": None,
-                "outputs": [{"name": "無碼產出"}],
+                "outputs": ["無碼產出"],
                 "indicators": [],
                 "knowledge": [],
                 "skills": [],
             },
         ]
-        empty = await invoke(
-            service, "read_occupation_reference", {**arguments, "task_id": "u1-t3"}
-        )
-        assert empty["names"] == []
-        assert empty["competency_blocks"] == []
+        assert untested == {"names": ["測試"], "competency_blocks": []}
+        assert empty == {"names": [], "competency_blocks": []}
 
     asyncio.run(scenario())
 
@@ -126,7 +114,7 @@ def test_empty_search_is_distinct_from_over_limit_rejection() -> None:
         "code": "read_limit_exceeded",
         "message": "這次的公版資料太長，沒有回傳內容。",
         "next_action": (
-            "讀整份公版時，改填 task_id，一次讀一項任務；"
+            "讀整份概要時，改填 duty_id，一次讀一項職責；"
             "還是太長，就照員工說的繼續訪談。不要當成已經讀過。"
         ),
     }
@@ -169,12 +157,12 @@ def test_search_rejects_missing_interview_without_embedding() -> None:
     "arguments",
     [
         {"reference_id": "occupation_101"},
-        {"reference_id": "../private", "task_id": None},
-        {"reference_id": "occupation_101", "task_id": "T1"},
-        {"reference_id": "occupation_101", "task_id": None, "workspace_id": "private"},
-        {"reference_id": "task_101", "task_id": None},
-        {"reference_id": "occupation_0", "task_id": None},
-        {"reference_id": "occupation_01", "task_id": None},
+        {"reference_id": "../private", "duty_id": None},
+        {"reference_id": "occupation_101", "duty_id": "T1"},
+        {"reference_id": "occupation_101", "duty_id": None, "workspace_id": "private"},
+        {"reference_id": "task_101", "duty_id": None},
+        {"reference_id": "occupation_0", "duty_id": None},
+        {"reference_id": "occupation_01", "duty_id": None},
     ],
 )
 def test_invalid_read_arguments_provide_locator_repair(
@@ -185,10 +173,10 @@ def test_invalid_read_arguments_provide_locator_repair(
     assert result == {
         "status": "rejected",
         "code": "invalid_arguments",
-        "message": "reference_id 或 task_id 的格式不對；這次沒有讀取。",
+        "message": "reference_id 或 duty_id 的格式不對；這次沒有讀取。",
         "next_action": (
             "reference_id 照工具給的短碼填，例如 occupation_101；"
-            "task_id 填任務導覽裡的編號，要讀整份導覽時填 null。"
+            "duty_id 填公版裡那一項職責的編號，例如 u2，要讀整份概要時填 null。"
         ),
     }
 

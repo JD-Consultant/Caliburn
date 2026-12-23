@@ -25,6 +25,6 @@ sequenceDiagram
     Mapper->>Mapper: 核完整前綴與全批存在
     Mapper-->>Bundle: ReferenceTarget（種類／UUID）
     Bundle->>Bundle: 核種類為 occupation
-    Bundle->>Owner: 以來源 UUID 讀固定公版（task_id 為 null）
+    Bundle->>Owner: 以來源 UUID 讀固定公版（duty_id 為 null）
     Owner-->>Bundle: 固定文件或來源不可用錯誤
     Note over Bundle: 投影工具回傳，或轉譯具體修正方向

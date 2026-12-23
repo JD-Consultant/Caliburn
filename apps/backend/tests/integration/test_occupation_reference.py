@@ -11,17 +11,19 @@ from qdrant_client import QdrantClient
 
 from caliburn.modules.occupation_reference.application.errors import (
     ReferenceIndexError,
-    ReferenceNotFoundError,
     ReferenceProviderError,
 )
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
+from caliburn.modules.occupation_reference.domain.errors import (
+    ReferenceDutyNotFoundError,
+)
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
-    index_references,
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
     FixedLexical,
+    build_index,
     source_document,
 )
 
@@ -59,18 +61,18 @@ def test_real_server_search_reads_and_immutable_publication(
     client, collection = database
     document = source_document()
     embedder = FixedEmbedder()
-    index_references(client, collection, [document], embedder, batch_size=2)
+    build_index(client, collection, [document], embedder, batch_size=2)
     service = ReferenceSearch(
         QdrantReferenceStore(client, collection, embedder.signature),
         embedder,
         FixedLexical(),
     )
     assert service.search("網頁") == [document]
-    assert service.read_task(document.reference_id, "u1-t1").entry == document.tasks[0]
-    with pytest.raises(ReferenceNotFoundError):
-        service.read_task(document.reference_id, "u1-t4")
+    assert service.read_duty(document.reference_id, "u1") == document.duties[0]
+    with pytest.raises(ReferenceDutyNotFoundError):
+        service.read_duty(document.reference_id, "u4")
     with pytest.raises(ReferenceIndexError, match="new collection"):
-        index_references(client, collection, [document], embedder)
+        build_index(client, collection, [document], embedder)
     assert service.read(document.reference_id) == document
     wrong_model = replace(embedder.signature, revision="other-weights")
     with pytest.raises(ReferenceIndexError):
@@ -90,9 +92,7 @@ def test_failed_real_server_build_remains_unpublished(
 
     embedder = FailingEmbedder()
     with pytest.raises(ReferenceProviderError):
-        index_references(
-            client, collection, [source_document()], embedder, batch_size=1
-        )
+        build_index(client, collection, [source_document()], embedder, batch_size=1)
     assert client.count(collection, exact=True).count == 1
     service = ReferenceSearch(
         QdrantReferenceStore(client, collection, embedder.signature),

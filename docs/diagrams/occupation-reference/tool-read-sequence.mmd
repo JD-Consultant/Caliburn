@@ -7,7 +7,7 @@ config:
     messageMargin: 24
 ---
 %% title: 公版查找 Bundle（現行）｜短碼提交與來源回讀
-%% legend: 實線實心箭頭為等待完成的呼叫，虛線為回覆。只畫有結果的成功搜尋與後續任務回讀。PostgreSQL 生命線只展示 Workspace 短碼提交，訪談儲存未展開。公版原件由公版模組的 Qdrant 管理。
+%% legend: 實線實心箭頭為等待完成的呼叫，虛線為回覆。只畫有結果的成功搜尋與後續職責回讀。PostgreSQL 生命線只展示 Workspace 短碼提交，訪談儲存未展開。公版原件由公版模組的 Qdrant 管理。
 sequenceDiagram
   participant Agent as Agent 工具執行
   participant Bundle as Job Reference Bundle
@@ -27,17 +27,17 @@ sequenceDiagram
   Refs->>PG: 取得或新增同 Workspace 的來源別名並提交
   PG-->>Refs: 提交完成
   Refs-->>Bundle: occupation_n 與來源 UUID 的對應
-  Bundle->>Bundle: 投影候選概述與任務導覽<br/>檢查輸出容量
+  Bundle->>Bundle: 投影名稱、概述、職責與任務名稱<br/>檢查輸出容量
   Bundle-->>Agent: JSON references 陣列，使用 occupation_n
 
   Note over Refs,PG: 已提交別名在取消後保留；無公版選用狀態
-  Agent->>Bundle: read_occupation_reference(occupation_n, uN-tN)
+  Agent->>Bundle: read_occupation_reference(occupation_n, uN)
   Bundle->>Refs: resolve_refs(可信 Workspace, occupation_n)
   Refs->>PG: 查同 Workspace 別名
   PG-->>Refs: 固定來源 UUID 與資源種類
   Refs-->>Bundle: ReferenceTarget
   Bundle->>Bundle: 核對種類為 occupation
-  Bundle->>Public: read_task(來源 UUID, task_id)
-  Note right of Public: 核對 manifest 及任務位置<br/>不執行 embedding 或詞彙檢索
-  Public-->>Bundle: 固定來源中的完整任務群組
-  Bundle-->>Agent: JSON 任務物件，保留全部區塊與 O/P/K/S
+  Bundle->>Public: read_duty(來源 UUID, duty_id)
+  Note right of Public: 核對 manifest 及職責位置<br/>不執行 embedding 或詞彙檢索
+  Public-->>Bundle: 固定來源中的一項職責
+  Bundle-->>Agent: JSON 職責物件，保留全部任務、區塊與 O/P/K/S

@@ -6,11 +6,10 @@ from pathlib import Path
 from unittest.mock import create_autospec
 from uuid import UUID
 
-from caliburn.bundles.job_reference.projections import project_task
+from caliburn.bundles.job_reference.projections import project_duty
 from caliburn.modules.model_references.contracts import ModelReferences, ReferenceTarget
 from caliburn.modules.occupation_reference.application.search import (
     ReferenceSearch,
-    ReferenceTask,
 )
 from caliburn.modules.occupation_reference.domain.source import build_reference
 from tests.unit.bundles.job_reference.support import SourceStore, invoke
@@ -56,31 +55,30 @@ def test_model_reads_keep_clean_content_and_note_context_from_the_same_source() 
             references=references,
         )
         candidate = found["references"][0]
-        arguments = {"reference_id": candidate["reference_id"], "task_id": None}
+        arguments = {"reference_id": candidate["reference_id"], "duty_id": None}
         catalog = await invoke(
             service, "read_occupation_reference", arguments, references=references
         )
         assert {field: catalog[field] for field in candidate} == candidate
-        assert {"category", "attitudes", "notes"}.isdisjoint(candidate)
+        assert {"category", "attitudes", "notes", "ocs_level"}.isdisjoint(candidate)
         assert catalog["ocs_level"] == 4
-        assert catalog["category"]["occupations"] == [{"name": "機械工程師"}]
-        assert catalog["attitudes"] == [{"name": "注意安全"}]
+        assert catalog["category"]["occupations"] == ["機械工程師"]
+        assert catalog["attitudes"] == ["注意安全"]
         assert catalog["title"] == "3D列印工程師"
         assert catalog["overview"] == "依據客戶需求建置3D列印設備，不得省略安全檢查。"
-        task = await invoke(
+        duty = await invoke(
             service,
             "read_occupation_reference",
-            {**arguments, "task_id": "u1-t1"},
+            {**arguments, "duty_id": "u1"},
             references=references,
         )
-        assert task["names"][0] == {"name": "建置3D列印設備"}
-        assert task["competency_blocks"][0]["knowledge"] == [
-            {"name": "材料相關知識【註1】"}
-        ]
+        task = duty["tasks"][0]
+        assert task["names"][0] == "建置3D列印設備"
+        assert task["competency_blocks"][0]["knowledge"] == ["材料相關知識【註1】"]
         assert len(task["competency_blocks"]) == 2
         assert task["competency_blocks"][1]["competency_level"] is None
         assert (
-            task["notes"]
+            duty["notes"]
             == catalog["notes"]
             == {
                 "prerequisites": ["至少2年經驗"],
@@ -102,10 +100,7 @@ def test_jewelry_knowledge_note_is_returned_with_its_explanation() -> None:
     document = build_reference(
         fixture.read_bytes().decode("utf-8"), source_file=fixture.name
     )
-    result = ReferenceTask(document.tasks[0], document.source.notes)
-    task = project_task(result, reference_id="occupation_101")
-    assert "珠寶屬性相關知識【註1】" in json.dumps(
-        task["competency_blocks"], ensure_ascii=False
-    )
-    assert "【註1】珠寶屬性相關知識：" in json.dumps(task["notes"], ensure_ascii=False)
-    assert "材料品質產業標準" in json.dumps(task["notes"], ensure_ascii=False)
+    duty = project_duty(document.duties[0], reference_id="occupation_101")
+    assert "珠寶屬性相關知識【註1】" in json.dumps(duty["tasks"], ensure_ascii=False)
+    assert "【註1】珠寶屬性相關知識：" in json.dumps(duty["notes"], ensure_ascii=False)
+    assert "材料品質產業標準" in json.dumps(duty["notes"], ensure_ascii=False)

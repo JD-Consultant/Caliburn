@@ -24,20 +24,20 @@ def test_search_declaration_accepts_only_empty_arguments() -> None:
             validator.validate(arguments)
 
 
-def test_read_tool_declaration_requires_task_scope_and_occupation_reference() -> None:
+def test_read_tool_declaration_requires_duty_scope_and_occupation_reference() -> None:
     _, read = create_bundle({}).plugins[0].tools
     declaration = convert_to_openai_function(read, strict=True)
     validator = Draft202012Validator(declaration["parameters"])
 
-    validator.validate({"reference_id": "occupation_101", "task_id": None})
-    validator.validate({"reference_id": "occupation_101", "task_id": "u2-t3"})
+    validator.validate({"reference_id": "occupation_101", "duty_id": None})
+    validator.validate({"reference_id": "occupation_101", "duty_id": "u2"})
     for arguments in (
         {"reference_id": "occupation_101"},
-        {"reference_id": "task_101", "task_id": None},
-        {"reference_id": "occupation_01", "task_id": None},
-        {"reference_id": "occupation_101", "task_id": "T1.1"},
-        {"reference_id": "occupation_101", "task_id": "u1-t0"},
-        {"reference_id": "occupation_101", "task_id": None, "workspace_id": "other"},
+        {"reference_id": "task_101", "duty_id": None},
+        {"reference_id": "occupation_01", "duty_id": None},
+        {"reference_id": "occupation_101", "duty_id": "T1"},
+        {"reference_id": "occupation_101", "duty_id": "u0"},
+        {"reference_id": "occupation_101", "duty_id": None, "workspace_id": "other"},
     ):
         with pytest.raises(ValidationError):
             validator.validate(arguments)

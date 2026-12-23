@@ -25,7 +25,7 @@ def test_read_rejects_source_uuid_instead_of_bypassing_model_reference_scope() -
         invoke(
             service,
             "read_occupation_reference",
-            {"reference_id": source_document("OC0").reference_id, "task_id": None},
+            {"reference_id": source_document("OC0").reference_id, "duty_id": None},
         )
     )
     assert result["status"] == "rejected"
@@ -80,7 +80,7 @@ def test_reference_resolution_errors_have_safe_repair_guidance(
         invoke(
             service,
             "read_occupation_reference",
-            {"reference_id": "occupation_101", "task_id": None},
+            {"reference_id": "occupation_101", "duty_id": None},
             references=references,
         )
     )
@@ -104,12 +104,12 @@ def test_read_checks_resolved_resource_kind_before_reading_global_source() -> No
         invoke(
             service,
             "read_occupation_reference",
-            {"reference_id": "occupation_101", "task_id": None},
+            {"reference_id": "occupation_101", "duty_id": None},
             references=references,
         )
     )
     assert result["code"] == "invalid_reference"
-    assert "units" not in result
+    assert "duties" not in result
 
 
 def test_mapping_commit_failure_does_not_return_an_unpersisted_reference() -> None:

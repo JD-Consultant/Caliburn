@@ -2,13 +2,19 @@
 
 import json
 
-from caliburn.modules.occupation_reference.application.models import (
-    EmbeddingSignature,
-    QueryWindow,
-)
+from qdrant_client import QdrantClient
+
+from caliburn.modules.occupation_reference.application.indexing import ReferenceIndexing
+from caliburn.modules.occupation_reference.application.search import QueryWindow
 from caliburn.modules.occupation_reference.domain.source import (
     ReferenceDocument,
     build_reference,
+)
+from caliburn.modules.occupation_reference.infrastructure.embedding_signature import (
+    EmbeddingSignature,
+)
+from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
+    QdrantReferenceIndex,
 )
 
 
@@ -88,7 +94,7 @@ class FixedEmbedder:
 
     def embed_query(self, query: str) -> list[QueryWindow]:
         [vector] = self.embed([query])
-        return [QueryWindow(vector, 1.0)]
+        return [QueryWindow(vector, 1)]
 
 
 class FixedLexical:
@@ -96,3 +102,15 @@ class FixedLexical:
 
     def search(self, query: str, *, limit: int) -> list[str]:
         return []
+
+
+def build_index(
+    client: QdrantClient,
+    collection: str,
+    documents: list[ReferenceDocument],
+    embedder: FixedEmbedder,
+    *,
+    batch_size: int = 32,
+) -> int:
+    index = QdrantReferenceIndex(client, collection, embedder.signature)
+    return ReferenceIndexing(index, embedder, batch_size=batch_size).build(documents)

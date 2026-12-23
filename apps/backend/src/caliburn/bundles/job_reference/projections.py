@@ -1,114 +1,99 @@
-"""把公版整理成模型看的結果：正文沿模組規則清洗，定位原樣保留。"""
+"""把公版整理成模型看的結果：正文沿模組規則清洗，只留下一步用得到的內容。"""
 
+from collections.abc import Iterable
+
+from ocs_contract.models import CodeName, CodeText, Notes, TaskGroup
 from pydantic import JsonValue
 
-from caliburn.modules.occupation_reference.application.search import ReferenceTask
 from caliburn.modules.occupation_reference.domain.cleaning import clean_source_fields
-from caliburn.modules.occupation_reference.domain.source import ReferenceDocument
+from caliburn.modules.occupation_reference.domain.source import (
+    DutyEntry,
+    ReferenceDocument,
+)
 
 
 def project_candidate(
     document: ReferenceDocument, *, reference_id: str
 ) -> dict[str, object]:
-    profile = document.source.ocs_profile
-    names = profile.ocs_name
-    source_units = (
-        document.source.ocs_content.ocu_units if document.source.ocs_content else []
-    )
-    units: list[JsonValue] = []
-    for index, unit in enumerate(source_units or [], 1):
-        unit_id = f"u{index}"
-        units.append(
-            {
-                "unit_id": unit_id,
-                "code": unit.ocu_code,
-                "name": unit.ocu_name,
-                "tasks": [
-                    {
-                        "task_id": entry.task_id,
-                        "names": [
-                            {"code": item.code, "name": item.name}
-                            for item in entry.group.task_codes or []
-                        ],
-                        "competency_block_count": len(
-                            entry.group.competency_blocks or []
-                        ),
-                    }
-                    for entry in document.tasks
-                    if entry.unit_id == unit_id
-                ],
-            }
-        )
-    content: dict[str, JsonValue] = {
-        "title": ((names.occupation_name or names.job_category_name) if names else None)
-        or document.ocs_code,
-        "overview": profile.job_description or "",
-        "ocs_level": profile.ocs_level,
-        "units": units,
-    }
+    """辨認一份公版所需的內容：名稱、概述，以及全部職責和任務的名稱。"""
+    overview = document.source.ocs_profile.job_description or ""
     return {
         "reference_id": reference_id,
-        "ocs_code": document.ocs_code,
-        **clean_source_fields(content),
+        **clean_source_fields({"title": document.title, "overview": overview}),
+        "duties": [
+            {
+                "duty_id": duty.duty_id,
+                "name": _duty_name(duty),
+                "tasks": [
+                    name
+                    for group in duty.unit.tasks or []
+                    for name in _texts(group.task_codes)
+                ],
+            }
+            for duty in document.duties
+        ],
     }
 
 
 def project_reference(
     document: ReferenceDocument, *, reference_id: str
 ) -> dict[str, object]:
-    category = document.source.ocs_profile.category
-    content: dict[str, JsonValue] = {
-        "category": category.model_dump(mode="json") if category else {},
-        "attitudes": [
-            item.model_dump(mode="json")
-            for item in (document.source.ocs_attitude.attitudes or [])
-        ]
-        if document.source.ocs_attitude
-        else [],
-        "notes": document.source.notes.model_dump(mode="json")
-        if document.source.notes
-        else {},
-    }
+    """整份概要：候選內容，加上不屬於任何一項職責的部分。"""
+    source = document.source
+    category = source.ocs_profile.category
+    attitude = source.ocs_attitude
     return {
         **project_candidate(document, reference_id=reference_id),
-        **clean_source_fields(content),
+        "ocs_level": source.ocs_profile.ocs_level,
+        "category": {
+            "job_categories": _texts(category.job_categories),
+            "occupations": _texts(category.occupations),
+            "industries": _texts(category.industries),
+        }
+        if category
+        else {},
+        "attitudes": _texts(attitude.attitudes) if attitude else [],
+        "notes": _notes(source.notes),
     }
 
 
-def project_task(result: ReferenceTask, *, reference_id: str) -> dict[str, object]:
-    entry = result.entry
-    content: dict[str, JsonValue] = {
-        "names": [
-            {"code": item.code, "name": item.name}
-            for item in entry.group.task_codes or []
-        ],
+def project_duty(duty: DutyEntry, *, reference_id: str) -> dict[str, object]:
+    """一項職責的全部任務與細節；註解供對照正文裡的註號。"""
+    return {
+        "reference_id": reference_id,
+        "duty_id": duty.duty_id,
+        "name": _duty_name(duty),
+        "tasks": [_task(group) for group in duty.unit.tasks or []],
+        "notes": _notes(duty.notes),
+    }
+
+
+def _task(group: TaskGroup) -> dict[str, object]:
+    return {
+        "names": _texts(group.task_codes),
         "competency_blocks": [
             {
                 "competency_level": block.competency_level,
-                "outputs": [
-                    {"code": item.code, "name": item.name}
-                    for item in block.outputs or []
-                ],
-                "indicators": [
-                    {"code": item.code, "text": item.text}
-                    for item in block.indicators or []
-                ],
-                "knowledge": [
-                    {"code": item.code, "name": item.name}
-                    for item in block.knowledge or []
-                ],
-                "skills": [
-                    {"code": item.code, "name": item.name}
-                    for item in block.skills or []
-                ],
+                "outputs": _texts(block.outputs),
+                "indicators": _texts(block.indicators),
+                "knowledge": _texts(block.knowledge),
+                "skills": _texts(block.skills),
             }
-            for block in entry.group.competency_blocks or []
+            for block in group.competency_blocks or []
         ],
-        "notes": result.notes.model_dump(mode="json") if result.notes else {},
     }
-    return {
-        "reference_id": reference_id,
-        "task_id": entry.task_id,
-        "unit_id": entry.unit_id,
-        **clean_source_fields(content),
-    }
+
+
+def _duty_name(duty: DutyEntry) -> JsonValue:
+    code, name = duty.unit.ocu_code, duty.unit.ocu_name
+    return clean_source_fields({"ocu_code": code, "ocu_name": name}).get("ocu_name")
+
+
+def _texts(items: Iterable[CodeName | CodeText] | None) -> list[JsonValue]:
+    """各條目清洗後的文字；公版編號只供內部定位，不回給模型。"""
+    fields = [clean_source_fields(item.model_dump(mode="json")) for item in items or []]
+    return [text for item in fields if (text := item.get("name") or item.get("text"))]
+
+
+def _notes(notes: Notes | None) -> dict[str, JsonValue]:
+    return clean_source_fields(notes.model_dump(mode="json")) if notes else {}

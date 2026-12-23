@@ -15,7 +15,6 @@ from caliburn.modules.model_references.persistence import SqlAlchemyModelReferen
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
-    index_references,
 )
 from caliburn.modules.workspace.application.workspace_service import WorkspaceService
 from caliburn.modules.workspace.infrastructure.persistence.unit_of_work import (
@@ -29,6 +28,7 @@ from tests.unit.bundles.job_reference.support import invoke
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
     FixedLexical,
+    build_index,
     source_document,
 )
 
@@ -39,7 +39,7 @@ pytestmark = pytest.mark.filterwarnings("ignore:Payload indexes have no effect")
 def reference_search() -> Iterator[ReferenceSearch]:
     embedder = FixedEmbedder()
     with closing(QdrantClient(":memory:")) as database:
-        index_references(database, "reference_test", [source_document()], embedder)
+        build_index(database, "reference_test", [source_document()], embedder)
         yield ReferenceSearch(
             QdrantReferenceStore(database, "reference_test", embedder.signature),
             embedder,
@@ -79,7 +79,7 @@ def test_searched_reference_remains_readable_after_database_engine_reopens(
             read = await invoke(
                 reference_search,
                 "read_occupation_reference",
-                {"reference_id": reference_id, "task_id": None},
+                {"reference_id": reference_id, "duty_id": None},
                 references=reopened,
                 workspace_id=jd_workspace_id,
             )
@@ -103,12 +103,12 @@ def test_searched_reference_remains_readable_after_database_engine_reopens(
         reopened_engine.dispose()
 
 
-@pytest.mark.parametrize("task_id", [None, "u1-t1"])
+@pytest.mark.parametrize("duty_id", [None, "u1"])
 def test_same_global_source_has_distinct_workspace_refs_and_rejects_cross_read(
     pg_engine: Engine,
     jd_workspace_id: UUID,
     reference_search: ReferenceSearch,
-    task_id: str | None,
+    duty_id: str | None,
 ) -> None:
     sessions = create_session_factory(pg_engine)
     references = SqlAlchemyModelReferences(sessions)
@@ -148,7 +148,7 @@ def test_same_global_source_has_distinct_workspace_refs_and_rejects_cross_read(
         own_read = await invoke(
             reference_search,
             "read_occupation_reference",
-            {"reference_id": other_ref, "task_id": None},
+            {"reference_id": other_ref, "duty_id": None},
             references=references,
             workspace_id=other_workspace.workspace_id,
         )
@@ -156,14 +156,14 @@ def test_same_global_source_has_distinct_workspace_refs_and_rejects_cross_read(
         cross_read = await invoke(
             reference_search,
             "read_occupation_reference",
-            {"reference_id": first_ref, "task_id": task_id},
+            {"reference_id": first_ref, "duty_id": duty_id},
             references=references,
             workspace_id=other_workspace.workspace_id,
         )
         assert cross_read["status"] == "rejected"
         assert cross_read["code"] == "invalid_reference"
         assert "occupation_" in cross_read["next_action"]
-        assert "units" not in cross_read
+        assert "duties" not in cross_read
         assert source_document().reference_id not in str(cross_read)
 
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
@@ -200,7 +200,7 @@ def test_public_read_rejects_non_occupation_locator_without_global_source_bypass
         invoke(
             reference_search,
             "read_occupation_reference",
-            {"reference_id": rejected, "task_id": None},
+            {"reference_id": rejected, "duty_id": None},
             references=references,
             workspace_id=jd_workspace_id,
         ),
@@ -210,6 +210,6 @@ def test_public_read_rejects_non_occupation_locator_without_global_source_bypass
     assert result["status"] == "rejected"
     assert result["code"] == code
     assert "occupation_" in result["next_action"]
-    assert "units" not in result
+    assert "duties" not in result
     assert document.reference_id not in str(result)
     assert reference_search.read(document.reference_id) == document

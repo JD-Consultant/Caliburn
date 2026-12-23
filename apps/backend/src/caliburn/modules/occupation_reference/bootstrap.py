@@ -1,11 +1,11 @@
-"""組裝公版模組：供 Agent 使用的查詢，以及供 CLI 使用的維護作業。"""
+"""組裝公版模組：供 Agent 使用的搜尋，以及供 CLI 使用的維護作業。"""
 
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
-from pathlib import Path
 
 from qdrant_client import QdrantClient
 
+from caliburn.modules.occupation_reference.application.indexing import ReferenceIndexing
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.configuration import ReferenceConfiguration
 from caliburn.modules.occupation_reference.infrastructure.lexical import (
@@ -16,8 +16,8 @@ from caliburn.modules.occupation_reference.infrastructure.models.local import (
 )
 from caliburn.modules.occupation_reference.infrastructure.pdf.batch import convert_pdfs
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
+    QdrantReferenceIndex,
     QdrantReferenceStore,
-    index_references,
 )
 from caliburn.modules.occupation_reference.infrastructure.source_files import (
     json_problems,
@@ -25,10 +25,11 @@ from caliburn.modules.occupation_reference.infrastructure.source_files import (
 )
 
 __all__ = [
-    "build_reference_index",
     "convert_pdfs",
     "json_problems",
+    "open_indexing",
     "open_reference",
+    "read_references",
     "require_ready_index",
 ]
 
@@ -54,19 +55,13 @@ def require_ready_index(configuration: ReferenceConfiguration) -> None:
         ).require_ready()
 
 
-def build_reference_index(
-    source: Path, configuration: ReferenceConfiguration, *, batch_size: int
-) -> int:
-    """以選定的 JSON 建立全新索引，回傳向量點數。"""
-    documents = read_references(source)
+@contextmanager
+def open_indexing(
+    configuration: ReferenceConfiguration, *, batch_size: int
+) -> Iterator[ReferenceIndexing]:
     with _open_index(configuration) as (client, models):
-        return index_references(
-            client,
-            configuration.collection,
-            documents,
-            models,
-            batch_size=batch_size,
-        )
+        index = QdrantReferenceIndex(client, configuration.collection, models.signature)
+        yield ReferenceIndexing(index, models, batch_size=batch_size)
 
 
 @contextmanager

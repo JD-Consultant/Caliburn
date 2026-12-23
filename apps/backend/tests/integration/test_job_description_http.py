@@ -136,8 +136,8 @@ def jd_journey(jd_api_client: TestClient) -> JdHttpJourney:
     ("collection", "kind", "name_field", "detail_field", "detail"),
     [
         ("duties", "duty", "name", "weight", 40),
-        ("knowledge", "knowledge", "name", "description", "保留的描述"),
-        ("skills", "skill", "name", "description", "保留的描述"),
+        ("knowledge", "knowledge", "name", None, None),
+        ("skills", "skill", "name", None, None),
         ("attitudes", "attitude", "name", "description", "保留的描述"),
     ],
 )
@@ -146,15 +146,15 @@ def test_named_collection_crud_move_and_partial_update(
     collection: str,
     kind: str,
     name_field: str,
-    detail_field: str,
-    detail: str | int,
+    detail_field: str | None,
+    detail: str | int | None,
 ) -> None:
     """各集合正確映射名稱／描述、目標與排序；null 清空而省略保留。"""
     journey = jd_journey
     first = journey.write(
         "POST",
         f"/{collection}",
-        {name_field: " 第一筆 ", detail_field: detail},
+        {name_field: " 第一筆 "} | ({detail_field: detail} if detail_field else {}),
         status=201,
     )
     first_id = first[collection][-1]["id"]
@@ -162,10 +162,12 @@ def test_named_collection_crud_move_and_partial_update(
     second_id = second[collection][-1]["id"]
 
     journey.write("PATCH", f"/{collection}/{first_id}", {name_field: "已改名"})
-    assert journey.current[collection][0][detail_field] == detail
-    journey.write("PATCH", f"/{collection}/{first_id}", {detail_field: None})
     assert journey.current[collection][0][name_field] == "已改名"
-    assert journey.current[collection][0][detail_field] is None
+    if detail_field is not None:
+        assert journey.current[collection][0][detail_field] == detail
+        journey.write("PATCH", f"/{collection}/{first_id}", {detail_field: None})
+        assert journey.current[collection][0][name_field] == "已改名"
+        assert journey.current[collection][0][detail_field] is None
     journey.write(
         "PATCH", f"/{collection}/{second_id}", {"placement": {"before_id": first_id}}
     )
@@ -198,7 +200,7 @@ def test_composite_task_creation_patch_move_and_delete(
             "requirements": ["核對背景", "保留處理依據"],
             "knowledge": [
                 {"kind": "existing", "id": knowledge_id},
-                {"kind": "new", "name": "新知識", "description": "新知識描述"},
+                {"kind": "new", "name": "新知識"},
             ],
             "skills": [
                 {"kind": "new", "name": "新技能"},

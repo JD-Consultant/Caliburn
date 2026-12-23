@@ -66,7 +66,7 @@ def test_actual_chromium_preserves_chinese_content_across_pages(
         )
         assert "設備維護員" in text
         assert "全部工作與界線均已保留" in text
-        assert "基準職能級別" in text
+        assert "基準級別" in text
         assert "故障診斷" in text
         assert "說明與補充事項" in text
         assert "citation" not in text

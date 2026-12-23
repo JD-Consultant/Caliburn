@@ -57,7 +57,7 @@ describe('具名 JD 操作的 HTTP 契約', () => {
       run: () => api.updateJobDescription(workspaceId, jdId, { ...write, purpose: null }),
     },
     {
-      name: '新增職責',
+      name: '新增主要職責',
       suffix: '/duties',
       method: 'POST',
       body: named,
@@ -65,21 +65,21 @@ describe('具名 JD 操作的 HTTP 契約', () => {
       run: () => api.addDuty(workspaceId, jdId, named),
     },
     {
-      name: '更新職責',
+      name: '更新主要職責',
       suffix: `/duties/${itemId}`,
       method: 'PATCH',
       body: named,
       run: () => api.updateDuty(workspaceId, jdId, itemId, named),
     },
     {
-      name: '職責排序',
+      name: '主要職責排序',
       suffix: `/duties/${itemId}`,
       method: 'PATCH',
       body: { ...write, placement: { before_id: beforeId } },
       run: () => api.moveDuty(workspaceId, jdId, itemId, move),
     },
     {
-      name: '新增任務',
+      name: '新增工作任務',
       suffix: '/tasks',
       method: 'POST',
       body: named,
@@ -87,14 +87,14 @@ describe('具名 JD 操作的 HTTP 契約', () => {
       run: () => api.addTask(workspaceId, jdId, named),
     },
     {
-      name: '更新任務',
+      name: '更新工作任務',
       suffix: `/tasks/${taskId}`,
       method: 'PATCH',
       body: named,
       run: () => api.updateTask(workspaceId, jdId, taskId, named),
     },
     {
-      name: '任務移組',
+      name: '工作任務移組',
       suffix: `/tasks/${taskId}`,
       method: 'PATCH',
       body: { ...write, placement: { destination_duty_id: null } },
@@ -295,12 +295,12 @@ describe('具名 JD 操作的 HTTP 契約', () => {
 
   it.each([
     {
-      name: '職責',
+      name: '主要職責',
       suffix: `/duties/${itemId}`,
       run: () => api.deleteDuty(workspaceId, jdId, itemId, 3),
     },
     {
-      name: '任務',
+      name: '工作任務',
       suffix: `/tasks/${taskId}`,
       run: () => api.deleteTask(workspaceId, jdId, taskId, 3),
     },
@@ -383,7 +383,7 @@ describe('具名 JD 操作的 HTTP 契約', () => {
 
   it.each([
     {
-      name: '職責排序',
+      name: '主要職責排序',
       body: {
         expected_version: 3,
         correlation_id: 'ui-write',
@@ -393,7 +393,7 @@ describe('具名 JD 操作的 HTTP 契約', () => {
         api.moveDuty(workspaceId, jdId, itemId, { ...move, correlation_id: 'ui-write' }),
     },
     {
-      name: '任務移組',
+      name: '工作任務移組',
       body: {
         expected_version: 3,
         correlation_id: 'ui-write',
@@ -474,7 +474,7 @@ describe('具名 JD 操作的 HTTP 契約', () => {
       competency_level: null,
       outcomes: ['成果甲', '成果乙'],
       requirements: ['要求甲'],
-      knowledge: [{ kind: 'new' as const, name: '合成知識', description: null }],
+      knowledge: [{ kind: 'new' as const, name: '合成知識' }],
       skills: [{ kind: 'existing' as const, id: itemId }],
     };
     const fetch = vi.fn().mockResolvedValue(Response.json(saved, { status: 201 }));
@@ -487,12 +487,12 @@ describe('具名 JD 操作的 HTTP 契約', () => {
   it('Task複合PATCH保留欄位、移組與有序changes，同次回完整JD', async () => {
     const body = {
       ...write,
-      name: '共同保存的任務',
+      name: '共同保存的工作任務',
       placement: { destination_duty_id: itemId, before_id: null },
       changes: [
         { action: 'add_outcome' as const, text: '新增成果' },
         { action: 'update_requirement' as const, id: itemId, text: '修訂要求' },
-        { action: 'create_and_link_knowledge' as const, name: '新知識', description: '' },
+        { action: 'create_and_link_knowledge' as const, name: '新知識' },
         { action: 'link_skill' as const, id: itemId },
         { action: 'move_skill_reference' as const, id: itemId, before_id: beforeId },
       ],
@@ -526,7 +526,9 @@ describe('具名 JD 操作的 HTTP 契約', () => {
   });
 
   it('生成PATCH驗證器接受本體搭配空changes，以及補充事項文字與排序共同修改', () => {
-    expect(validateUpdateTaskRequest({ ...write, name: '任務', changes: [] })).toBe(true);
+    expect(validateUpdateTaskRequest({ ...write, name: '工作任務', changes: [] })).toBe(
+      true,
+    );
     expect(
       validateUpdateSupplementaryNoteRequest({
         ...write,

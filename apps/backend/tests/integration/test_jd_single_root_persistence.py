@@ -54,8 +54,8 @@ def _create(engine: Engine, workspace_id: UUID) -> tuple[UUID, int]:
 
 def _populate(root: JobDescription) -> None:
     duty_id = root.add_duty(name="職責", weight=40)
-    knowledge_id = root.add_knowledge(name="知識", description="內容")
-    skill_id = root.add_skill(name="技能", description="內容")
+    knowledge_id = root.add_knowledge(name="知識")
+    skill_id = root.add_skill(name="技能")
     root.add_task(
         name="任務",
         duty_id=duty_id,
@@ -95,10 +95,8 @@ def test_decoding_the_same_snapshot_builds_independent_editable_graphs() -> None
     first.update_requirement(
         task_id=task_id, requirement_id=first.tasks[0].requirements[0].id, text="新要求"
     )
-    first.update_knowledge(
-        knowledge_id=first.knowledge[0].id, name="新知識", description="新說明"
-    )
-    first.update_skill(skill_id=first.skills[0].id, name="新技能", description="新說明")
+    first.update_knowledge(knowledge_id=first.knowledge[0].id, name="新知識")
+    first.update_skill(skill_id=first.skills[0].id, name="新技能")
     first.update_attitude(
         attitude_id=first.attitudes[0].id,
         name="新對象",
@@ -149,12 +147,8 @@ def test_mapping_the_same_rows_builds_independent_editable_graphs(
             requirement_id=first.tasks[0].requirements[0].id,
             text="新要求",
         )
-        first.update_knowledge(
-            knowledge_id=first.knowledge[0].id, name="新知識", description="新說明"
-        )
-        first.update_skill(
-            skill_id=first.skills[0].id, name="新技能", description="新說明"
-        )
+        first.update_knowledge(knowledge_id=first.knowledge[0].id, name="新知識")
+        first.update_skill(skill_id=first.skills[0].id, name="新技能")
         first.update_attitude(
             attitude_id=first.attitudes[0].id,
             name="新對象",

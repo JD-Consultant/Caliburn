@@ -143,18 +143,11 @@ class ExistingCapability(WriteInput):
 
 
 _CAPABILITY_NAME = "知識以須瞭解的原則或事實命名；技能以可觀察的方法及其作用對象命名。"
-_CAPABILITY_DESCRIPTION = (
-    "只補名稱未交代的判斷內容、方法或適用範圍；名稱已清楚填 null，不重述整項任務。"
-)
 
 
 class NewCapability(WriteInput):
     kind: Literal["new"]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
-    description: Annotated[
-        Text | None,
-        Field(description=_CAPABILITY_DESCRIPTION),
-    ] = None
 
 
 type Capability = ExistingCapability | NewCapability
@@ -162,7 +155,10 @@ type Capability = ExistingCapability | NewCapability
 
 class DutyItem(SourceInput):
     kind: Literal["duty"]
-    name: Annotated[Text, Field(description="職責名稱（寫法見 JD 指引的「職責」）。")]
+    name: Annotated[
+        Text,
+        Field(description="主要職責名稱（寫法見 JD 指引的「主要職責」）。"),
+    ]
     weight: Annotated[
         Weight | None,
         Field(description="職責權重，0 到 100 的整數百分比；員工沒說填 null。"),
@@ -175,10 +171,6 @@ class CapabilityItem(SourceInput):
         Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
     ]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
-    description: Annotated[
-        Text | None,
-        Field(description=_CAPABILITY_DESCRIPTION),
-    ] = None
 
 
 class AttitudeItem(SourceInput):
@@ -211,7 +203,7 @@ class SetField(WriteInput):
     field: Annotated[
         Literal["name", "description", "text"],
         Field(
-            description="依項目種類選：職責、任務用 name；知識、技能、態度用 name、"
+            description="依項目種類選：職責、任務、知識、技能用 name；態度用 name、"
             "description；工作產出、行為指標、說明與補充事項用 text。"
         ),
     ]
@@ -224,7 +216,7 @@ class ClearField(WriteInput):
     action: Literal["clear_field"]
     field: Annotated[
         Literal["description"],
-        Field(description="清空知識、技能或態度的說明。"),
+        Field(description="清空態度的說明。"),
     ]
 
 
@@ -295,10 +287,6 @@ class CreateCapability(WriteInput):
         Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
     ]
     name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
-    description: Annotated[
-        Text | None,
-        Field(description=_CAPABILITY_DESCRIPTION),
-    ] = None
 
 
 class ReorderCapability(WriteInput):
@@ -331,7 +319,7 @@ class SetProfileField(WriteInput):
     action: Literal["set_field"]
     field: Annotated[
         Literal["job_title", "purpose"],
-        Field(description="job_title 職稱；purpose 職務目的（寫法見 JD 指引）。"),
+        Field(description="job_title 職稱；purpose 工作描述（寫法見 JD 指引）。"),
     ]
     value: Annotated[Text, Field(description="這個欄位的完整新內容，會取代原文。")]
 

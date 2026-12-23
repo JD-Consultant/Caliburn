@@ -21,8 +21,8 @@ def test_add_complete_task_creates_owned_content_and_deduplicates_references() -
         competency_level=3,
         outcomes=("流程圖",),
         requirements=("確認流程完整",),
-        knowledge=(existing_knowledge_id, ("流程知識", None), existing_knowledge_id),
-        skills=(("流程整理", None),),
+        knowledge=(existing_knowledge_id, "流程知識", existing_knowledge_id),
+        skills=("流程整理",),
     )
 
     task = jd.get_task(task_id=task_id)

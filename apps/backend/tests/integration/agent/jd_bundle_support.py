@@ -105,8 +105,8 @@ def prepare_jd(
             duty_id=current.duties[0].id,
             outcomes=("交付核對清單", "異常紀錄"),
             requirements=("逐項確認",),
-            knowledge=(NewDefinitionInput(name="交付規格", description="完整規格"),),
-            skills=(NewDefinitionInput(name="異常判讀", description="完整判讀方法"),),
+            knowledge=(NewDefinitionInput(name="交付規格"),),
+            skills=(NewDefinitionInput(name="異常判讀"),),
         ),
         uow_factory=factory,
     )

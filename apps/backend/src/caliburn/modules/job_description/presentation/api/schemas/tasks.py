@@ -22,7 +22,6 @@ from caliburn.modules.job_description.presentation.api.schemas.common import (
     NonBlankText,
     PatchRequest,
     RequestModel,
-    StorableText,
     WriteRequest,
 )
 from caliburn.shared.presentation.api.values import HttpId
@@ -39,10 +38,9 @@ class ExistingDefinitionRequest(RequestModel):
 class NewDefinitionRequest(RequestModel):
     kind: Literal["new"]
     name: NameInput
-    description: StorableText | None = None
 
     def to_application(self) -> NewDefinitionInput:
-        return NewDefinitionInput(name=self.name, description=self.description)
+        return NewDefinitionInput(name=self.name)
 
 
 DefinitionRequest = Annotated[
@@ -136,23 +134,17 @@ class LinkSkillChange(RequestModel):
 class CreateAndLinkKnowledgeChange(RequestModel):
     action: Literal["create_and_link_knowledge"]
     name: NameInput
-    description: StorableText | None = None
 
     def to_application(self) -> task_inputs.CreateAndLinkKnowledgeInput:
-        return task_inputs.CreateAndLinkKnowledgeInput(
-            name=self.name, description=self.description
-        )
+        return task_inputs.CreateAndLinkKnowledgeInput(name=self.name)
 
 
 class CreateAndLinkSkillChange(RequestModel):
     action: Literal["create_and_link_skill"]
     name: NameInput
-    description: StorableText | None = None
 
     def to_application(self) -> task_inputs.CreateAndLinkSkillInput:
-        return task_inputs.CreateAndLinkSkillInput(
-            name=self.name, description=self.description
-        )
+        return task_inputs.CreateAndLinkSkillInput(name=self.name)
 
 
 class UpdateOutcomeChange(RequestModel):

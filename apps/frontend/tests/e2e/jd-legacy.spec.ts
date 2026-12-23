@@ -5,15 +5,15 @@ test('JD 點文字、單一槽、鍵盤保存及收合導覽保留草稿', async
   const workspace = await synthetic.createWorkspace('就地編輯');
   await page.goto(`/workspaces/${workspace.workspace_id}/jd`);
   await expect(
-    page.getByRole('button', { name: '修改職務名稱', exact: true }),
+    page.getByRole('button', { name: '修改職稱', exact: true }),
   ).toHaveAttribute('aria-disabled', 'false');
-  await page.getByRole('button', { name: '修改職務名稱', exact: true }).focus();
+  await page.getByRole('button', { name: '修改職稱', exact: true }).focus();
   await page.keyboard.press('Enter');
-  const title = page.getByRole('textbox', { name: '職務名稱', exact: true });
+  const title = page.getByRole('textbox', { name: '職稱', exact: true });
   await expect(title).toBeFocused();
   await title.fill('營運分析師');
   await expect(
-    page.getByRole('button', { name: '修改職務目的', exact: true }),
+    page.getByRole('button', { name: '修改工作描述', exact: true }),
   ).toHaveAttribute('aria-disabled', 'true');
   const saved = page.waitForResponse(
     (response) =>
@@ -22,16 +22,12 @@ test('JD 點文字、單一槽、鍵盤保存及收合導覽保留草稿', async
   );
   await title.press('Enter');
   expect((await saved).status()).toBe(200);
-  await expect(page.getByRole('textbox', { name: '職務名稱', exact: true })).toHaveCount(
-    0,
-  );
-  await expect(
-    page.getByRole('button', { name: '修改職務名稱', exact: true }),
-  ).toBeFocused();
+  await expect(page.getByRole('textbox', { name: '職稱', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '修改職稱', exact: true })).toBeFocused();
 
-  await page.getByRole('button', { name: '修改職務目的', exact: true }).focus();
+  await page.getByRole('button', { name: '修改工作描述', exact: true }).focus();
   await page.keyboard.press('Enter');
-  const purpose = page.getByRole('textbox', { name: '職務目的', exact: true });
+  const purpose = page.getByRole('textbox', { name: '工作描述', exact: true });
   await purpose.fill('尚未保存的多行內容\n保留第二行');
   await page.getByRole('button', { name: '收合基本資料', exact: true }).click();
   await expect(purpose).toBeHidden();
@@ -42,7 +38,7 @@ test('JD 點文字、單一槽、鍵盤保存及收合導覽保留草稿', async
   await expect(purpose).toHaveValue('尚未保存的多行內容\n保留第二行');
   await expect(purpose).toBeVisible();
   await purpose.press('Escape');
-  await expect(page.getByRole('textbox', { name: '職務目的', exact: true })).toHaveCount(
+  await expect(page.getByRole('textbox', { name: '工作描述', exact: true })).toHaveCount(
     0,
   );
   await page.reload();
@@ -60,11 +56,11 @@ test('外部改版引發衝突時保留人工草稿，核對後才明確套用',
   const path = `/workspaces/${workspace.workspace_id}/job-descriptions/${jd.job_description_id}`;
   await page.goto(`/workspaces/${workspace.workspace_id}/jd`);
   await expect(
-    page.getByRole('button', { name: '修改職務名稱', exact: true }),
+    page.getByRole('button', { name: '修改職稱', exact: true }),
   ).toHaveAttribute('aria-disabled', 'false');
-  await page.getByRole('button', { name: '修改職務名稱', exact: true }).focus();
+  await page.getByRole('button', { name: '修改職稱', exact: true }).focus();
   await page.keyboard.press('Enter');
-  const title = page.getByRole('textbox', { name: '職務名稱', exact: true });
+  const title = page.getByRole('textbox', { name: '職稱', exact: true });
   await title.fill('人工保留稿');
   const changed = await synthetic.request.patch(path, {
     data: { expected_version: jd.version, job_title: '另一分頁已保存' },

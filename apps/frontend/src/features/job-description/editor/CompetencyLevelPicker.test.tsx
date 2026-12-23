@@ -10,7 +10,7 @@ it('級別可直接選取、用方向鍵切換，並清回未填', async () => {
     const [value, setValue] = useState<number | null>(null);
     return (
       <CompetencyLevelPicker
-        label="基準職能級別"
+        label="基準級別"
         value={value}
         onChange={(next) => {
           setValue(next);
@@ -21,7 +21,7 @@ it('級別可直接選取、用方向鍵切換，並清回未填', async () => {
   }
   render(<Field />);
   const user = userEvent.setup();
-  const group = within(screen.getByRole('group', { name: '基準職能級別' }));
+  const group = within(screen.getByRole('group', { name: '基準級別' }));
   await user.click(group.getByRole('radio', { name: '第 3 級' }));
   expect(onChange).toHaveBeenLastCalledWith(3);
   await user.keyboard('{ArrowRight}');
@@ -32,7 +32,7 @@ it('級別可直接選取、用方向鍵切換，並清回未填', async () => {
 
 it('禁止編輯時，全部級別都不可操作', () => {
   render(
-    <CompetencyLevelPicker label="任務職能級別" value={4} disabled onChange={vi.fn()} />,
+    <CompetencyLevelPicker label="職能級別" value={4} disabled onChange={vi.fn()} />,
   );
   for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
   expect(screen.getByRole('radio', { name: '第 4 級' })).toBeChecked();

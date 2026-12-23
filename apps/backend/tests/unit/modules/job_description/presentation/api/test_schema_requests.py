@@ -58,8 +58,6 @@ def test_required_name_can_be_omitted_but_not_cleared(
     [
         (UpdateJobDescriptionRequest, "purpose"),
         (UpdateDutyRequest, "weight"),
-        (UpdateKnowledgeRequest, "description"),
-        (UpdateSkillRequest, "description"),
         (UpdateAttitudeRequest, "description"),
         (UpdateTaskRequest, "competency_level"),
     ],

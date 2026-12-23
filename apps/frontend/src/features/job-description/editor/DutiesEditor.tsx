@@ -15,19 +15,19 @@ import { dutyWeightSummary } from '../labels';
 export function DutiesEditor() {
   const { jobDescription: jd, blocked, execute } = useJobDescriptionEditor();
   return (
-    <FoldableSection id="jd-duties" title="職責與任務" count={jd.duties.length}>
+    <FoldableSection id="jd-duties" title="主要職責與工作任務" count={jd.duties.length}>
       <div className="jd-collection-heading">
         <p className="jd-section-count" role="status">
-          {jd.duties.length} 項職責 · {jd.tasks.length} 項任務
+          {jd.duties.length} 項主要職責 · {jd.tasks.length} 項工作任務
           {jd.duty_weight_total !== null &&
             ` · ${dutyWeightSummary(jd.duty_weight_total)}`}
         </p>
-        <CreatePanel title="新增職責" draftKey="new:duty">
+        <CreatePanel title="新增主要職責" draftKey="new:duty">
           {(close) => (
             <NamedCreateForm
               draftKey="new:duty"
-              nameLabel="職責名稱"
-              submitLabel="建立職責"
+              nameLabel="主要職責名稱"
+              submitLabel="建立主要職責"
               disabled={blocked}
               onDone={close}
               onCreate={(name) =>
@@ -46,7 +46,12 @@ export function DutiesEditor() {
         <DutyEditor key={duty.id} duty={duty} />
       ))}
 
-      <FoldableItem id="jd-unclassified" kind="duty" name="未分類任務" title="未分類任務">
+      <FoldableItem
+        id="jd-unclassified"
+        kind="duty"
+        name="未分類工作任務"
+        title="未分類工作任務"
+      >
         <TaskGroup dutyId={null} />
       </FoldableItem>
     </FoldableSection>
@@ -64,7 +69,7 @@ function DutyEditor({ duty }: { duty: DutyResponse }) {
       title={
         <EditableText
           draftKey={`duties.${duty.id}.name`}
-          label="職責名稱"
+          label="主要職責名稱"
           hideLabel
           className="jd-editable-title"
           value={duty.name}
@@ -81,7 +86,7 @@ function DutyEditor({ duty }: { duty: DutyResponse }) {
         <>
           <span className="jd-section-count">
             {duty.weight === null ? '權重未填' : `權重 ${String(duty.weight)}%`} · {count}{' '}
-            項任務
+            項工作任務
           </span>
           <SourceBadge targetKind="duty" targetId={duty.id} />
         </>
@@ -103,8 +108,8 @@ function DutyEditor({ duty }: { duty: DutyResponse }) {
           }
         />
         <DeleteButton
-          label={`職責「${duty.name}」`}
-          description={`刪除職責後，所屬 ${String(count)} 項任務會移到未分類；任務與內容會保留。`}
+          label={`主要職責「${duty.name}」`}
+          description={`刪除主要職責後，所屬 ${String(count)} 項工作任務會移到未分類；工作任務與內容會保留。`}
           disabled={blocked || editingKey !== null}
           onDelete={() =>
             execute((current) =>
@@ -145,8 +150,11 @@ function TaskGroup({ dutyId }: { dutyId: string | null }) {
   return (
     <div className="jd-task-list">
       <div className="jd-collection-heading jd-task-group-heading">
-        <span className="jd-section-count">任務 · {tasks.length}</span>
-        <CreatePanel title="新增任務" draftKey={`new:task:${dutyId ?? 'unclassified'}`}>
+        <span className="jd-section-count">工作任務 · {tasks.length}</span>
+        <CreatePanel
+          title="新增工作任務"
+          draftKey={`new:task:${dutyId ?? 'unclassified'}`}
+        >
           {(close) => (
             <TaskCreateForm
               jobDescription={jd}
@@ -168,7 +176,9 @@ function TaskGroup({ dutyId }: { dutyId: string | null }) {
       {tasks.map((task) => (
         <TaskEditor key={task.id} task={task} />
       ))}
-      {tasks.length === 0 && <p className="jd-empty jd-empty-tasks">尚未建立任務。</p>}
+      {tasks.length === 0 && (
+        <p className="jd-empty jd-empty-tasks">尚未建立工作任務。</p>
+      )}
     </div>
   );
 }

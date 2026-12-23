@@ -40,7 +40,7 @@ def build_duties_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
         "/{job_description_id}/duties",
         response_model=JobDescriptionResponse,
         operation_id="jd_add_duty",
-        summary="新增職責",
+        summary="新增主要職責",
         name="jd_add_duty",
         status_code=status.HTTP_201_CREATED,
         responses=CREATED_RESPONSES,
@@ -68,7 +68,7 @@ def build_duties_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
         "/{job_description_id}/duties/{duty_id}",
         response_model=JobDescriptionResponse,
         operation_id="jd_update_duty",
-        summary="修改職責",
+        summary="修改主要職責",
         name="jd_update_duty",
     )
     def update_duty(
@@ -95,7 +95,7 @@ def build_duties_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
         "/{job_description_id}/duties/{duty_id}",
         response_model=JobDescriptionResponse,
         operation_id="jd_delete_duty",
-        summary="刪除職責",
+        summary="刪除主要職責",
         name="jd_delete_duty",
     )
     def delete_duty(

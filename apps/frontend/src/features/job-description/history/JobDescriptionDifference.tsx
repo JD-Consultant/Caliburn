@@ -15,8 +15,8 @@ import type {
 
 const itemLabels: Record<ItemKind, string> = {
   job_description: '基本資料',
-  duty: '職責',
-  task: '任務',
+  duty: '主要職責',
+  task: '工作任務',
   outcome: '工作產出',
   requirement: '行為指標',
   knowledge: '知識',
@@ -26,8 +26,8 @@ const itemLabels: Record<ItemKind, string> = {
   citation: '來源引用',
 };
 const collectionLabels: Record<CollectionKind, string> = {
-  duties: '職責',
-  tasks: '任務',
+  duties: '主要職責',
+  tasks: '工作任務',
   knowledge: '知識',
   skills: '技能',
   attitudes: '態度',
@@ -39,13 +39,13 @@ const collectionLabels: Record<CollectionKind, string> = {
   citations: '來源引用',
 };
 const fieldLabels: Record<string, string> = {
-  job_title: '職務名稱',
-  purpose: '職務目的',
-  baseline_competency_level: '基準職能級別',
+  job_title: '職稱',
+  purpose: '工作描述',
+  baseline_competency_level: '基準級別',
   name: '名稱',
   weight: '權重',
   description: '說明',
-  duty_id: '所屬職責',
+  duty_id: '所屬主要職責',
   competency_level: '職能級別',
   text: '內容',
   workspace_id: '所屬工作區',
@@ -91,7 +91,7 @@ function itemTitle(
     const task = content.tasks.find((task) =>
       [...task.outcomes, ...task.requirements].some((entry) => entry.id === item.id),
     );
-    return `${itemLabels[item.kind]} · ${task?.name ?? '所屬任務'}`;
+    return `${itemLabels[item.kind]} · ${task?.name ?? '所屬工作任務'}`;
   }
   if (item.kind === 'supplementary_note') return itemLabels[item.kind];
   return `${itemLabels[item.kind]} · ${names.get(item.id) ?? '未命名項目'}`;
@@ -103,7 +103,9 @@ function fieldValue(
   names: Map<string, string>,
 ): string {
   if (field === 'duty_id')
-    return value === null ? '未分類任務' : (names.get(String(value)) ?? '所屬職責');
+    return value === null
+      ? '未分類工作任務'
+      : (names.get(String(value)) ?? '所屬主要職責');
   if (value === null) return '未填寫';
   if (field === 'target_id') return names.get(String(value)) ?? '引用目標';
   if (field === 'target_kind')
@@ -126,13 +128,13 @@ function collectionTitle(
 ) {
   const label = collectionLabels[collection.collection];
   if (collection.collection === 'tasks')
-    return `${label} · ${collection.group === null ? '未分類任務' : (names.get(collection.group) ?? '所屬職責')}`;
+    return `${label} · ${collection.group === null ? '未分類工作任務' : (names.get(collection.group) ?? '所屬主要職責')}`;
   if (
     ['outcomes', 'requirements', 'knowledge_ids', 'skill_ids'].includes(
       collection.collection,
     )
   )
-    return `${label} · ${names.get(collection.owner_id) ?? '所屬任務'}`;
+    return `${label} · ${names.get(collection.owner_id) ?? '所屬工作任務'}`;
   return label;
 }
 

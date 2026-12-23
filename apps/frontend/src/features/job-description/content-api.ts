@@ -41,10 +41,7 @@ type TaskTextInput = WriteInput &
 type PlacementInput = WriteInput & NonNullable<UpdateDutyRequest['placement']>;
 type TaskPlacementInput = WriteInput & NonNullable<UpdateTaskRequest['placement']>;
 type CreateDefinitionInput = WriteInput &
-  Pick<
-    Extract<TaskChange, { action: 'create_and_link_knowledge' }>,
-    'name' | 'description'
-  >;
+  Pick<Extract<TaskChange, { action: 'create_and_link_knowledge' }>, 'name'>;
 
 export function updateJobDescription(
   workspaceId: string,
@@ -640,14 +637,13 @@ export function createAndLinkKnowledge(
   taskId: string,
   body: CreateDefinitionInput,
 ): Promise<JobDescriptionResponse> {
-  const { name, description, ...write } = body;
+  const { name, ...write } = body;
   return updateTask(workspaceId, jdId, taskId, {
     ...write,
     changes: [
       {
         action: 'create_and_link_knowledge',
         name,
-        ...(description === undefined ? {} : { description }),
       },
     ],
   });
@@ -659,14 +655,13 @@ export function createAndLinkSkill(
   taskId: string,
   body: CreateDefinitionInput,
 ): Promise<JobDescriptionResponse> {
-  const { name, description, ...write } = body;
+  const { name, ...write } = body;
   return updateTask(workspaceId, jdId, taskId, {
     ...write,
     changes: [
       {
         action: 'create_and_link_skill',
         name,
-        ...(description === undefined ? {} : { description }),
       },
     ],
   });

@@ -1,7 +1,7 @@
 """JD 改為 iCAP 結構：加職責權重與態度，工作條件改為說明與補充事項。
 
-刪除單位、直屬主管、職責範圍、任務說明與協作。新舊欄位沒有一對一的對應，因此只轉換
-結構；資料庫已有職務說明書時停止，不搬移也不刪除內容。
+刪除單位、直屬主管、職責範圍、任務說明、協作，以及知識與技能的說明。新舊欄位沒有
+一對一的對應，因此只轉換結構；資料庫已有職務說明書時停止，不搬移也不刪除內容。
 """
 
 from uuid import UUID
@@ -45,7 +45,8 @@ def upgrade() -> None:
     op.drop_column("job_descriptions", "organization_unit")
     op.drop_column("job_descriptions", "reports_to")
     op.drop_column("duties", "scope")
-    op.drop_column("job_tasks", "description")
+    for table in ("job_tasks", "knowledge", "skills"):
+        op.drop_column(table, "description")
 
 
 def downgrade() -> None:
@@ -53,7 +54,8 @@ def downgrade() -> None:
     op.add_column("job_descriptions", sa.Column("organization_unit", sa.Text()))
     op.add_column("job_descriptions", sa.Column("reports_to", sa.Text()))
     op.add_column("duties", sa.Column("scope", sa.Text()))
-    op.add_column("job_tasks", sa.Column("description", sa.Text()))
+    for table in ("job_tasks", "knowledge", "skills"):
+        op.add_column(table, sa.Column("description", sa.Text()))
     _create_old_tables()
     _replace_citation_targets(_NEW_TARGETS, _OLD_TARGETS)
     _replace_reference_kinds("'collaboration', 'condition'")

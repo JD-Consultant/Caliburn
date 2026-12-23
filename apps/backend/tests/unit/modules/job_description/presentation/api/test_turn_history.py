@@ -58,7 +58,7 @@ def test_completed_turn_endpoint_returns_full_fixed_contents_and_difference() ->
     assert body["turn_id"] == str(versions.turn_id)
     assert body["before_version"] == body["difference"]["before_version"] == 2
     assert body["after_version"] == body["difference"]["after_version"] == 5
-    assert body["before"]["purpose"] == "原職務目的"
+    assert body["before"]["purpose"] == "原工作描述"
     assert body["after"]["purpose"] == "輪次完成目的"
     for section in (
         "duties",

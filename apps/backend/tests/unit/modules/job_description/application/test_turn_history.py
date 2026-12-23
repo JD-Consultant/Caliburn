@@ -50,12 +50,12 @@ class SavedHistory:
         root = JobDescription.create(workspace_id=uuid7())
         root.update_details(
             job_title="設備員",
-            purpose="原職務目的",
+            purpose="原工作描述",
             baseline_competency_level=3,
         )
         duty = root.add_duty(name="維護", weight=40)
-        knowledge = root.add_knowledge(name="機械原理", description="結構與運作")
-        skill = root.add_skill(name="故障診斷", description="定位原因")
+        knowledge = root.add_knowledge(name="機械原理")
+        skill = root.add_skill(name="故障診斷")
         root.add_task(
             name="檢查設備",
             duty_id=duty,
@@ -175,7 +175,7 @@ def test_completed_turn_uses_only_fixed_versions_and_preserves_full_content() ->
         (versions.workspace_id, versions.job_description_id, 5),
     ]
     assert all(thread != caller_thread for thread in history.read_threads)
-    assert result.before.purpose == "原職務目的"
+    assert result.before.purpose == "原工作描述"
     assert result.after.purpose == "輪次完成目的"
     assert result.before_version == result.difference.before_version == 2
     assert result.after_version == result.difference.after_version == 5
@@ -192,7 +192,7 @@ def test_completed_turn_uses_only_fixed_versions_and_preserves_full_content() ->
         for item in result.difference.items
     )
     assert any(
-        field.before == "原職務目的" and field.after == "輪次完成目的"
+        field.before == "原工作描述" and field.after == "輪次完成目的"
         for item in result.difference.items
         for field in item.fields
     )
@@ -271,9 +271,9 @@ def test_reverse_versions_compare_in_supplied_direction_without_sorting() -> Non
     result = asyncio.run(read(history, CompletedReader(history.versions)))
     assert [version for _, _, version in history.reads] == [5, 2]
     assert result.before.purpose == "輪次完成目的"
-    assert result.after.purpose == "原職務目的"
+    assert result.after.purpose == "原工作描述"
     assert any(
-        field.before == "輪次完成目的" and field.after == "原職務目的"
+        field.before == "輪次完成目的" and field.after == "原工作描述"
         for item in result.difference.items
         for field in item.fields
     )

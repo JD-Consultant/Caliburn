@@ -13,9 +13,9 @@ erDiagram
     job_descriptions {
         uuid id PK "JD 身分"
         uuid workspace_id FK,UK "所屬 Workspace"
-        text? job_title "職務名稱"
-        text? purpose "職務目的"
-        int? baseline_competency_level "基準職能級別 1–6"
+        text? job_title "職稱"
+        text? purpose "工作描述"
+        int? baseline_competency_level "基準級別 1–6"
         int version "JD 版本；初始 1"
     }
     attitudes {

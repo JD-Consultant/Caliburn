@@ -50,12 +50,10 @@ def index_content(content: JobDescriptionContent) -> ContentIndex:
     for knowledge in content.knowledge:
         items[("knowledge", knowledge.id)] = {
             "name": knowledge.name,
-            "description": knowledge.description,
         }
     for skill in content.skills:
         items[("skill", skill.id)] = {
             "name": skill.name,
-            "description": skill.description,
         }
     for attitude in content.attitudes:
         items[("attitude", attitude.id)] = {

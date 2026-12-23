@@ -24,8 +24,8 @@ def document() -> JobDescriptionResult:
         baseline_competency_level=3,
     )
     duty = root.add_duty(name="設備維護", weight=40)
-    knowledge = root.add_knowledge(name="機械原理", description="設備結構與運作")
-    skill = root.add_skill(name="故障診斷", description="定位異常原因")
+    knowledge = root.add_knowledge(name="機械原理")
+    skill = root.add_skill(name="故障診斷")
     root.add_task(
         name="檢查設備",
         duty_id=duty,
@@ -63,21 +63,19 @@ def test_complete_export_preserves_content_level_order_and_escapes_html() -> Non
     for text in (
         "&lt;script&gt;設備員&lt;/script&gt;",
         "保持設備穩定",
-        "基準職能級別",
+        "基準級別",
         "3",
         "設備維護",
         "權重：40%",
-        "職責權重合計 40%，不是 100%",
+        "主要職責權重合計 40%，不是 100%",
         "檢查設備",
         "職能級別",
         "4",
         "點檢紀錄",
         "交班前完成\n登錄結果",
-        "機械原理",
-        "設備結構與運作",
-        "故障診斷",
-        "定位異常原因",
-        "未分類任務",
+        "K01 機械原理",
+        "S01 故障診斷",
+        "未分類工作任務",
         "突發支援",
         "維修組",
         "缺陷交接",

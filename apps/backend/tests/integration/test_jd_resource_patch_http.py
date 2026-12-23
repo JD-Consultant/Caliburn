@@ -83,8 +83,6 @@ def resources(pg_engine: Engine) -> Iterator[ResourceJourney]:
     ("collection", "name_field", "detail_field", "old", "new"),
     [
         ("duties", "name", "weight", 40, 60),
-        ("knowledge", "name", "description", "舊內容", "新內容"),
-        ("skills", "name", "description", "舊內容", "新內容"),
         ("attitudes", "name", "description", "舊內容", "新內容"),
     ],
 )
@@ -280,12 +278,8 @@ def test_supplementary_notes_keep_order_until_placement_is_explicit(
 
 RESOURCE_CASES = [
     ("duties", {"name": "原始職責", "weight": 40}, {"name": "修改職責"}),
-    (
-        "knowledge",
-        {"name": "原始知識", "description": "原始描述"},
-        {"name": "修改知識"},
-    ),
-    ("skills", {"name": "原始技能", "description": "原始描述"}, {"name": "修改技能"}),
+    ("knowledge", {"name": "原始知識"}, {"name": "修改知識"}),
+    ("skills", {"name": "原始技能"}, {"name": "修改技能"}),
     (
         "attitudes",
         {"name": "原始態度", "description": "原始說明"},

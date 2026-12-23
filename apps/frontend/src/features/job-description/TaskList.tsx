@@ -14,7 +14,7 @@ type TaskListProps = {
 
 export function TaskList({ tasks, knowledgeNames, skillNames }: TaskListProps) {
   if (tasks.length === 0)
-    return <p className="jd-empty jd-empty-tasks">尚未建立任務。</p>;
+    return <p className="jd-empty jd-empty-tasks">尚未建立工作任務。</p>;
 
   return (
     <div className="jd-task-list">

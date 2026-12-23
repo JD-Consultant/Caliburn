@@ -22,7 +22,7 @@ export function FoldableItem({
 }) {
   const element = useRef<HTMLElement>(null);
   const fold = useFold(element);
-  const label = `${kind === 'duty' ? '職責' : '任務'} ${name}`;
+  const label = `${kind === 'duty' ? '主要職責' : '工作任務'} ${name}`;
   return (
     <Box
       component={kind === 'duty' ? 'section' : 'article'}

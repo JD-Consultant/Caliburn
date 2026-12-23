@@ -11,9 +11,9 @@ export function citationTargetLabel(
     case 'job_description':
       return '基本資料';
     case 'duty':
-      return `職責 · ${jd.duties.find((item) => item.id === citation.target_id)?.name ?? '原職責'}`;
+      return `主要職責 · ${jd.duties.find((item) => item.id === citation.target_id)?.name ?? '原主要職責'}`;
     case 'task':
-      return `任務 · ${jd.tasks.find((item) => item.id === citation.target_id)?.name ?? '原任務'}`;
+      return `工作任務 · ${jd.tasks.find((item) => item.id === citation.target_id)?.name ?? '原工作任務'}`;
     case 'knowledge':
       return `知識 · ${jd.knowledge.find((item) => item.id === citation.target_id)?.name ?? '原知識'}`;
     case 'skill':

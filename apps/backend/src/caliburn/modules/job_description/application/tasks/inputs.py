@@ -20,7 +20,6 @@ class ExistingDefinitionInput(BaseDTO):
 
 class NewDefinitionInput(BaseDTO):
     name: StorableText
-    description: StorableText | None = None
 
 
 class AddTaskInput(BaseDTO):
@@ -55,12 +54,10 @@ class LinkSkillInput(BaseDTO):
 
 class CreateAndLinkKnowledgeInput(BaseDTO):
     name: StorableText
-    description: StorableText | None = None
 
 
 class CreateAndLinkSkillInput(BaseDTO):
     name: StorableText
-    description: StorableText | None = None
 
 
 class UpdateOutcomeInput(BaseDTO):

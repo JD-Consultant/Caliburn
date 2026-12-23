@@ -78,10 +78,6 @@ export type AddKnowledgeRequest = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description?: string | null;
 };
 
 /**
@@ -129,10 +125,6 @@ export type AddSkillRequest = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description?: string | null;
 };
 
 /**
@@ -494,10 +486,6 @@ export type CreateAndLinkKnowledgeChange = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description?: string | null;
 };
 
 /**
@@ -512,10 +500,6 @@ export type CreateAndLinkSkillChange = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description?: string | null;
 };
 
 /**
@@ -796,7 +780,7 @@ export type JobDescriptionContentResponse = {
   /**
    * Duty Weight Total
    *
-   * 已填職責權重的合計；都未填時為 null。不是 100 仍可保存。
+   * 已填主要職責權重的合計；都未填時為 null。不是 100 仍可保存。
    */
   duty_weight_total: number | null;
   /**
@@ -911,7 +895,7 @@ export type JobDescriptionResponse = {
   /**
    * Duty Weight Total
    *
-   * 已填職責權重的合計；都未填時為 null。不是 100 仍可保存。
+   * 已填主要職責權重的合計；都未填時為 null。不是 100 仍可保存。
    */
   duty_weight_total: number | null;
   /**
@@ -991,10 +975,6 @@ export type KnowledgeResponse = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description: string | null;
 };
 
 /**
@@ -1326,10 +1306,6 @@ export type NewDefinitionRequest = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description?: string | null;
 };
 
 /**
@@ -1803,10 +1779,6 @@ export type SkillResponse = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description: string | null;
 };
 
 export type SourceReferenceRequest =
@@ -2177,10 +2149,6 @@ export type UpdateKnowledgeRequest = unknown & {
    */
   name?: string;
   /**
-   * Description
-   */
-  description?: string | null;
-  /**
    * Placement
    */
   placement?: PlacementRequest;
@@ -2236,10 +2204,6 @@ export type UpdateSkillRequest = unknown & {
    * Name
    */
   name?: string;
-  /**
-   * Description
-   */
-  description?: string | null;
   /**
    * Placement
    */

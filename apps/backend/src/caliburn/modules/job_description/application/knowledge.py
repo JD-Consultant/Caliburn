@@ -40,14 +40,11 @@ class UpdateKnowledgeInput(BaseDTO):
     citations: tuple[CitationChange, ...] = ()
     correlation_id: CorrelationId | None = None
     name: StorableText | None = None
-    description: StorableText | None = None
     placement: PlacementInput | None = None
 
     @model_validator(mode="after")
     def _require_patch(self) -> Self:
-        if not self.model_fields_set.intersection(
-            {"name", "description", "placement", "citations"}
-        ):
+        if not self.model_fields_set.intersection({"name", "placement", "citations"}):
             raise ValueError("至少須提供一個可修改欄位")
         if "name" in self.model_fields_set and self.name is None:
             raise ValueError("知識名稱不可清空")
@@ -64,7 +61,6 @@ def add_knowledge(
     job_description_id: UUID,
     expected_version: PositiveInt,
     name: StorableText,
-    description: StorableText | None = None,
     correlation_id: CorrelationId | None = None,
     uow_factory: Callable[[], JobDescriptionUnitOfWork],
     actor: EditingActor = "human",
@@ -80,7 +76,6 @@ def add_knowledge(
         loaded.require_version(expected_version=expected_version)
         target_id = job_description.add_knowledge(
             name=name,
-            description=description,
         )
         apply_citation_changes(
             job_description,
@@ -125,9 +120,6 @@ def update_knowledge(
         job_description.update_knowledge(
             knowledge_id=knowledge.id,
             name=input.name if input.name is not None else knowledge.name.value,
-            description=input.description
-            if "description" in input.model_fields_set
-            else knowledge.description,
         )
         if input.placement is not None:
             job_description.move_knowledge(

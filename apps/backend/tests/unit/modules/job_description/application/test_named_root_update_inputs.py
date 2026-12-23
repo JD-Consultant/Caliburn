@@ -29,18 +29,18 @@ def test_knowledge_requires_a_patch_and_rejects_null_name() -> None:
         job_description_id=UUID(int=1),
         knowledge_id=UUID(int=2),
         expected_version=1,
-        description=None,
+        name="法規",
     )
-    assert "description" in patch.model_fields_set
-    assert "name" not in patch.model_fields_set
+    assert "name" in patch.model_fields_set
+    assert "placement" not in patch.model_fields_set
 
 
 @pytest.mark.parametrize(
-    ("input_type", "identity", "detail", "wrong_detail"),
+    ("input_type", "identity", "detail", "value", "wrong_detail"),
     [
-        (UpdateKnowledgeInput, "knowledge_id", "description", "scope"),
-        (UpdateSkillInput, "skill_id", "description", "scope"),
-        (UpdateDutyInput, "duty_id", "weight", "description"),
+        (UpdateKnowledgeInput, "knowledge_id", "name", "法規", "description"),
+        (UpdateSkillInput, "skill_id", "name", "分析", "description"),
+        (UpdateDutyInput, "duty_id", "weight", None, "description"),
     ],
 )
 def test_named_root_inputs_preserve_presence_and_reject_noneditable_shapes(
@@ -49,6 +49,7 @@ def test_named_root_inputs_preserve_presence_and_reject_noneditable_shapes(
     | type[UpdateDutyInput],
     identity: str,
     detail: str,
+    value: str | None,
     wrong_detail: str,
 ) -> None:
     base: dict[str, object] = {
@@ -56,26 +57,23 @@ def test_named_root_inputs_preserve_presence_and_reject_noneditable_shapes(
         identity: UUID(int=2),
         "expected_version": 1,
     }
-    patch = input_type.model_validate(base | {detail: None})
+    patch = input_type.model_validate(base | {detail: value})
     assert patch.model_fields_set == set(base) | {detail}
     for addition in (
         {},
         {"name": None},
         {"name": 17},
         {detail: 17.5},
-        {detail: None, "position": 0},
-        {detail: None, "version": 2},
-        {detail: None, "name_key": "x"},
-        {detail: None, wrong_detail: "x"},
-        {detail: None, "unknown": True},
-        {detail: None, "expected_version": True},
-        {detail: None, "expected_version": 0},
-        {detail: None, identity: str(UUID(int=2))},
+        {detail: value, "position": 0},
+        {detail: value, "version": 2},
+        {detail: value, "name_key": "x"},
+        {detail: value, wrong_detail: "x"},
+        {detail: value, "unknown": True},
+        {detail: value, "expected_version": True},
+        {detail: value, "expected_version": 0},
+        {detail: value, identity: str(UUID(int=2))},
     ):
         with pytest.raises(ValidationError):
             input_type.model_validate(base | addition)
     with pytest.raises(InvalidJobDescriptionInputError):
         input_type.model_validate(base | {"name": "含\x00NUL"})
-    if detail == "description":
-        with pytest.raises(InvalidJobDescriptionInputError):
-            input_type.model_validate(base | {detail: "孤立\ud800"})

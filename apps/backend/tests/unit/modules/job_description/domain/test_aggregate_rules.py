@@ -153,12 +153,12 @@ def test_late_invalid_reference_rejects_complete_task_and_all_new_definitions(
             outcomes=("新成果",),
             requirements=("新要求",),
             knowledge=(
-                ("新知識", None),
+                "新知識",
                 UUID(int=99 if invalid_reference == "knowledge" else 20),
                 UUID(int=20),
             ),
             skills=(
-                ("新技能", None),
+                "新技能",
                 UUID(int=99 if invalid_reference == "skill" else 30),
                 UUID(int=30),
             ),
@@ -178,11 +178,11 @@ def test_complete_task_rejects_new_definition_name_conflicts(
         if collision == "existing"
         else "新定義"
     )
-    new_knowledge: tuple[tuple[str, str | None], ...] = ((name, None),)
-    new_skills: tuple[tuple[str, str | None], ...] = ((name, None),)
+    new_knowledge: tuple[str, ...] = (name,)
+    new_skills: tuple[str, ...] = (name,)
     if collision == "batch":
-        new_knowledge += ((" 新定義 ", None),)
-        new_skills += ((" 新定義 ", None),)
+        new_knowledge += (" 新定義 ",)
+        new_skills += (" 新定義 ",)
     before = populated.model_dump()
     with pytest.raises(DuplicateNameError):
         populated.add_task(
@@ -228,8 +228,8 @@ def test_remove_task_preserves_new_and_existing_shared_definitions(
     task_id = populated.add_task(
         name="新任務",
         outcomes=("成果",),
-        knowledge=(("新知識", None),),
-        skills=(("新技能", None),),
+        knowledge=("新知識",),
+        skills=("新技能",),
     )
     task = populated.get_task(task_id=task_id)
     knowledge_id, skill_id = task.knowledge_ids[0], task.skill_ids[0]
@@ -261,12 +261,7 @@ def test_shared_definition_edits_and_deletion_preserve_task_identity_and_content
         populated.get_task(task_id=UUID(int=41)),
     )
     first_before, second_before = first.model_dump(), second.model_dump()
-    assert (
-        populated.update_knowledge(
-            knowledge_id=UUID(int=20), name="新知識", description="新說明"
-        )
-        is True
-    )
+    assert populated.update_knowledge(knowledge_id=UUID(int=20), name="新知識") is True
     assert first.model_dump() == first_before and second.model_dump() == second_before
     populated.remove_knowledge(knowledge_id=UUID(int=20))
     populated.remove_skill(skill_id=UUID(int=30))
@@ -413,17 +408,13 @@ def test_missing_deletion_preserves_complete_content(
         lambda jd: jd.add_task(
             name="新任務",
             requirements=(cast(str, 123),),
-            knowledge=(("新知識", None),),
+            knowledge=("新知識",),
         ),
         lambda jd: jd.update_duty(
             duty_id=UUID(int=10), name="新職責", weight=cast(int, "40")
         ),
-        lambda jd: jd.update_knowledge(
-            knowledge_id=UUID(int=20), name="新知識", description=cast(str, 123)
-        ),
-        lambda jd: jd.update_skill(
-            skill_id=UUID(int=30), name="新技能", description=cast(str, 123)
-        ),
+        lambda jd: jd.update_knowledge(knowledge_id=UUID(int=20), name=cast(str, 123)),
+        lambda jd: jd.update_skill(skill_id=UUID(int=30), name=cast(str, 123)),
         lambda jd: jd.update_task(
             task_id=UUID(int=40),
             name="新任務",

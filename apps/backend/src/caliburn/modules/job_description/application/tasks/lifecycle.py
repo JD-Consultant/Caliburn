@@ -60,15 +60,11 @@ def add_task(
             outcomes=input.outcomes,
             requirements=input.requirements,
             knowledge=tuple(
-                entry.id
-                if isinstance(entry, ExistingDefinitionInput)
-                else (entry.name, entry.description)
+                entry.id if isinstance(entry, ExistingDefinitionInput) else entry.name
                 for entry in input.knowledge
             ),
             skills=tuple(
-                entry.id
-                if isinstance(entry, ExistingDefinitionInput)
-                else (entry.name, entry.description)
+                entry.id if isinstance(entry, ExistingDefinitionInput) else entry.name
                 for entry in input.skills
             ),
         )

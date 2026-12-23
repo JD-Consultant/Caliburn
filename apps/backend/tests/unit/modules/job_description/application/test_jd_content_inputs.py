@@ -35,34 +35,12 @@ TEXT_CASES: tuple[tuple[str, Callable[[str], object]], ...] = (
         ),
     ),
     (
-        "knowledge-description",
-        lambda value: add_knowledge(
-            workspace_id=UUID(int=2),
-            expected_version=1,
-            job_description_id=JOB_DESCRIPTION_ID,
-            name="知識",
-            description=value,
-            uow_factory=unexpected_transaction,
-        ),
-    ),
-    (
         "skill-name",
         lambda value: add_skill(
             workspace_id=UUID(int=2),
             expected_version=1,
             job_description_id=JOB_DESCRIPTION_ID,
             name=value,
-            uow_factory=unexpected_transaction,
-        ),
-    ),
-    (
-        "skill-description",
-        lambda value: add_skill(
-            workspace_id=UUID(int=2),
-            expected_version=1,
-            job_description_id=JOB_DESCRIPTION_ID,
-            name="技能",
-            description=value,
             uow_factory=unexpected_transaction,
         ),
     ),

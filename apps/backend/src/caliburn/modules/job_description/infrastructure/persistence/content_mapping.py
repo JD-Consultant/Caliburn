@@ -86,7 +86,6 @@ class ContentRows:
                     id=row.id,
                     job_description_id=row.job_description_id,
                     name=row.name,
-                    description=row.description,
                 )
                 for row in sorted(self.knowledge, key=lambda row: row.position)
             ),
@@ -95,7 +94,6 @@ class ContentRows:
                     id=row.id,
                     job_description_id=row.job_description_id,
                     name=row.name,
-                    description=row.description,
                 )
                 for row in sorted(self.skills, key=lambda row: row.position)
             ),

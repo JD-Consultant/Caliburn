@@ -68,25 +68,22 @@ class DutyResult(BaseDTO):
 class KnowledgeResult(BaseDTO):
     id: UUID
     name: str
-    description: str | None
 
     @classmethod
     def from_knowledge(cls, knowledge: Knowledge) -> Self:
         return cls(
             id=knowledge.id,
             name=knowledge.name.value,
-            description=knowledge.description,
         )
 
 
 class SkillResult(BaseDTO):
     id: UUID
     name: str
-    description: str | None
 
     @classmethod
     def from_skill(cls, skill: Skill) -> Self:
-        return cls(id=skill.id, name=skill.name.value, description=skill.description)
+        return cls(id=skill.id, name=skill.name.value)
 
 
 class TaskTextResult(BaseDTO):

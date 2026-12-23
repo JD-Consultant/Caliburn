@@ -32,10 +32,18 @@ export const catalogOperations = {
   },
 };
 
-/** 清單編輯共用的操作；態度屬於整份 JD，不連到任務。 */
+/** 清單編輯共用的操作；知識與技能只有名稱，態度另有說明且不連到任務。 */
 export const definitionOperations = {
-  knowledge: { ...catalogOperations.knowledge, targetKind: 'knowledge' as const },
-  skills: { ...catalogOperations.skills, targetKind: 'skill' as const },
+  knowledge: {
+    ...catalogOperations.knowledge,
+    targetKind: 'knowledge' as const,
+    descriptionLabel: null,
+  },
+  skills: {
+    ...catalogOperations.skills,
+    targetKind: 'skill' as const,
+    descriptionLabel: null,
+  },
   attitudes: {
     label: '態度',
     marker: 'A',
@@ -45,5 +53,6 @@ export const definitionOperations = {
     move: api.moveAttitude,
     referenceField: null,
     targetKind: 'attitude' as const,
+    descriptionLabel: '態度說明',
   },
 };

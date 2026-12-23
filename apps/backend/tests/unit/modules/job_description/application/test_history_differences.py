@@ -3,6 +3,7 @@
 from uuid import UUID, uuid7
 
 from caliburn.modules.job_description.application.content import (
+    AttitudeResult,
     DutyResult,
     KnowledgeResult,
     TaskResult,
@@ -125,7 +126,7 @@ def test_moving_task_changes_membership_without_recreating_its_content() -> None
 
 def test_removing_knowledge_reports_definition_and_references_once() -> None:
     """共用定義移除與 Task 解除引用分開，不把引用當成新 Entity。"""
-    knowledge = KnowledgeResult(id=uuid7(), name="法規", description=None)
+    knowledge = KnowledgeResult(id=uuid7(), name="法規")
     item = task(knowledge_ids=(knowledge.id,))
     before = empty_result().model_copy(
         update={"knowledge": (knowledge,), "tasks": (item,)}
@@ -153,13 +154,13 @@ def test_removing_knowledge_reports_definition_and_references_once() -> None:
 def test_new_item_keeps_null_fields_distinct_from_missing_item() -> None:
     """新增記載仍列選填空值，不能因 before/after 都是 None 而漏掉新增。"""
     before = empty_result()
-    item = KnowledgeResult(id=uuid7(), name="法規", description=None)
-    after = before.model_copy(update={"knowledge": (item,)})
+    item = AttitudeResult(id=uuid7(), name="謹慎細心", description=None)
+    after = before.model_copy(update={"attitudes": (item,)})
     result = difference(before, after)
     assert result.items[0].change == "added"
     assert [(field.field, field.after) for field in result.items[0].fields] == [
         ("description", None),
-        ("name", "法規"),
+        ("name", "謹慎細心"),
     ]
 
 

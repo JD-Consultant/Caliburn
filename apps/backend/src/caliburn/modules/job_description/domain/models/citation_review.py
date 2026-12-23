@@ -29,9 +29,9 @@ def capture_citation_support(root: JobDescription) -> CitationSupport:
     for duty in root.duties:
         content[("duty", duty.id)] = (duty.name, duty.weight)
     for knowledge in root.knowledge:
-        content[("knowledge", knowledge.id)] = (knowledge.name, knowledge.description)
+        content[("knowledge", knowledge.id)] = (knowledge.name,)
     for skill in root.skills:
-        content[("skill", skill.id)] = (skill.name, skill.description)
+        content[("skill", skill.id)] = (skill.name,)
     for attitude in root.attitudes:
         content[("attitude", attitude.id)] = (
             attitude.name,

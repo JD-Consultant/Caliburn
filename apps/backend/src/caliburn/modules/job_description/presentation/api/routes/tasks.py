@@ -42,7 +42,7 @@ def build_tasks_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
         "/{job_description_id}/tasks",
         response_model=JobDescriptionResponse,
         operation_id="jd_add_task",
-        summary="新增任務與關聯內容",
+        summary="新增工作任務與關聯內容",
         name="jd_add_task",
         status_code=status.HTTP_201_CREATED,
         responses=CREATED_RESPONSES,
@@ -65,7 +65,7 @@ def build_tasks_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
         "/{job_description_id}/tasks/{task_id}",
         response_model=JobDescriptionResponse,
         operation_id="jd_update_task",
-        summary="原子修改任務內容、分類、順序與關聯",
+        summary="原子修改工作任務內容、分類、順序與關聯",
         description=(
             "自訂 JSON PATCH：省略欄位保留原值。先修改本體及 placement，再依 changes "
             "次序套用 O/P 與 K/S 關係。任一步驟拒絕則整份不提交；有效變更只增加一版。"
@@ -90,7 +90,7 @@ def build_tasks_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
         "/{job_description_id}/tasks/{task_id}",
         response_model=JobDescriptionResponse,
         operation_id="jd_delete_task",
-        summary="刪除任務",
+        summary="刪除工作任務",
         name="jd_delete_task",
     )
     def delete_task(

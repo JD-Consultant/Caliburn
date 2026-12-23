@@ -224,7 +224,6 @@ class KnowledgeRow(OrmBase):
         ForeignKey("job_descriptions.id", name="fk_knowledge_jd", ondelete="CASCADE")
     )
     name: Mapped[str] = mapped_column(Text(collation="C"))
-    description: Mapped[str | None] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer)
 
 
@@ -257,7 +256,6 @@ class SkillRow(OrmBase):
         ForeignKey("job_descriptions.id", name="fk_skills_jd", ondelete="CASCADE")
     )
     name: Mapped[str] = mapped_column(Text(collation="C"))
-    description: Mapped[str | None] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer)
 
 

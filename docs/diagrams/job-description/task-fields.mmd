@@ -1,4 +1,4 @@
-%% title: 後端（現行）：職責、任務與 O/P 完整欄位
+%% title: 後端（現行）：主要職責、工作任務與 O/P 完整欄位
 %% legend: ?＝可空，其餘 NOT NULL。JD 僅列關係鍵；四張內容表列完整欄位。Task 分類以職責 ID＋同一 JD ID 作複合外鍵檢查。
 erDiagram
     direction TB
@@ -14,7 +14,7 @@ erDiagram
     duties {
         uuid id PK
         uuid job_description_id FK
-        text name "職責名稱"
+        text name "主要職責名稱"
         int? weight "權重 0–100"
         int position "JD 職責清單內順序"
     }
@@ -22,7 +22,7 @@ erDiagram
         uuid id PK
         uuid job_description_id FK
         uuid? duty_id FK "null 表示未分類"
-        text name "任務名稱"
+        text name "工作任務名稱"
         int? competency_level "職能級別 1–6"
         int position "職責或未分類組內順序"
     }

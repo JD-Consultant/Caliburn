@@ -28,7 +28,8 @@ type ReadRef = Annotated[
     Field(
         strict=True,
         pattern=r"^(duty|task|outcome|requirement|knowledge|skill|collaboration|condition)_[1-9][0-9]*$",
-        description="原樣使用已提供的 JD 短碼，不自行編號或使用 UUID。",
+        description="JD 項目的短碼，例如 task_3；照 JD 導覽、read_jd 或前次工具結果"
+        "提供的原樣填，不自行編號，也不用 UUID。",
     ),
 ]
 type Text = Annotated[
@@ -71,7 +72,13 @@ class InterviewSource(WriteInput):
 
 
 class MemorySource(WriteInput):
-    kind: Literal["work_situation", "work_understanding"]
+    kind: Annotated[
+        Literal["work_situation", "work_understanding"],
+        Field(
+            description="標題屬於哪一類：work_situation 工作情境；"
+            "work_understanding 工作理解。"
+        ),
+    ]
     target_title: Annotated[
         Text,
         Field(
@@ -120,8 +127,25 @@ class ConfirmSource(WriteInput):
 type SourceChange = AddSource | RemoveSource | ConfirmSource
 
 
-class TaskDetail(WriteInput):
-    text: Text
+_OUTCOME_TEXT = (
+    "一份產出，寫文件、表單、報表或紀錄的名稱，例如「退料差異清單」；"
+    "不寫動作，也不把多份產出併成一筆。"
+)
+_REQUIREMENT_TEXT = (
+    "一條旁人能判斷做到或沒做到的做法或標準。用 5W2H 檢查，"
+    "把員工說過的誰、何時或多久一次、依據什麼、在哪個系統、怎麼做、"
+    "做到多少、交給誰寫進來，例如「每週五下班前比對退料單與倉庫系統的料號、數量，"
+    "差異超過 2 件當天通知領班」。沒說過的不補；有幾個要求就分幾條，"
+    "不濃縮成籠統的一句。"
+)
+
+
+class OutcomeDetail(WriteInput):
+    text: Annotated[Text, Field(description=_OUTCOME_TEXT)]
+
+
+class RequirementDetail(WriteInput):
+    text: Annotated[Text, Field(description=_REQUIREMENT_TEXT)]
 
 
 class ExistingCapability(WriteInput):
@@ -194,13 +218,27 @@ type NewItem = DutyItem | CapabilityItem | CollaborationItem | ConditionItem
 
 class SetField(WriteInput):
     action: Literal["set_field"]
-    field: Literal["name", "description", "scope", "collaborator_name", "text"]
-    value: Text
+    field: Annotated[
+        Literal["name", "description", "scope", "collaborator_name", "text"],
+        Field(
+            description="依項目種類選：職責用 name、scope；任務、知識、技能用 name、"
+            "description；協作用 collaborator_name、scope；工作條件用 text。"
+        ),
+    ]
+    value: Annotated[
+        Text, Field(description="改好後的完整文字，會取代這個欄位的原文。")
+    ]
 
 
 class ClearField(WriteInput):
     action: Literal["clear_field"]
-    field: Literal["description", "scope"]
+    field: Annotated[
+        Literal["description", "scope"],
+        Field(
+            description="清空說明或範圍：任務、知識、技能用 description；"
+            "職責、協作用 scope。"
+        ),
+    ]
 
 
 class SetCompetencyLevel(WriteInput):
@@ -228,13 +266,19 @@ class AddDetail(WriteInput):
             "（定義見 JD 指引）。不可把單次做法升為固定標準。"
         ),
     ]
-    text: Text
+    text: Annotated[
+        Text,
+        Field(description=f"outcome：{_OUTCOME_TEXT}requirement：{_REQUIREMENT_TEXT}"),
+    ]
 
 
 class ReviseDetail(WriteInput):
     action: Literal["revise_detail"]
     detail_read_ref: ReadRef
-    text: Text
+    text: Annotated[
+        Text,
+        Field(description="改好後的完整文字，會取代原文；寫法同 add_detail 的 text。"),
+    ]
 
 
 class RemoveDetail(WriteInput):
@@ -245,7 +289,13 @@ class RemoveDetail(WriteInput):
 class SetCapability(WriteInput):
     action: Literal["set_capability"]
     capability_read_ref: ReadRef
-    relationship: Literal["link", "unlink"]
+    relationship: Annotated[
+        Literal["link", "unlink"],
+        Field(
+            description="link 讓這項任務使用該知識或技能；"
+            "unlink 只解除這項任務的連結，不刪除共用定義。"
+        ),
+    ]
 
 
 class CreateCapability(WriteInput):
@@ -296,12 +346,15 @@ class SetProfileField(WriteInput):
             "purpose 職務目的（各欄寫法見 JD 指引的「基本資料」與「職務目的」）。"
         ),
     ]
-    value: Text
+    value: Annotated[Text, Field(description="這個欄位的完整新內容，會取代原文。")]
 
 
 class ClearProfileField(WriteInput):
     action: Literal["clear_field"]
-    field: Literal["job_title", "organization_unit", "reports_to", "purpose"]
+    field: Annotated[
+        Literal["job_title", "organization_unit", "reports_to", "purpose"],
+        Field(description="要清空的基本資料欄位；名稱同 set_field。"),
+    ]
 
 
 class SetBaselineLevel(WriteInput):

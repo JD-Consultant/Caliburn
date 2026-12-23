@@ -48,8 +48,8 @@ def test_consultant_registration_guidance_matches_selected_tools(
     assert instructions is not None
     assert "本輪提供工作記憶整理工具" in instructions
     assert "request_memory_consolidation" not in instructions
-    assert "新情境或會影響工作的更正" in instructions
-    assert "轉題或結束前" in instructions
+    assert "員工更正了已整理的內容" in instructions
+    assert "同一項工作還在追問時先不登記" in instructions
     registration_tools = [
         tool
         for tool in request["tools"]

@@ -12,7 +12,7 @@ from typing import Any, cast
 from caliburn.modules.occupation_reference.application.errors import (
     ReferenceUnavailableError,
 )
-from caliburn.modules.occupation_reference.application.models import QueryWindow
+from caliburn.modules.occupation_reference.application.search import QueryWindow
 
 MAX_INPUT_TOKENS = 8192
 """BGE-M3 的輸入上限，含頭尾兩個特殊 token。"""
@@ -56,10 +56,8 @@ class ModelRuntime:
             stride=QUERY_OVERLAP_TOKENS,
             return_overflowing_tokens=True,
         )["input_ids"]
-        total = sum(map(len, windows))
         return [
-            QueryWindow(self._embed_window(window), len(window) / total)
-            for window in windows
+            QueryWindow(self._embed_window(window), len(window)) for window in windows
         ]
 
     def _embed_window(self, window: list[int]) -> list[float]:

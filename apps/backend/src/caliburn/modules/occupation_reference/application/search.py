@@ -1,41 +1,43 @@
-"""公版搜尋與回讀用例。
+"""公版搜尋與回讀用例；排名規則由領域層決定。"""
 
-檢索策略由 2026-12 的檢索評估選定：字元雙詞 BM25、全文向量、概述／任務向量
-三路各取固定數量，以名次合併，不重排。
-"""
-
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Protocol
 
-from ocs_contract.models import Notes
-
-from caliburn.modules.occupation_reference.application.errors import (
-    ReferenceNotFoundError,
-)
-from caliburn.modules.occupation_reference.application.models import (
-    Embedder,
-    QueryWindow,
-)
 from caliburn.modules.occupation_reference.domain.ranking import (
-    fuse_rankings,
-    rank_by_similarity,
+    DENSE_ROUTES,
+    WindowSimilarities,
+    rank_references,
 )
 from caliburn.modules.occupation_reference.domain.source import (
+    DutyEntry,
     ReferenceDocument,
-    TaskEntry,
+    TextKind,
 )
 
-MAX_RESULTS = 5
 
-type DenseRoute = Literal["document", "task"]
+@dataclass(frozen=True)
+class QueryWindow:
+    """查詢的一段與它的 token 數。"""
+
+    vector: list[float]
+    token_count: int
+
+
+class QueryEmbedder(Protocol):
+    def embed_query(self, query: str) -> list[QueryWindow]:
+        """不限長度；超過模型輸入上限時分成重疊的多段，不截斷。"""
+        ...
 
 
 class ReferenceStore(Protocol):
     def require_ready(self) -> None: ...
 
     def similarities(
-        self, vector: list[float], *, route: DenseRoute
-    ) -> dict[str, float]: ...
+        self, vector: list[float], *, kinds: tuple[TextKind, ...]
+    ) -> dict[str, float]:
+        """每份公版的相似度，取指定種類中最相近的一項。"""
+        ...
 
     def read(self, reference_id: str) -> ReferenceDocument: ...
 
@@ -44,21 +46,13 @@ class LexicalIndex(Protocol):
     def search(self, query: str, *, limit: int) -> list[str]: ...
 
 
-@dataclass(frozen=True)
-class ReferenceTask:
-    """固定來源中的完整任務群組，連同它引用的註解。"""
-
-    entry: TaskEntry
-    notes: Notes | None
-
-
 class ReferenceSearch:
     """同步用例；非同步的呼叫者以背景執行緒使用。"""
 
     def __init__(
         self,
         store: ReferenceStore,
-        embedder: Embedder,
+        embedder: QueryEmbedder,
         lexical: LexicalIndex,
         *,
         candidate_limit: int = 20,
@@ -72,33 +66,25 @@ class ReferenceSearch:
         """找最多五份相近的公版，最相近的在前。"""
         self._store.require_ready()
         windows = self._embedder.embed_query(query)
-        ranked = fuse_rankings(
-            (
-                self._lexical.search(query, limit=self._candidate_limit),
-                self._rank_dense(windows, route="document"),
-                self._rank_dense(windows, route="task"),
-            )
+        ranked = rank_references(
+            self._lexical.search(query, limit=self._candidate_limit),
+            (self._similarities(windows, kinds) for kinds in DENSE_ROUTES),
+            candidate_limit=self._candidate_limit,
         )
-        return [self._store.read(reference_id) for reference_id in ranked[:MAX_RESULTS]]
-
-    def _rank_dense(
-        self, windows: list[QueryWindow], *, route: DenseRoute
-    ) -> list[str]:
-        return rank_by_similarity(
-            (
-                (window.weight, self._store.similarities(window.vector, route=route))
-                for window in windows
-            ),
-            limit=self._candidate_limit,
-        )
+        return [self._store.read(reference_id) for reference_id in ranked]
 
     def read(self, reference_id: str) -> ReferenceDocument:
         self._store.require_ready()
         return self._store.read(reference_id)
 
-    def read_task(self, reference_id: str, task_id: str) -> ReferenceTask:
-        document = self.read(reference_id)
-        entry = document.task(task_id)
-        if entry is None:
-            raise ReferenceNotFoundError("reference task not found")
-        return ReferenceTask(entry, document.source.notes)
+    def read_duty(self, reference_id: str, duty_id: str) -> DutyEntry:
+        return self.read(reference_id).duty(duty_id)
+
+    def _similarities(
+        self, windows: list[QueryWindow], kinds: tuple[TextKind, ...]
+    ) -> Iterator[WindowSimilarities]:
+        for window in windows:
+            yield WindowSimilarities(
+                window.token_count,
+                self._store.similarities(window.vector, kinds=kinds),
+            )

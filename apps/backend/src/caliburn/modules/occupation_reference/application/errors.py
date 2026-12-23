@@ -2,7 +2,7 @@
 
 
 class ReferenceNotFoundError(LookupError):
-    """目前的索引沒有這份公版，或公版沒有這項任務。"""
+    """目前的索引沒有這份公版。"""
 
 
 class ReferenceIndexError(RuntimeError):

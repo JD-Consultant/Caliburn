@@ -2,7 +2,6 @@
 
 from collections.abc import Iterator, Sequence
 from dataclasses import asdict
-from itertools import batched
 from uuid import NAMESPACE_URL, uuid5
 
 from pydantic import BaseModel
@@ -12,26 +11,21 @@ from caliburn.modules.occupation_reference.application.errors import (
     ReferenceIndexError,
     ReferenceNotFoundError,
 )
-from caliburn.modules.occupation_reference.application.models import (
-    Embedder,
-    EmbeddingSignature,
-)
-from caliburn.modules.occupation_reference.application.search import DenseRoute
 from caliburn.modules.occupation_reference.domain.source import (
     PREPROCESSING,
     ReferenceDocument,
+    SearchEntry,
+    TextKind,
     build_reference,
-    require_one_version_per_code,
+)
+from caliburn.modules.occupation_reference.infrastructure.embedding_signature import (
+    EmbeddingSignature,
 )
 from caliburn.modules.occupation_reference.infrastructure.qdrant.errors import (
     qdrant_errors,
 )
 
 MANIFEST_ID = str(uuid5(NAMESPACE_URL, "caliburn:occupation-references:manifest"))
-_ROUTE_KINDS: dict[DenseRoute, list[str]] = {
-    "document": ["document"],
-    "task": ["task", "overview"],
-}
 
 
 class _StoredSource(BaseModel):
@@ -40,6 +34,8 @@ class _StoredSource(BaseModel):
 
 
 class QdrantReferenceStore:
+    """讀取已發布的索引。"""
+
     def __init__(
         self, client: QdrantClient, collection: str, signature: EmbeddingSignature
     ) -> None:
@@ -58,18 +54,17 @@ class QdrantReferenceStore:
             raise ReferenceIndexError("reference index model or preprocessing differs")
 
     def similarities(
-        self, vector: list[float], *, route: DenseRoute
+        self, vector: list[float], *, kinds: tuple[TextKind, ...]
     ) -> dict[str, float]:
-        """每份公版的相似度，取它最相近的一段。"""
         with qdrant_errors():
             sources = self._client.count(
-                self._collection, count_filter=_kinds(["document"])
+                self._collection, count_filter=_kinds("document")
             ).count
             groups = self._client.query_points_groups(
                 collection_name=self._collection,
                 query=vector,
                 using="dense",
-                query_filter=_kinds(_ROUTE_KINDS[route]),
+                query_filter=_kinds(*kinds),
                 group_by="reference_id",
                 group_size=1,
                 limit=sources,
@@ -92,7 +87,7 @@ class QdrantReferenceStore:
             with qdrant_errors():
                 records, offset = self._client.scroll(
                     self._collection,
-                    scroll_filter=_kinds(["document"]),
+                    scroll_filter=_kinds("document"),
                     limit=256,
                     offset=offset,
                 )
@@ -101,78 +96,77 @@ class QdrantReferenceStore:
                 return
 
 
-def index_references(
-    client: QdrantClient,
-    collection: str,
-    documents: Sequence[ReferenceDocument],
-    embedder: Embedder,
-    *,
-    batch_size: int = 32,
-) -> int:
-    """只建立全新 collection；全部寫入後才標記就緒，回傳向量點數。"""
-    require_one_version_per_code(documents)
-    with qdrant_errors():
-        if client.collection_exists(collection):
-            raise ReferenceIndexError("reference indexing requires a new collection")
-        client.create_collection(
-            collection,
-            vectors_config={
-                "dense": models.VectorParams(
-                    size=embedder.signature.dim, distance=models.Distance.COSINE
-                )
-            },
-        )
-        for field_name in ("kind", "reference_id"):
-            client.create_payload_index(
-                collection, field_name, models.PayloadSchemaType.KEYWORD, wait=True
-            )
-    count = 0
-    for batch in batched(_entries(documents), batch_size, strict=False):
-        vectors = embedder.embed([text for _, text, _ in batch])
-        points = [
-            models.PointStruct(id=point_id, vector={"dense": vector}, payload=payload)
-            for (point_id, _, payload), vector in zip(batch, vectors, strict=True)
-        ]
+class QdrantReferenceIndex:
+    """寫入一個全新的 collection。"""
+
+    def __init__(
+        self, client: QdrantClient, collection: str, signature: EmbeddingSignature
+    ) -> None:
+        self._client = client
+        self._collection = collection
+        self._signature = signature
+
+    def create(self) -> None:
         with qdrant_errors():
-            client.upsert(collection, points=points, wait=True)
-        count += len(points)
-    manifest = models.PointStruct(
-        id=MANIFEST_ID,
-        vector={},
-        payload={"kind": "manifest", **_index_identity(embedder.signature)},
+            if self._client.collection_exists(self._collection):
+                raise ReferenceIndexError(
+                    "reference indexing requires a new collection"
+                )
+            self._client.create_collection(
+                self._collection,
+                vectors_config={
+                    "dense": models.VectorParams(
+                        size=self._signature.dim, distance=models.Distance.COSINE
+                    )
+                },
+            )
+            for field_name in ("kind", "reference_id"):
+                self._client.create_payload_index(
+                    self._collection,
+                    field_name,
+                    models.PayloadSchemaType.KEYWORD,
+                    wait=True,
+                )
+
+    def add(
+        self, entries: Sequence[SearchEntry], vectors: Sequence[list[float]]
+    ) -> None:
+        self._upsert(
+            [
+                models.PointStruct(
+                    id=entry.entry_id, vector={"dense": vector}, payload=_payload(entry)
+                )
+                for entry, vector in zip(entries, vectors, strict=True)
+            ]
+        )
+
+    def publish(self) -> None:
+        payload = {"kind": "manifest", **_index_identity(self._signature)}
+        self._upsert([models.PointStruct(id=MANIFEST_ID, vector={}, payload=payload)])
+
+    def _upsert(self, points: list[models.PointStruct]) -> None:
+        with qdrant_errors():
+            self._client.upsert(self._collection, points=points, wait=True)
+
+
+def _payload(entry: SearchEntry) -> dict[str, str]:
+    """只有全文項目保存來源，其餘以 reference_id 找回。"""
+    payload = {"kind": entry.kind, "reference_id": entry.document.reference_id}
+    if entry.kind != "document":
+        return payload
+    source = _StoredSource(
+        source_file=entry.document.source_file, source_utf8=entry.document.source_utf8
     )
-    with qdrant_errors():
-        client.upsert(collection, points=[manifest], wait=True)
-    return count
-
-
-def _entries(
-    documents: Sequence[ReferenceDocument],
-) -> Iterator[tuple[str, str, dict[str, object]]]:
-    """每份公版的全文、概述與各任務；依序為點 ID、向量正文與保存內容。"""
-    for document in documents:
-        source = _StoredSource(
-            source_file=document.source_file, source_utf8=document.source_utf8
-        )
-        identity = {"reference_id": document.reference_id}
-        yield (
-            document.reference_id,
-            document.document_text,
-            {"kind": "document", **identity, **source.model_dump()},
-        )
-        for chunk in document.chunks:
-            point_id = uuid5(NAMESPACE_URL, f"{document.reference_id}:{chunk.chunk_id}")
-            yield str(point_id), chunk.text, {"kind": chunk.kind, **identity}
+    return payload | source.model_dump()
 
 
 def _index_identity(signature: EmbeddingSignature) -> dict[str, object]:
     return {"preprocessing": PREPROCESSING, **asdict(signature)}
 
 
-def _kinds(kinds: list[str]) -> models.Filter:
-    return models.Filter(
-        must=[models.FieldCondition(key="kind", match=models.MatchAny(any=kinds))]
-    )
+def _kinds(*kinds: TextKind) -> models.Filter:
+    matching = models.MatchAny(any=list(kinds))
+    return models.Filter(must=[models.FieldCondition(key="kind", match=matching)])
 
 
 def _stored_document(record: models.Record) -> ReferenceDocument:

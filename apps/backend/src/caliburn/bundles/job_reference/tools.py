@@ -10,10 +10,10 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from caliburn.bundles.interview.services import INTERVIEW_QUERIES
 from caliburn.bundles.job_reference.descriptions import (
+    DUTY_ID_DESCRIPTION,
     READ_DESCRIPTION,
     REFERENCE_ID_DESCRIPTION,
     SEARCH_DESCRIPTION,
-    TASK_ID_DESCRIPTION,
 )
 from caliburn.bundles.job_reference.errors import (
     encode_result,
@@ -24,8 +24,8 @@ from caliburn.bundles.job_reference.errors import (
 )
 from caliburn.bundles.job_reference.projections import (
     project_candidate,
+    project_duty,
     project_reference,
-    project_task,
 )
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
@@ -94,17 +94,17 @@ def create_reference_tools(*, max_result_characters: int) -> tuple[StructuredToo
                 description=REFERENCE_ID_DESCRIPTION,
             ),
         ],
-        task_id: Annotated[
+        duty_id: Annotated[
             str | None,
             Field(
                 strict=True,
-                pattern=r"^u[1-9][0-9]*-t[1-9][0-9]*$",
-                description=TASK_ID_DESCRIPTION,
+                pattern=r"^u[1-9][0-9]*$",
+                description=DUTY_ID_DESCRIPTION,
             ),
         ],
         runtime: ToolRuntime[AgentContext, _ReferenceToolState],
     ) -> str:
-        """讀固定公版的完整導覽或任務群組細節；可以直接讀取，不必先選用。"""
+        """讀固定公版的整份概要，或一項職責的全部任務細節。"""
         service = runtime.context.services.require(REFERENCE_SEARCH)
         references = runtime.context.services.require(REFERENCE_IDS)
         with reference_errors():
@@ -115,12 +115,12 @@ def create_reference_tools(*, max_result_characters: int) -> tuple[StructuredToo
             if target.resource_kind != "occupation":
                 raise UnknownModelReferenceError(reference_id, "not an occupation")
             source_id = str(target.resource_id)
-            if task_id is None:
+            if duty_id is None:
                 document = await asyncio.to_thread(service.read, source_id)
                 output = project_reference(document, reference_id=reference_id)
             else:
-                result = await asyncio.to_thread(service.read_task, source_id, task_id)
-                output = project_task(result, reference_id=reference_id)
+                duty = await asyncio.to_thread(service.read_duty, source_id, duty_id)
+                output = project_duty(duty, reference_id=reference_id)
         return encode_result(output, max_characters=max_result_characters)
 
     tools = []

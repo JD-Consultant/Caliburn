@@ -26,7 +26,6 @@ from caliburn.modules.occupation_reference.application.search import ReferenceSe
 from caliburn.modules.occupation_reference.configuration import ReferenceConfiguration
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
-    index_references,
 )
 from caliburn.shared.infrastructure.persistence.database import create_session_factory
 from tests.reference_configuration import HOST_REFERENCE_CONFIGURATION
@@ -43,6 +42,7 @@ from tests.unit.modules.agent.offline_openai import (
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedLexical,
+    build_index,
     source_document,
 )
 
@@ -100,17 +100,15 @@ def test_host_opens_reference_queries_for_sdk_tools(
             [
                 call(
                     "read_occupation_reference",
-                    "catalog",
-                    json.dumps({"reference_id": model_reference_id, "task_id": None}),
+                    "overview",
+                    json.dumps({"reference_id": model_reference_id, "duty_id": None}),
                 )
             ],
             [
                 call(
                     "read_occupation_reference",
-                    "task",
-                    json.dumps(
-                        {"reference_id": model_reference_id, "task_id": "u1-t1"}
-                    ),
+                    "duty",
+                    json.dumps({"reference_id": model_reference_id, "duty_id": "u1"}),
                 )
             ],
             None,
@@ -126,7 +124,7 @@ def test_host_opens_reference_queries_for_sdk_tools(
     ) -> Iterator[ReferenceSearch]:
         assert config.collection == "reference_test"
         with closing(QdrantClient(":memory:")) as database:
-            index_references(database, config.collection, [document], embedder)
+            build_index(database, config.collection, [document], embedder)
             embedder.queries.clear()
             service = ReferenceSearch(
                 QdrantReferenceStore(database, config.collection, embedder.signature),
@@ -181,7 +179,7 @@ def test_host_opens_reference_queries_for_sdk_tools(
         assert embedder.queries == [employee_input]
         assert declarations["read_occupation_reference"]["parameters"]["required"] == [
             "reference_id",
-            "task_id",
+            "duty_id",
         ]
         assert [
             item for item in sent[-1]["input"] if item.get("type") == "function_call"
@@ -191,85 +189,55 @@ def test_host_opens_reference_queries_for_sdk_tools(
             for item in sent[-1]["input"]
             if item.get("type") == "function_call_output"
         }
-        model_catalog: dict[str, object] = {
+        candidate = {
             "reference_id": model_reference_id,
-            "ocs_code": "OC1",
             "title": "職位標題",
             "overview": "工作內容## 網頁服務",
-            "category": {"job_categories": [], "occupations": [], "industries": []},
-            "ocs_level": None,
-            "attitudes": [],
-            "notes": {"prerequisites": [], "supplements": []},
-            "units": [
+            "duties": [
                 {
-                    "unit_id": "u1",
+                    "duty_id": "u1",
                     "name": "開發",
-                    "tasks": [
+                    "tasks": ["介面製作", "流程整合", "資料串接", "測試"],
+                }
+            ],
+        }
+        notes: dict[str, object] = {"prerequisites": [], "supplements": []}
+        assert replies["search"] == {"references": [candidate]}
+        assert replies["overview"] == {
+            **candidate,
+            "ocs_level": None,
+            "category": {"job_categories": [], "occupations": [], "industries": []},
+            "attitudes": [],
+            "notes": notes,
+        }
+        assert replies["duty"] == {
+            "reference_id": model_reference_id,
+            "duty_id": "u1",
+            "name": "開發",
+            "tasks": [
+                {
+                    "names": ["介面製作", "流程整合", "資料串接"],
+                    "competency_blocks": [
                         {
-                            "task_id": "u1-t1",
-                            "names": [
-                                {"name": "介面製作"},
-                                {"name": "流程整合"},
-                                {"name": "資料串接"},
-                            ],
-                            "competency_block_count": 2,
+                            "competency_level": None,
+                            "outputs": ["網頁"],
+                            "indicators": ["顯示資料"],
+                            "knowledge": ["工程識圖"],
+                            "skills": ["資料閱讀"],
                         },
                         {
-                            "task_id": "u1-t2",
-                            "names": [{"name": "測試"}],
-                            "competency_block_count": 0,
-                        },
-                        {
-                            "task_id": "u1-t3",
-                            "names": [],
-                            "competency_block_count": 0,
+                            "competency_level": None,
+                            "outputs": ["無碼產出"],
+                            "indicators": [],
+                            "knowledge": [],
+                            "skills": [],
                         },
                     ],
-                }
-            ],
-        }
-        assert replies["search"] == {
-            "references": [
-                {
-                    field: model_catalog[field]
-                    for field in (
-                        "reference_id",
-                        "ocs_code",
-                        "title",
-                        "overview",
-                        "ocs_level",
-                        "units",
-                    )
-                }
-            ]
-        }
-        assert replies["catalog"] == model_catalog
-        assert replies["task"] == {
-            "reference_id": model_reference_id,
-            "task_id": "u1-t1",
-            "unit_id": "u1",
-            "names": [
-                {"name": "介面製作"},
-                {"name": "流程整合"},
-                {"name": "資料串接"},
-            ],
-            "competency_blocks": [
-                {
-                    "competency_level": None,
-                    "outputs": [{"name": "網頁"}],
-                    "indicators": [{"text": "顯示資料"}],
-                    "knowledge": [{"name": "工程識圖"}],
-                    "skills": [{"name": "資料閱讀"}],
                 },
-                {
-                    "competency_level": None,
-                    "outputs": [{"name": "無碼產出"}],
-                    "indicators": [],
-                    "knowledge": [],
-                    "skills": [],
-                },
+                {"names": ["測試"], "competency_blocks": []},
+                {"names": [], "competency_blocks": []},
             ],
-            "notes": {"prerequisites": [], "supplements": []},
+            "notes": notes,
         }
         assert document.reference_id not in json.dumps(replies)
         assert "retrieval_policy" not in replies["search"]

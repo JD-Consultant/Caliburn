@@ -85,8 +85,8 @@ def test_embedding_uses_normalized_cls_and_keeps_every_window_of_a_long_query(
         assert embeddings[1][:3] == pytest.approx([0.8, 0.6, 0.0])
         assert models.embed(["abc"]) == [embeddings[0]]
         first, second = models.embed_query("long")
-        assert (first.vector, first.weight) == (embeddings[0], 0.75)
-        assert (second.vector, second.weight) == (embeddings[1], 0.25)
+        assert (first.vector, first.token_count) == (embeddings[0], 3)
+        assert (second.vector, second.token_count) == (embeddings[1], 1)
     finally:
         models.close()
 

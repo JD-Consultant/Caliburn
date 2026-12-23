@@ -20,7 +20,7 @@ Host 將同一服務綁定到 Interview 的 `MODEL_REFERENCES`、JD 的 `JD_REFE
 | [Interview／題答](../../bundles/interview/README.md)：`ref`、`reply_to`、問題／答案 ref 使用 `message_*` | Interview 核正式訊息與順序。range 先解析兩端 UUID，再按正式順序選取，不能比較短碼數字 |
 | [JD](../../bundles/job_description/README.md)：項目 `read_ref`、來源 `message_ref`、引用 `citation_ref` | JD 核目前內容、預期種類、歸屬、版本及引用資格；`citation_*` 只定位引用 UUID |
 | [Memory](../../bundles/memory/README.md)：訪談來源使用 `message_*` | A 與 B 的可讀範圍不同；B 先核整份固定分析來源。情境／理解仍用精確 `target_title`，沒有 Memory 項目短碼 |
-| [公版](../../bundles/job_reference/README.md)：`reference_id` 使用 `occupation_*` | 公版 owner 查固定文件；文件內 `uN-tN` 任務座標須連同文件使用 |
+| [公版](../../bundles/job_reference/README.md)：`reference_id` 使用 `occupation_*` | 公版 owner 查固定文件；文件內 `uN` 職責定位須連同文件使用 |
 
 只轉換這些契約明定的定位欄位，保留正文原字串；Plan 不配置短碼。模型不提供 Workspace、Turn、版本或 UUID 控制值，Bundle 從可信 runtime 取值。各能力的完整參數、回傳與 Prompt 由連結的 Bundle 維護，不在 mapper 複製第二套工具契約。
 

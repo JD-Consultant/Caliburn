@@ -12,9 +12,9 @@ from caliburn.modules.occupation_reference.application.errors import (
     ReferenceProviderError,
     ReferenceUnavailableError,
 )
-from caliburn.modules.occupation_reference.application.models import (
+from caliburn.modules.occupation_reference.application.search import QueryWindow
+from caliburn.modules.occupation_reference.infrastructure.embedding_signature import (
     EmbeddingSignature,
-    QueryWindow,
 )
 from caliburn.modules.occupation_reference.infrastructure.models.runtime import (
     ModelRuntime,

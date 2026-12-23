@@ -33,26 +33,28 @@ Qdrant 的一個 collection 同時保存固定來源、搜尋向量與 ready man
 | 概述／任務 point | ID 由來源 ID 與段落位置產生；payload 保存 `reference_id`、種類及適用的 `task_id`，向量來自清洗概述／完整任務群組 | 按父來源分組召回；任務正文由固定來源讀取，沒有另一份任務內容副本 |
 | ready manifest | collection 內固定 ID 的無向量 point；包含 embedding／前處理身分 | 建置全部成功後才保存；查讀前核對就緒與相容性 |
 
-`reference_id` 是 OCS code 與原始 UTF-8 bytes 所決定的 UUID；`task_id` 如 `u1-t1` 是該來源內的任務群組位置。來源 bytes 改變會得到新 ID。模型短碼 `occupation_<n>` 由 Model References 在 Workspace 內對應此 UUID，不是 Qdrant point ID，也不保證舊 collection 切換後仍能讀到來源。
+`reference_id` 是 OCS code 與原始 UTF-8 bytes 所決定的 UUID；`duty_id` 如 `u1` 是該來源內的職責位置；索引另以 `u1-t1` 標示任務群組位置。來源 bytes 改變會得到新 ID。模型短碼 `occupation_<n>` 由 Model References 在 Workspace 內對應此 UUID，不是 Qdrant point ID，也不保證舊 collection 切換後仍能讀到來源。
 
 ## 應用層介面
 
-[`ReferenceSearch`](application/search.py) 由 [`bootstrap.open_reference`](bootstrap.py) 開啟，Host 綁定給 Bundle 使用。
+兩個應用服務都由 [bootstrap.py](bootstrap.py) 組裝：[`ReferenceSearch`](application/search.py) 由 Host 綁定給 Bundle 使用，[`ReferenceIndexing`](application/indexing.py) 由維護 CLI 使用。
 
 | 用例 | 輸入及結果 |
 |---|---|
-| `search(query)` | 不限長度；回最多五份 `ReferenceDocument`，最相近的在前 |
-| `read(reference_id)` | 回目前索引中的固定來源 |
-| `read_task(reference_id, task_id)` | 回完整任務群組，以及同份來源的註解 |
+| `ReferenceSearch.search(query)` | 不限長度；回最多五份 `ReferenceDocument`，最相近的在前 |
+| `ReferenceSearch.read(reference_id)` | 回目前索引中的固定來源 |
+| `ReferenceSearch.read_duty(reference_id, duty_id)` | 回一項職責的全部任務群組，以及同份來源的註解 |
+| `ReferenceIndexing.build(documents)` | 核對每個職類只收一版 → 建立全新 collection → 分批算向量並寫入 → 發布；回寫入的項目數 |
 
-一個 `task_id` 群組可能包含多個 T code，不是全域任務代碼；不同來源的同名任務不會合併。
+一個任務群組可能包含多個 T code；不同來源的同名任務不會合併。
 
 失敗以具名例外表示，由呼叫的介面轉譯：Bundle 轉成模型看得懂的錯誤與下一步，CLI 直接讓命令失敗。
 
 | 例外 | 意義 |
 |---|---|
 | [`InvalidReferenceSourceError`、`DuplicateReferenceVersionError`](domain/errors.py) | 來源沒有職能基準代碼；同一代碼選了多個版本 |
-| [`ReferenceNotFoundError`](application/errors.py) | 目前索引沒有這份來源，或來源沒有這項任務 |
+| [`ReferenceDutyNotFoundError`](domain/errors.py) | 來源沒有這項職責 |
+| [`ReferenceNotFoundError`](application/errors.py) | 目前索引沒有這份來源 |
 | `ReferenceIndexError` | 索引尚未建好，或與目前模型、前處理不相容 |
 | `ReferenceUnavailableError`、`ReferenceProviderError` | 模型或向量資料庫沒有備妥；或沒有完成這次工作 |
 
@@ -178,14 +180,15 @@ BGE-M3 使用 1024 維向量，每次最多讀 8192 tokens。查詢超過時不�
 
 | 位置 | 責任 |
 |---|---|
-| [domain/source.py](domain/source.py) | 固定來源的身分、任務群組與 D/T 搜尋段落 |
+| [domain/source.py](domain/source.py) | 固定來源的身分、任務群組、索引要收的項目，以及同一職類只收一版的規則 |
 | [domain/content_rules.py](domain/content_rules.py) | 來源的必要內容規則 |
 | [domain/cleaning.py](domain/cleaning.py) | 保留關係的文字清洗 |
-| [domain/ranking.py](domain/ranking.py) | 以 RRF 合併多份排名 |
-| [application/search.py](application/search.py) | 搜尋與固定來源／任務回讀用例，以及它需要的 store、詞彙索引介面 |
+| [domain/ranking.py](domain/ranking.py) | 檢索策略：三路各比對什麼、查詢各段如何加權、以 RRF 合併並取前五份 |
+| [application/search.py](application/search.py) | 搜尋與固定來源／任務回讀用例，以及它需要的 store、詞彙索引、查詢向量介面 |
+| [application/indexing.py](application/indexing.py) | 建立索引用例，以及它需要的索引寫入、文字向量介面 |
 | [infrastructure/pdf/](infrastructure/pdf/) | PDF 抽取、組裝、來源覆蓋、原子寫入與逐檔拒絕 |
 | [infrastructure/source_files.py](infrastructure/source_files.py) | 讀取與檢查本機 JSON 來源 |
-| [infrastructure/qdrant/](infrastructure/qdrant/) | 新 collection、ready manifest、分組查詢與固定來源保存 |
+| [infrastructure/qdrant/](infrastructure/qdrant/) | 讀取：分組查詢與固定來源；寫入：新 collection、索引項目與 ready manifest |
 | [infrastructure/models/](infrastructure/models/) | 同程序本機 embedding 模型 |
 | [infrastructure/lexical.py](infrastructure/lexical.py) | 字元雙詞 BM25 與首次搜尋時建立的程序內詞彙索引 |
 | [bootstrap.py](bootstrap.py)、[configuration.py](configuration.py) | 明示組裝、配置與資源生命週期 |

@@ -18,8 +18,10 @@ from tests.unit.modules.occupation_reference.source_support import source_docume
 
 def test_source_embeds_cleaned_groups_and_keeps_raw_tasks() -> None:
     doc = source_document()
-    assert [task.task_id for task in doc.tasks] == ["u1-t1", "u1-t2", "u1-t3"]
-    group = doc.tasks[0].group
+    assert [duty.duty_id for duty in doc.duties] == ["u1"]
+    assert doc.duties[0].unit.tasks is not None
+    assert len(doc.duties[0].unit.tasks) == 3
+    group = doc.duties[0].unit.tasks[0]
     assert group.task_codes is not None
     assert [(task.code, task.name) for task in group.task_codes] == [
         ("T1", "介面製作"),
@@ -155,7 +157,12 @@ def test_retrieval_json_preserves_profile_notes_models_and_repeated_groups() -> 
     units = cleaned["ocs_content"]["ocu_units"]
     assert units[0]["ocu_name"] == "設備維護"
     assert units[0]["tasks"][0] == units[0]["tasks"][1] == units[2]["tasks"][0]
-    assert [task.task_id for task in document.tasks] == ["u1-t1", "u1-t2", "u3-t1"]
+    assert [duty.duty_id for duty in document.duties] == ["u1", "u2", "u3"]
+    assert [chunk.chunk_id for chunk in document.chunks[1:]] == [
+        "u1-t1",
+        "u1-t2",
+        "u3-t1",
+    ]
     assert json.loads(document.chunks[0].text) == {
         "ocs_profile": expected_profile,
         "ocs_attitude": {"attitudes": [{"name": "謹慎負責"}]},
@@ -181,8 +188,9 @@ def test_retrieval_json_preserves_profile_notes_models_and_repeated_groups() -> 
     assert '"ocu_code"' not in document.document_text
     assert '"code"' not in document.document_text
     assert document.source_utf8 == source_utf8
-    assert document.tasks[0].group.task_codes is not None
-    assert document.tasks[0].group.task_codes[0].name == "T1.1 檢修A320型飛機"
+    raw_tasks = document.duties[0].unit.tasks
+    assert raw_tasks is not None and raw_tasks[0].task_codes is not None
+    assert raw_tasks[0].task_codes[0].name == "T1.1 檢修A320型飛機"
     assert PREPROCESSING == "ocs_clean_document_v1"
 
 

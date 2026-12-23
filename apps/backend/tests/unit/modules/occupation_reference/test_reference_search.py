@@ -7,6 +7,7 @@ from qdrant_client import QdrantClient
 
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.domain.ranking import (
+    WindowSimilarities,
     fuse_rankings,
     rank_by_similarity,
 )
@@ -15,10 +16,10 @@ from caliburn.modules.occupation_reference.infrastructure.lexical import (
 )
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
-    index_references,
 )
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
+    build_index,
     source_document,
 )
 
@@ -37,8 +38,11 @@ def test_fusion_rewards_agreement_and_breaks_ties_by_identity() -> None:
 
 
 def test_long_query_adds_the_similarity_of_every_window_by_its_length() -> None:
-    windows = [(0.75, {"a": 0.8, "b": 0.1}), (0.25, {"a": 0.2, "b": 0.9, "c": 0.9})]
-    assert rank_by_similarity(windows, limit=2) == ["a", "b"]
+    windows = [
+        WindowSimilarities(3, {"a": 0.8, "b": 0.1}),
+        WindowSimilarities(1, {"a": 0.2, "b": 0.9, "c": 0.9}),
+    ]
+    assert rank_by_similarity(windows) == ["a", "b", "c"]
 
 
 def test_each_route_contributes_its_own_best_source() -> None:
@@ -55,7 +59,7 @@ def test_each_route_contributes_its_own_best_source() -> None:
     vectors[task_only.chunks[0].text] = [1.0, 0.0]
     embedder = FixedEmbedder(vectors)
     with closing(QdrantClient(":memory:")) as database:
-        index_references(database, "references", documents, embedder)
+        build_index(database, "references", documents, embedder)
         found = service(database, embedder, candidate_limit=1).search("鍋爐點檢")
     assert {document.ocs_code for document in found} == {"A", "B", "C"}
 
@@ -64,7 +68,7 @@ def test_search_returns_at_most_five_complete_sources() -> None:
     embedder = FixedEmbedder()
     documents = [source_document(f"OC{index}") for index in range(6)]
     with closing(QdrantClient(":memory:")) as database:
-        index_references(database, "references", documents, embedder)
+        build_index(database, "references", documents, embedder)
         found = service(database, embedder).search("網頁服務")
     assert len(found) == 5
     assert all(document in documents for document in found)

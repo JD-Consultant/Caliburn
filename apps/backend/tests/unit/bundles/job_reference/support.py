@@ -24,7 +24,10 @@ from caliburn.modules.occupation_reference.application.errors import (
     ReferenceNotFoundError,
 )
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
-from caliburn.modules.occupation_reference.domain.source import ReferenceDocument
+from caliburn.modules.occupation_reference.domain.source import (
+    ReferenceDocument,
+    TextKind,
+)
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
     FixedLexical,
@@ -80,7 +83,9 @@ class SourceStore:
         if self.error is not None:
             raise self.error
 
-    def similarities(self, vector: list[float], *, route: str) -> dict[str, float]:
+    def similarities(
+        self, vector: list[float], *, kinds: tuple[TextKind, ...]
+    ) -> dict[str, float]:
         return {
             document.reference_id: 1 / rank
             for rank, document in enumerate(self.documents, 1)

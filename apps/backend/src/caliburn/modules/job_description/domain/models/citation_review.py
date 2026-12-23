@@ -67,12 +67,13 @@ def apply_citation_review(
     actor: Literal["human", "consultant"],
     confirmed_ids: frozenset[UUID] = frozenset(),
 ) -> None:
+    # 顧問修改同一目標的其他欄位不代表已核對來源；逐筆確認由 confirm_citation 處理。
+    if actor == "consultant":
+        return
     after = capture_citation_support(root)
     for citation in root.citations:
         key = (citation.target_kind, citation.target_id)
         if citation.id not in before.citation_ids or citation.id in confirmed_ids:
             continue
         if before.content.get(key) != after.content.get(key):
-            root.set_citation_review(
-                citation_id=citation.id, jd_changed=actor == "human"
-            )
+            root.set_citation_review(citation_id=citation.id, jd_changed=True)

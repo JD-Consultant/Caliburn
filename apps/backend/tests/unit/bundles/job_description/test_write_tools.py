@@ -32,6 +32,10 @@ from caliburn.modules.job_description.domain.models.citation import (
     InterviewReference,
     SourceReference,
 )
+from caliburn.modules.job_description.domain.models.citation_review import (
+    apply_citation_review,
+    capture_citation_support,
+)
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
@@ -803,6 +807,67 @@ def test_memory_source_without_fixed_runtime_version_is_rejected() -> None:
     )
     assert result["code"] == "source_not_available"
     assert harness.store.commits == 0
+
+
+def test_outcome_edit_preserves_frequency_review_until_source_confirmation() -> None:
+    harness = Harness()
+    root = harness.store.root
+    task = root.add_task(name="盤點", description="每週盤點")
+    citations = []
+    for number in (77, 78):
+        source = InterviewReference(
+            workspace_id=root.workspace_id, message_id=UUID(int=number)
+        )
+        harness.store.available_sources.add(source)
+        citations.append(
+            root.add_citation(target_kind="task", target_id=task, source=source)
+        )
+    before = capture_citation_support(root)
+    root.update_task(
+        task_id=task, name="盤點", description="每月盤點", competency_level=None
+    )
+    apply_citation_review(root, before=before, actor="human")
+    assert [item.jd_changed for item in root.citations] == [True, True]
+
+    task_ref = harness.ref("task", task)
+    result = payload(
+        harness.invoke(
+            "revise_jd_item",
+            {
+                "read_ref": task_ref,
+                "changes": [
+                    {"action": "add_detail", "kind": "outcome", "text": "盤點表"}
+                ],
+            },
+        )
+    )
+    assert result["status"] == "updated"
+    assert [item.jd_changed for item in harness.store.snapshot().citations] == [
+        True,
+        True,
+    ]
+
+    result = payload(
+        harness.invoke(
+            "revise_jd_item",
+            {
+                "read_ref": task_ref,
+                "changes": [
+                    {
+                        "action": "confirm_reference_alignment",
+                        "citation_ref": harness.ref("citation", citations[0]),
+                    }
+                ],
+            },
+        )
+    )
+    assert result["status"] == "updated"
+    assert {
+        item.id: item.jd_changed for item in harness.store.snapshot().citations
+    } == {
+        citations[0]: False,
+        citations[1]: True,
+    }
 
 
 def test_consultant_edit_does_not_mark_retained_citation_changed() -> None:

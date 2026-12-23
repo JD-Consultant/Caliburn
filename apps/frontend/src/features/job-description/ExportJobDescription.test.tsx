@@ -46,7 +46,7 @@ it('PDF 未配置回覆顯示失敗，不產生下載', async () => {
 
 it('人工草稿未確認時不下載可能不同的已保存內容', async () => {
   storeDrafts(jobDescription.workspace_id, jobDescription.job_description_id, {
-    purpose: { value: '人工輸入', baseValue: null, label: '職務目的' },
+    purpose: { value: '人工輸入', baseValue: null, label: '工作描述' },
   });
   const fetch = vi.fn();
   vi.stubGlobal('fetch', fetch);

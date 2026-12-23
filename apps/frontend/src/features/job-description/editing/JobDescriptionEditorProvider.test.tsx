@@ -21,7 +21,7 @@ function Fields({ save }: { save: Save }) {
     <>
       <EditableText
         draftKey="purpose"
-        label="職務目的"
+        label="工作描述"
         value={editor.jobDescription.purpose}
         onSave={save}
       />
@@ -85,12 +85,12 @@ it('第一筆結果不明停止後續佇列，不自動重送', async () => {
 
 it('重開編輯頁取回同份 JD 草稿，核對前不能送出', async () => {
   storeDrafts(jobDescription.workspace_id, jobDescription.job_description_id, {
-    purpose: { value: '尚未確認文字', baseValue: null, label: '職務目的' },
+    purpose: { value: '尚未確認文字', baseValue: null, label: '工作描述' },
   });
   const save = vi.fn();
   render(<Editor save={save} />);
-  await userEvent.setup().click(screen.getByRole('button', { name: '修改職務目的' }));
-  expect(screen.getByRole('textbox', { name: '職務目的' })).toHaveValue('尚未確認文字');
+  await userEvent.setup().click(screen.getByRole('button', { name: '修改工作描述' }));
+  expect(screen.getByRole('textbox', { name: '工作描述' })).toHaveValue('尚未確認文字');
   expect(screen.getByRole('button', { name: '套用輸入' })).toBeDisabled();
   fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
   expect(save).not.toHaveBeenCalled();
@@ -106,7 +106,7 @@ it('背景新版本不覆蓋草稿，也不偷偷提升草稿寫入版號', asyn
     </JobDescriptionEditorProvider>,
   );
   const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: '修改職務目的' }));
+  await user.click(screen.getByRole('button', { name: '修改工作描述' }));
   await user.type(screen.getByRole('textbox'), '人工草稿');
   view.rerender(
     <JobDescriptionEditorProvider

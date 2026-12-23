@@ -29,9 +29,9 @@ export function TaskDestinationSelect({ task }: { task: TaskResponse }) {
     }
   }
   return (
-    <label className="jd-destination-select" title="移至職責">
+    <label className="jd-destination-select" title="移至主要職責">
       <ArrowRightLeft size={14} aria-hidden="true" />
-      <span className="sr-only">移至職責</span>
+      <span className="sr-only">移至主要職責</span>
       <select
         value={task.duty_id ?? ''}
         disabled={blocked || editingKey !== null || moving}
@@ -39,7 +39,7 @@ export function TaskDestinationSelect({ task }: { task: TaskResponse }) {
           void move(event.target.value || null);
         }}
       >
-        <option value="">未分類任務</option>
+        <option value="">未分類工作任務</option>
         {jd.duties.map((duty) => (
           <option key={duty.id} value={duty.id}>
             {duty.name}

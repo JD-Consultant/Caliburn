@@ -69,12 +69,10 @@ const jobDescription: JobDescriptionResponse = {
     },
   ],
   knowledge: [
-    { id: 'knowledge-a', name: '互動設計原則', description: '理解介面操作與回饋。' },
-    { id: 'knowledge-b', name: '使用者研究方法', description: '理解訪談與測試方法。' },
+    { id: 'knowledge-a', name: '互動設計原則' },
+    { id: 'knowledge-b', name: '使用者研究方法' },
   ],
-  skills: [
-    { id: 'skill-a', name: '互動原型製作', description: '製作能驗證流程的原型。' },
-  ],
+  skills: [{ id: 'skill-a', name: '互動原型製作' }],
   attitudes: [
     { id: 'attitude-b', name: '主動積極', description: '主動提出改善做法。' },
     { id: 'attitude-a', name: '謹慎細心', description: null },
@@ -92,15 +90,15 @@ describe('JobDescriptionDocument', () => {
     expect(screen.getByRole('heading', { level: 1, name: '產品設計師' })).toBeVisible();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toEqual(['基本資料', '職責與任務', '知識、技能與態度', '說明與補充事項']);
+    ).toEqual(['基本資料', '主要職責與工作任務', '知識、技能與態度', '說明與補充事項']);
     const basic = within(screen.getByRole('region', { name: '基本資料' }));
     expect(basic.getByText('釐清使用需求，讓產品容易理解與操作。')).toBeVisible();
     expect(basic.getByText('第 4 級')).toBeVisible();
 
-    const duties = within(screen.getByRole('region', { name: '職責與任務' }));
+    const duties = within(screen.getByRole('region', { name: '主要職責與工作任務' }));
     expect(
       duties.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent),
-    ).toEqual(['驗證使用體驗', '整理設計規範', '未分類任務']);
+    ).toEqual(['驗證使用體驗', '整理設計規範', '未分類工作任務']);
     expect(
       duties.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent),
     ).toEqual(['規劃核心操作流程', '執行使用測試', '追蹤上線回饋']);
@@ -130,9 +128,6 @@ describe('JobDescriptionDocument', () => {
     expect(
       catalog.getAllByRole('heading', { level: 4 }).map((heading) => heading.textContent),
     ).toEqual(['互動設計原則', '使用者研究方法', '互動原型製作', '主動積極', '謹慎細心']);
-    expect(catalog.getByText('理解介面操作與回饋。')).toBeVisible();
-    expect(catalog.getByText('製作能驗證流程的原型。')).toBeVisible();
-
     expect(catalog.getByText('主動提出改善做法。')).toBeVisible();
 
     const notes = screen.getByRole('list', { name: '說明與補充事項' });
@@ -165,7 +160,7 @@ describe('JobDescriptionDocument', () => {
 
   it.each([
     { name: '驗證使用體驗', taskName: '規劃核心操作流程' },
-    { name: '未分類任務', taskName: '追蹤上線回饋' },
+    { name: '未分類工作任務', taskName: '追蹤上線回饋' },
   ])('$name 預設展開，鍵盤可收起底下任務且保留標題與焦點', async ({ name, taskName }) => {
     const user = userEvent.setup();
     render(<JobDescriptionDocument jobDescription={jobDescription} />);
@@ -202,7 +197,7 @@ describe('JobDescriptionDocument', () => {
 
     await user.click(taskToggle);
     await user.click(dutyToggle);
-    expect(screen.getByRole('button', { name: '未分類任務' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: '未分類工作任務' })).toHaveAttribute(
       'aria-expanded',
       'true',
     );
@@ -250,7 +245,7 @@ describe('JobDescriptionDocument', () => {
     expect(
       within(screen.getByRole('region', { name: '基本資料' })).getAllByText('尚未填寫'),
     ).toHaveLength(3);
-    expect(screen.getByText('尚未建立職責與任務。')).toBeVisible();
+    expect(screen.getByText('尚未建立主要職責與工作任務。')).toBeVisible();
     expect(screen.getByText('尚未填寫知識。')).toBeVisible();
     expect(screen.getByText('尚未填寫技能。')).toBeVisible();
     expect(screen.getByText('尚未填寫態度。')).toBeVisible();

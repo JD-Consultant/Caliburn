@@ -40,7 +40,7 @@ PATCH 省略欄位表示保留，可空欄位的 `null` 表示清空。內容資
 
 Application 將具型別的修改意圖轉交聚合根；根定位 Entity、維護跨項目規則，Entity 負責自身修改與集合規則。UoW 只管理交易與 Repository，不執行業務方法。完整路由、欄位與錯誤由[OpenAPI](../../../../README.md#api-文件與實作範圍)提供。只有確定未提交的原生 PostgreSQL 40001 可有限重試；版本拒絕、提交未知及已提交後失敗不重送。
 
-新增由 Application 整理原始值，再呼叫 `JobDescription.create` 或根的 `add_*` 方法。Domain 配發 UUIDv7、建立 Entity／VO、填入歸屬，驗證完整候選後才納入；`add_*` 回傳新 ID，供後續連結或定位。Task 的 K/S 可按序引用既有 ID 或新建名稱／說明，根負責建立及連結。Application 不配號或建立 Entity／VO。Entity 業務欄位唯讀，VO 不可變；修改經根與 Entity 內部方法完成，文字與級別規則由各模型負責。
+新增由 Application 整理原始值，再呼叫 `JobDescription.create` 或根的 `add_*` 方法。Domain 配發 UUIDv7、建立 Entity／VO、填入歸屬，驗證完整候選後才納入；`add_*` 回傳新 ID，供後續連結或定位。Task 的 K/S 可按序引用既有 ID 或以名稱新建，根負責建立及連結。Application 不配號或建立 Entity／VO。Entity 業務欄位唯讀，VO 不可變；修改經根與 Entity 內部方法完成，文字與級別規則由各模型負責。
 
 Entity 繼承 `BaseEntity` 的 `validate_assignment=True`，不啟用 `revalidate_instances="always"`。Repository 與快照解碼以保存值建立獨立的 Domain 物件，保留原 UUID，不重播新增操作；建構子不自動複製另一個根的既有 Entity。新增不接外部可變 Entity，對外讀取沿不可變 DTO，無須普遍 deep copy；既有內容編修仍原地修改。
 
@@ -70,7 +70,7 @@ Memory 來源變動比較原引用固定版與指定比較版的同 UUID、正�
 
 ## PDF 匯出
 
-`export_job_description` 取得 Workspace＋JD 的完整唯讀快照，結束資料庫讀取後才列印。投影包含基本資訊、基準及 Task 職能級別、Duty／Task／O／P／K／S、態度、說明與補充事項，以及權重合計提醒；業務文字一律 HTML escape，不帶員工姓名、引用來源或控制定位。匯出不修改 JD 或新增歷史。
+`export_job_description` 取得 Workspace＋JD 的完整唯讀快照，結束資料庫讀取後才列印。投影包含基本資訊、基準及 Task 職能級別、Duty／Task／O／P／K／S、態度、說明與補充事項，以及權重合計提醒；K/S 依清單順序編為 K01、S01，只供閱讀，不是持久識別；業務文字一律 HTML escape，不帶員工姓名、引用來源或控制定位。匯出不修改 JD 或新增歷史。
 
 獨立 `build_export_router` 提供 `GET /workspaces/{workspace_id}/job-descriptions/{job_description_id}/export.pdf`，不依賴 Agent 啟用。Host 注入查詢與共用的 `PdfRenderer`，並在 lifespan 關閉 renderer。[`PdfConfiguration`](infrastructure/pdf_renderer.py)指定中文字型與 Chromium，環境設定見[後端操作](../../../../README.md)。沒有 renderer 時明確回 503，列印錯誤只回安全代碼。
 
@@ -127,7 +127,7 @@ Workspace 至多一份 JD；Task 可不分類。Duty 分類與 K/S 引用的兩�
 
 `weight` 是 0–100 的整數，可留空。合計由 [duty_weights](domain/rules/duty_weights.py) 計算並隨回覆提供，不存進資料表；不足或超過 100 仍可儲存，畫面與匯出檔提醒差額。
 
-Task 按 Duty／未分類組排序；O/P 各按 Task 排序。`EntryName` 先移除前後空白，再限制名稱最多255個 Unicode code points；清洗後字串完全相同才算同名，大小寫不同可共存。比較與雜湊沿 Pydantic 不可變值的預設行為。只改大小寫仍保存，僅前後空白不同則為 no-op。K/S、態度的說明及 O/P 正文保留原文。正式寫入先鎖根再驗證同類名稱；DB 的 `(job_description_id, name)` 唯一約束保護已保存字串，不負責清洗輸入。
+Task 按 Duty／未分類組排序；O/P 各按 Task 排序。`EntryName` 先移除前後空白，再限制名稱最多255個 Unicode code points；清洗後字串完全相同才算同名，大小寫不同可共存。比較與雜湊沿 Pydantic 不可變值的預設行為。只改大小寫仍保存，僅前後空白不同則為 no-op。態度的說明及 O/P 正文保留原文。正式寫入先鎖根再驗證同類名稱；DB 的 `(job_description_id, name)` 唯一約束保護已保存字串，不負責清洗輸入。
 
 ### 共用 K/S 與引用
 
@@ -135,7 +135,7 @@ Task 按 Duty／未分類組排序；O/P 各按 Task 排序。`EntryName` 先移
 
 [放大 SVG](../../../../../../docs/diagrams/job-description/knowledge-skill-fields.svg) · [圖源](../../../../../../docs/diagrams/job-description/knowledge-skill-fields.mmd)
 
-K/S 正文各存一份，引用表只存關係及順序。回覆中的 `knowledge_ids`、`skill_ids` 對應有序引用列；總覽順序與各 Task 引用順序互相獨立。
+K/S 比照 iCAP 只有名稱，具體做法與標準寫在 Task 的行為指標。定義各存一份，引用表只存關係及順序。回覆中的 `knowledge_ids`、`skill_ids` 對應有序引用列；總覽順序與各 Task 引用順序互相獨立。
 
 ### 完整快照
 

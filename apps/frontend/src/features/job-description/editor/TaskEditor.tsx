@@ -32,7 +32,7 @@ export function TaskEditor({ task }: { task: TaskResponse }) {
       title={
         <EditableText
           draftKey={`tasks.${task.id}.name`}
-          label="任務名稱"
+          label="工作任務名稱"
           hideLabel
           className="jd-editable-title"
           value={task.name}
@@ -48,7 +48,7 @@ export function TaskEditor({ task }: { task: TaskResponse }) {
     >
       <div className="jd-task-metadata">
         <CompetencyLevelPicker
-          label="任務職能級別"
+          label="職能級別"
           value={task.competency_level}
           disabled={blocked || editingKey !== null}
           onChange={(value) => {
@@ -78,8 +78,8 @@ export function TaskEditor({ task }: { task: TaskResponse }) {
             }
           />
           <DeleteButton
-            label={`任務「${task.name}」`}
-            description="此任務及其工作產出、行為指標將刪除。共用知識與技能定義會保留。"
+            label={`工作任務「${task.name}」`}
+            description="此工作任務及其工作產出、行為指標將刪除。共用知識與技能定義會保留。"
             disabled={blocked || editingKey !== null}
             onDelete={() =>
               execute((current) =>

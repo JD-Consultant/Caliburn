@@ -432,7 +432,7 @@ async def revise_jd_profile(
     changes: wire.ProfileChanges,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> Command[object]:
-    """一次修改基本資料（職稱、職務目的）和基準級別。沒列出的欄位保持不變。
+    """一次修改基本資料（職稱、工作描述）和基準級別。沒列出的欄位保持不變。
 
     set_field 設定文字；clear_field 清空；基準級別填 1 到 6，或填 null 表示清空。
     同一個欄位在同一次只能改一次。全部成立才寫入，否則整次不寫；

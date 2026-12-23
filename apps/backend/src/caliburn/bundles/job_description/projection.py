@@ -97,14 +97,8 @@ def project_jd(
                 **entries[text_target],
                 "task_ref": ref("task", task.id),
             }
-    knowledge = [
-        entry("knowledge", x.id, name=x.name, description=x.description)
-        for x in snapshot.knowledge
-    ]
-    skills = [
-        entry("skill", x.id, name=x.name, description=x.description)
-        for x in snapshot.skills
-    ]
+    knowledge = [entry("knowledge", x.id, name=x.name) for x in snapshot.knowledge]
+    skills = [entry("skill", x.id, name=x.name) for x in snapshot.skills]
     attitudes = [
         entry("attitude", x.id, name=x.name, description=x.description)
         for x in snapshot.attitudes

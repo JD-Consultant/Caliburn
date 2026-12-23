@@ -341,9 +341,7 @@ def create_task(
                 id=context.target(value.capability_read_ref, (kind,)).resource_id
             )
             if isinstance(value, wire.ExistingCapability)
-            else task_input.NewDefinitionInput(
-                name=value.name, description=value.description
-            )
+            else task_input.NewDefinitionInput(name=value.name)
             for value in values
         )
 
@@ -384,14 +382,12 @@ def create_item(context: WriteContext, item: wire.NewItem) -> JobDescriptionResu
             return knowledge.add_knowledge(
                 **context.parameters,
                 name=item.name,
-                description=item.description,
                 citations=citations,
             )
         case wire.CapabilityItem():
             return skills.add_skill(
                 **context.parameters,
                 name=item.name,
-                description=item.description,
                 citations=citations,
             )
         case wire.AttitudeItem():
@@ -456,8 +452,8 @@ def revise_profile(
 _FIELDS: dict[ResourceKind, tuple[str, ...]] = {
     "task": ("name",),
     "duty": ("name",),
-    "knowledge": ("name", "description"),
-    "skill": ("name", "description"),
+    "knowledge": ("name",),
+    "skill": ("name",),
     "attitude": ("name", "description"),
     "supplementary_note": ("text",),
     "outcome": ("text",),
@@ -507,13 +503,9 @@ def _task_change(
                 else task_input.UnlinkSkillInput(id=target.resource_id)
             )
         case wire.CreateCapability(kind="knowledge"):
-            return task_input.CreateAndLinkKnowledgeInput(
-                name=change.name, description=change.description
-            )
+            return task_input.CreateAndLinkKnowledgeInput(name=change.name)
         case wire.CreateCapability():
-            return task_input.CreateAndLinkSkillInput(
-                name=change.name, description=change.description
-            )
+            return task_input.CreateAndLinkSkillInput(name=change.name)
         case wire.ReorderCapability():
             target = context.target(change.capability_read_ref, ("knowledge", "skill"))
             before = (

@@ -68,36 +68,32 @@ class UpdateDutyRequest(PatchRequest):
 class AddKnowledgeRequest(WriteRequest):
     citations: CitationRequests = ()
     name: NameInput
-    description: StorableText | None = None
 
 
 class UpdateKnowledgeRequest(PatchRequest):
     """定義與目錄排序共同提交；不改變 Task 的引用順序。"""
 
-    patch_fields = ("name", "description", "placement", "citations")
+    patch_fields = ("name", "placement", "citations")
     citations: CitationRequests = ()
     nonnullable_patch_fields = ("name", "placement")
 
     name: NameInput | SkipJsonSchema[None] = None
-    description: StorableText | None = None
     placement: PlacementRequest | SkipJsonSchema[None] = None
 
 
 class AddSkillRequest(WriteRequest):
     citations: CitationRequests = ()
     name: NameInput
-    description: StorableText | None = None
 
 
 class UpdateSkillRequest(PatchRequest):
     """定義與目錄排序共同提交；不改變 Task 的引用順序。"""
 
-    patch_fields = ("name", "description", "placement", "citations")
+    patch_fields = ("name", "placement", "citations")
     citations: CitationRequests = ()
     nonnullable_patch_fields = ("name", "placement")
 
     name: NameInput | SkipJsonSchema[None] = None
-    description: StorableText | None = None
     placement: PlacementRequest | SkipJsonSchema[None] = None
 
 
@@ -144,13 +140,11 @@ class DutyResponse(ResponseModel):
 class KnowledgeResponse(ResponseModel):
     id: UUID
     name: str
-    description: str | None
 
 
 class SkillResponse(ResponseModel):
     id: UUID
     name: str
-    description: str | None
 
 
 class TaskTextResponse(ResponseModel):
@@ -188,7 +182,7 @@ class JobDescriptionContentResponse(ResponseModel):
     baseline_competency_level: CompetencyLevelInput | None
     duties: tuple[DutyResponse, ...]
     duty_weight_total: int | None = Field(
-        description="已填職責權重的合計；都未填時為 null。不是 100 仍可保存。"
+        description="已填主要職責權重的合計；都未填時為 null。不是 100 仍可保存。"
     )
     tasks: tuple[TaskResponse, ...]
     knowledge: tuple[KnowledgeResponse, ...]

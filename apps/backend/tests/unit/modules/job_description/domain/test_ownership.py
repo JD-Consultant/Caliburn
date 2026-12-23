@@ -63,8 +63,8 @@ def test_root_assigns_ownership_to_every_new_member() -> None:
     task_id = jd.add_task(
         name="任務",
         duty_id=duty_id,
-        knowledge=(knowledge_id, ("新知識", "說明")),
-        skills=(skill_id, ("新技能", "說明")),
+        knowledge=(knowledge_id, "新知識"),
+        skills=(skill_id, "新技能"),
     )
 
     assert all(item.job_description_id == jd.id for item in jd.duties)

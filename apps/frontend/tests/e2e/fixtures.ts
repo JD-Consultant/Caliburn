@@ -100,7 +100,6 @@ export class SyntheticApi {
               : {
                   kind: 'new',
                   name: `${name}相關知識`,
-                  description: '熟悉工作流程、資料定義及組織的協作規則。',
                 },
           ],
           skills: [
@@ -109,7 +108,6 @@ export class SyntheticApi {
               : {
                   kind: 'new',
                   name: `${name}整理技能`,
-                  description: '能進行訪談、資料比對、問題拆解及清楚的書面表達。',
                 },
           ],
         });

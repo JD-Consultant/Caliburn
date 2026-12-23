@@ -187,7 +187,7 @@ export function NamedCreateForm({
   draftKey,
 }: {
   nameLabel: string;
-  descriptionLabel?: string;
+  descriptionLabel?: string | null;
   submitLabel: string;
   onCreate: (name: string, description: string | null) => Promise<boolean>;
   onDone: () => void;

@@ -23,7 +23,6 @@ const task: TaskResponse = {
 const knowledge = {
   id: '33333333-3333-4333-8333-333333333333',
   name: '分析知識',
-  description: null,
 };
 const initial: JobDescriptionResponse = { ...jobDescription, tasks: [task] };
 
@@ -71,14 +70,14 @@ const titledDocument = {
 it.each([
   {
     name: titledDuty.name,
-    field: '職責名稱',
-    toggle: `職責 ${titledDuty.name}`,
+    field: '主要職責名稱',
+    toggle: `主要職責 ${titledDuty.name}`,
     content: '40%',
   },
   {
     name: task.name,
-    field: '任務名稱',
-    toggle: `任務 ${task.name}`,
+    field: '工作任務名稱',
+    toggle: `工作任務 ${task.name}`,
     content: '固定行為指標',
   },
 ])(
@@ -129,8 +128,8 @@ it('既有文字明確保存原文，保留前後空白與換行', async () => {
   vi.stubGlobal('fetch', fetch);
   const user = userEvent.setup();
   render(<Harness />);
-  await user.click(screen.getByRole('button', { name: '修改職務目的' }));
-  await user.type(screen.getByRole('textbox', { name: '職務目的' }), purpose);
+  await user.click(screen.getByRole('button', { name: '修改工作描述' }));
+  await user.type(screen.getByRole('textbox', { name: '工作描述' }), purpose);
   await user.keyboard('{Control>}{Enter}{/Control}');
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
   expect(fetch).toHaveBeenCalledWith(
@@ -140,7 +139,7 @@ it('既有文字明確保存原文，保留前後空白與換行', async () => {
       body: JSON.stringify({ expected_version: 1, purpose }),
     }),
   );
-  expect(screen.getByRole('button', { name: '修改職務目的' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '修改工作描述' })).toBeInTheDocument();
   expect(screen.getByText(/工作目的.*保留原文/)).toBeInTheDocument();
 });
 
@@ -224,9 +223,7 @@ it('建立並引用新知識只送一次Task PATCH，成功後同時顯示定義
       method: 'PATCH',
       body: JSON.stringify({
         expected_version: 1,
-        changes: [
-          { action: 'create_and_link_knowledge', name: '分析知識', description: null },
-        ],
+        changes: [{ action: 'create_and_link_knowledge', name: '分析知識' }],
       }),
     }),
   );
@@ -241,7 +238,7 @@ it('文字保存完成才開放排序，連按只送一次並使用更新版本'
   const secondTask: TaskResponse = {
     ...task,
     id: '44444444-4444-4444-8444-444444444444',
-    name: '第二項任務',
+    name: '第二項工作任務',
   };
   const value: JobDescriptionResponse = { ...initial, tasks: [task, secondTask] };
   const saved: JobDescriptionResponse = { ...value, purpose: '新的目的', version: 2 };
@@ -258,8 +255,8 @@ it('文字保存完成才開放排序，連按只送一次並使用更新版本'
   vi.stubGlobal('fetch', fetch);
   const user = userEvent.setup();
   render(<Harness initialValue={value} />);
-  await user.click(screen.getByRole('button', { name: '修改職務目的' }));
-  await user.type(screen.getByRole('textbox', { name: '職務目的' }), '新的目的');
+  await user.click(screen.getByRole('button', { name: '修改工作描述' }));
+  await user.type(screen.getByRole('textbox', { name: '工作描述' }), '新的目的');
   expect(screen.getByRole('button', { name: '下移分析作業' })).toBeDisabled();
   await user.keyboard('{Control>}{Enter}{/Control}');
   expect(fetch).toHaveBeenCalledTimes(1);
@@ -314,10 +311,6 @@ it.each([
       screen.getByRole('textbox', { name: `${label}名稱` }),
       definition.name,
     );
-    await user.type(
-      screen.getByRole('textbox', { name: `${label}說明（選填）` }),
-      '尚待核對的說明',
-    );
     await user.dblClick(screen.getByRole('button', { name: `建立並引用${label}` }));
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(
@@ -326,7 +319,7 @@ it.each([
         method: 'PATCH',
         body: JSON.stringify({
           expected_version: 1,
-          changes: [{ action, name: definition.name, description: '尚待核對的說明' }],
+          changes: [{ action, name: definition.name }],
         }),
       }),
     );
@@ -339,9 +332,6 @@ it.each([
     render(<Harness />);
     expect(screen.getByRole('textbox', { name: `${label}名稱` })).toHaveValue(
       definition.name,
-    );
-    expect(screen.getByRole('textbox', { name: `${label}說明（選填）` })).toHaveValue(
-      '尚待核對的說明',
     );
     expect(screen.getByRole('button', { name: `建立並引用${label}` })).toBeDisabled();
     expect(fetch).toHaveBeenCalledTimes(1);
@@ -365,7 +355,7 @@ it.each([
 it('文字保存期間不能開第二槽，完成後新增使用最新版本', async () => {
   const duty = {
     id: '55555555-5555-4555-8555-555555555555',
-    name: '新增的職責',
+    name: '新增的主要職責',
     weight: null,
   };
   const saved: JobDescriptionResponse = { ...initial, purpose: '修改目的', version: 2 };
@@ -378,18 +368,18 @@ it('文字保存期間不能開第二槽，完成後新增使用最新版本', a
   vi.stubGlobal('fetch', fetch);
   const user = userEvent.setup();
   render(<Harness />);
-  await user.click(screen.getByRole('button', { name: '修改職務目的' }));
-  await user.type(screen.getByRole('textbox', { name: '職務目的' }), '修改目的');
+  await user.click(screen.getByRole('button', { name: '修改工作描述' }));
+  await user.type(screen.getByRole('textbox', { name: '工作描述' }), '修改目的');
   await user.keyboard('{Control>}{Enter}{/Control}');
-  expect(screen.getByRole('button', { name: '新增職責' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '新增主要職責' })).toBeDisabled();
   expect(fetch).toHaveBeenCalledTimes(1);
   await act(async () => {
     delayed.resolve(Response.json(saved));
     await delayed.promise;
   });
-  await user.click(screen.getByRole('button', { name: '新增職責' }));
-  await user.type(screen.getByRole('textbox', { name: '職責名稱' }), duty.name);
-  await user.click(screen.getByRole('button', { name: '建立職責' }));
+  await user.click(screen.getByRole('button', { name: '新增主要職責' }));
+  await user.type(screen.getByRole('textbox', { name: '主要職責名稱' }), duty.name);
+  await user.click(screen.getByRole('button', { name: '建立主要職責' }));
   await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
   expect(fetch).toHaveBeenLastCalledWith(
     expect.stringContaining('/duties'),
@@ -398,7 +388,7 @@ it('文字保存期間不能開第二槽，完成後新增使用最新版本', a
       body: JSON.stringify({ expected_version: 2, name: duty.name }),
     }),
   );
-  expect(screen.queryByRole('button', { name: '建立職責' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '建立主要職責' })).not.toBeInTheDocument();
 });
 
 it('建立並引用遇版本衝突保留輸入，核對後明示重送才使用新版本', async () => {
@@ -445,7 +435,6 @@ it('建立並引用遇版本衝突保留輸入，核對後明示重送才使用�
           {
             action: 'create_and_link_knowledge',
             name: knowledge.name,
-            description: null,
           },
         ],
       }),
@@ -459,29 +448,29 @@ it('文字保存未確認時保留草稿，其他新增槽保持鎖定', async (
   vi.stubGlobal('fetch', fetch);
   const user = userEvent.setup();
   render(<Harness />);
-  await user.click(screen.getByRole('button', { name: '修改職務目的' }));
-  await user.type(screen.getByRole('textbox', { name: '職務目的' }), '尚未確認的目的');
+  await user.click(screen.getByRole('button', { name: '修改工作描述' }));
+  await user.type(screen.getByRole('textbox', { name: '工作描述' }), '尚未確認的目的');
   await user.keyboard('{Control>}{Enter}{/Control}');
   await act(async () => {
     delayed.reject(new TypeError('offline'));
     await delayed.promise.catch(() => undefined);
   });
   await waitFor(() =>
-    expect(screen.getByRole('button', { name: '新增職責' })).toBeDisabled(),
+    expect(screen.getByRole('button', { name: '新增主要職責' })).toBeDisabled(),
   );
-  expect(screen.getByRole('textbox', { name: '職務目的' })).toHaveValue('尚未確認的目的');
+  expect(screen.getByRole('textbox', { name: '工作描述' })).toHaveValue('尚未確認的目的');
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 
 it('任務跨職責移動成功會展開目的職責，焦點落在任務收合按鈕', async () => {
   const source = {
     id: '66666666-6666-4666-8666-666666666666',
-    name: '職責甲',
+    name: '主要職責甲',
     weight: null,
   };
   const destination = {
     id: '77777777-7777-4777-8777-777777777777',
-    name: '職責乙',
+    name: '主要職責乙',
     weight: null,
   };
   const value: JobDescriptionResponse = {
@@ -497,15 +486,17 @@ it('任務跨職責移動成功會展開目的職責，焦點落在任務收合�
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(moved)));
   const user = userEvent.setup();
   render(<Harness initialValue={value} />);
-  const destinationToggle = screen.getByRole('button', { name: '收合職責 職責乙' });
+  const destinationToggle = screen.getByRole('button', {
+    name: '收合主要職責 主要職責乙',
+  });
   await user.click(destinationToggle);
   expect(destinationToggle).toHaveAttribute('aria-expanded', 'false');
   await user.selectOptions(
-    screen.getByRole('combobox', { name: '移至職責' }),
+    screen.getByRole('combobox', { name: '移至主要職責' }),
     destination.id,
   );
   await waitFor(() => expect(destinationToggle).toHaveAttribute('aria-expanded', 'true'));
-  const taskToggle = screen.getByRole('button', { name: `收合任務 ${task.name}` });
+  const taskToggle = screen.getByRole('button', { name: `收合工作任務 ${task.name}` });
   expect(taskToggle).toHaveFocus();
   expect(taskToggle).toHaveAttribute('aria-expanded', 'true');
 });
@@ -521,19 +512,21 @@ it('唯讀保留內容與導覽，禁止新增、排序、級別與刪除', () =
       }}
     />,
   );
-  expect(screen.getByRole('button', { name: '新增職責' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '新增主要職責' })).toBeDisabled();
   expect(screen.getByRole('button', { name: '新增知識' })).toBeDisabled();
   expect(screen.getByRole('button', { name: '刪除知識「分析知識」' })).toBeDisabled();
   expect(
     screen.getByRole('button', { name: '解除知識「分析知識」的引用' }),
   ).toBeDisabled();
-  expect(screen.getByRole('combobox', { name: '移至職責' })).toBeDisabled();
+  expect(screen.getByRole('combobox', { name: '移至主要職責' })).toBeDisabled();
   for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
-  expect(screen.getByRole('button', { name: '修改職務目的' })).toHaveAttribute(
+  expect(screen.getByRole('button', { name: '修改工作描述' })).toHaveAttribute(
     'aria-disabled',
     'true',
   );
-  expect(screen.getByRole('button', { name: '收合職責與任務' })).not.toBeDisabled();
+  expect(
+    screen.getByRole('button', { name: '收合主要職責與工作任務' }),
+  ).not.toBeDisabled();
 });
 
 it('刪除使用中的知識明示解除引用，確認後保留任務', async () => {
@@ -548,7 +541,7 @@ it('刪除使用中的知識明示解除引用，確認後保留任務', async (
   render(<Harness initialValue={linked} />);
   await user.click(screen.getByRole('button', { name: '刪除知識「分析知識」' }));
   expect(
-    screen.getByText('刪除「分析知識」會解除 1 個任務的引用；任務本身會保留。'),
+    screen.getByText('刪除「分析知識」會解除 1 個工作任務的引用；工作任務本身會保留。'),
   ).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: '確認刪除' }));
   await waitFor(() =>

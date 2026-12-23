@@ -23,25 +23,30 @@ export function CatalogEditor({ kind }: { kind: DefinitionKind }) {
             <NamedCreateForm
               draftKey={`new:${kind}`}
               nameLabel={`${label}名稱`}
-              descriptionLabel={`${label}說明（選填）`}
+              descriptionLabel={
+                operations.descriptionLabel && `${operations.descriptionLabel}（選填）`
+              }
               submitLabel={`建立${label}`}
               disabled={blocked}
               onDone={close}
               onCreate={(name, description) =>
-                execute((current) =>
-                  operations.add(current.workspace_id, current.job_description_id, {
-                    expected_version: current.version,
-                    name,
-                    description,
-                  }),
-                )
+                execute((current) => {
+                  const { workspace_id, job_description_id, version } = current;
+                  const body = { expected_version: version, name };
+                  return operations.descriptionLabel === null
+                    ? operations.add(workspace_id, job_description_id, body)
+                    : operations.add(workspace_id, job_description_id, {
+                        ...body,
+                        description,
+                      });
+                })
               }
             />
           )}
         </CreatePanel>
       </div>
       {referenceField && (
-        <p className="jd-editor-hint">共用定義；修改後會用於所有引用任務。</p>
+        <p className="jd-editor-hint">共用定義；修改後會用於所有引用工作任務。</p>
       )}
       <ul className="jd-editor-list" aria-label={`${label}定義`}>
         {items.map((item) => {
@@ -90,7 +95,7 @@ export function CatalogEditor({ kind }: { kind: DefinitionKind }) {
                     label={`${label}「${item.name}」`}
                     description={
                       referenceField
-                        ? `刪除「${item.name}」會解除 ${String(uses.length)} 個任務的引用；任務本身會保留。`
+                        ? `刪除「${item.name}」會解除 ${String(uses.length)} 個工作任務的引用；工作任務本身會保留。`
                         : `將刪除「${item.name}」及其說明。`
                     }
                     disabled={blocked || editingKey !== null}
@@ -107,26 +112,28 @@ export function CatalogEditor({ kind }: { kind: DefinitionKind }) {
                   />
                 </div>
               </div>
-              <EditableText
-                draftKey={`${kind}.${item.id}.description`}
-                label={`${label}說明`}
-                value={item.description}
-                multiline
-                onSave={(value, current) =>
-                  operations.update(
-                    current.workspace_id,
-                    current.job_description_id,
-                    item.id,
-                    {
-                      expected_version: current.version,
-                      description: value === '' ? null : value,
-                    },
-                  )
-                }
-              />
+              {operations.descriptionLabel !== null && 'description' in item && (
+                <EditableText
+                  draftKey={`${kind}.${item.id}.description`}
+                  label={operations.descriptionLabel}
+                  value={item.description}
+                  multiline
+                  onSave={(value, current) =>
+                    operations.update(
+                      current.workspace_id,
+                      current.job_description_id,
+                      item.id,
+                      {
+                        expected_version: current.version,
+                        description: value === '' ? null : value,
+                      },
+                    )
+                  }
+                />
+              )}
               {referenceField && (
                 <div className="jd-catalog-uses">
-                  <span>{uses.length === 0 ? '尚無任務引用' : '引用任務：'}</span>
+                  <span>{uses.length === 0 ? '尚無工作任務引用' : '引用工作任務：'}</span>
                   {uses.map((task) => (
                     <a
                       href={`#jd-task-${task.id}`}

@@ -41,8 +41,8 @@ export function JobDescriptionEditor() {
           <div className="jd-basic-fields">
             {(
               [
-                { key: 'job_title', label: '職務名稱' },
-                { key: 'purpose', label: '職務目的' },
+                { key: 'job_title', label: '職稱' },
+                { key: 'purpose', label: '工作描述' },
               ] as const
             ).map(({ key, label }) => (
               <div
@@ -68,7 +68,7 @@ export function JobDescriptionEditor() {
               </div>
             ))}
             <CompetencyLevelPicker
-              label="基準職能級別"
+              label="基準級別"
               value={jd.baseline_competency_level}
               disabled={blocked || editingKey !== null}
               onChange={(value) => {

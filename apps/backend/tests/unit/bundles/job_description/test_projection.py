@@ -38,10 +38,8 @@ def snapshot() -> JobDescriptionResult:
                     "skill_ids": [UUID(int=8)],
                 }
             ],
-            "knowledge": [
-                {"id": UUID(int=7), "name": "商品規格", "description": "知識正文"}
-            ],
-            "skills": [{"id": UUID(int=8), "name": "查驗", "description": "技能正文"}],
+            "knowledge": [{"id": UUID(int=7), "name": "商品規格"}],
+            "skills": [{"id": UUID(int=8), "name": "查驗"}],
             "attitudes": [
                 {"id": UUID(int=9), "name": "謹慎細心", "description": "異常"}
             ],

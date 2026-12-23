@@ -1,4 +1,4 @@
-"""具名內部條目由 JD 根編修；名稱與選填補充的拒絕不變。"""
+"""具名內部條目由 JD 根編修；名稱的清洗與拒絕一致。"""
 
 from collections.abc import Callable
 from typing import cast
@@ -23,32 +23,28 @@ from caliburn.modules.job_description.domain.models.skill import Skill
 JD_ID = UUID(int=1)
 ENTRY_ID = UUID(int=10)
 type NamedEntity = Duty | Knowledge | Skill | JobTask
-type Edit = Callable[[JobDescription, str, str | None], bool]
+type Edit = Callable[[JobDescription, str], bool]
 
 CASES: list[tuple[type[NamedEntity], str, Edit]] = [
     (
         Duty,
         "duties",
-        lambda jd, name, _: jd.update_duty(duty_id=ENTRY_ID, name=name, weight=None),
+        lambda jd, name: jd.update_duty(duty_id=ENTRY_ID, name=name, weight=None),
     ),
     (
         Knowledge,
         "knowledge",
-        lambda jd, name, text: jd.update_knowledge(
-            knowledge_id=ENTRY_ID, name=name, description=text
-        ),
+        lambda jd, name: jd.update_knowledge(knowledge_id=ENTRY_ID, name=name),
     ),
     (
         Skill,
         "skills",
-        lambda jd, name, text: jd.update_skill(
-            skill_id=ENTRY_ID, name=name, description=text
-        ),
+        lambda jd, name: jd.update_skill(skill_id=ENTRY_ID, name=name),
     ),
     (
         JobTask,
         "tasks",
-        lambda jd, name, _: jd.update_task(
+        lambda jd, name: jd.update_task(
             task_id=ENTRY_ID, name=name, competency_level=None
         ),
     ),
@@ -70,8 +66,8 @@ def test_raw_name_factory_and_display_rename_obey_the_aggregate_boundary(
     with pytest.raises(ValidationError):
         saved_entry.name = EntryName(value="繞過聚合根")
     assert saved_entry.name.value == "SQL"
-    assert edit(jd, " \tSQL\n", None) is False
-    assert edit(jd, "sql", None) is True
+    assert edit(jd, " \tSQL\n") is False
+    assert edit(jd, "sql") is True
     assert saved_entry.name.value == "sql"
 
 
@@ -91,9 +87,9 @@ def test_name_limits_use_trimmed_codepoints_on_construction_and_edit(
     with pytest.raises(InvalidNameError):
         entity_type.create(id=ENTRY_ID, job_description_id=JD_ID, name=name + "界")
     with pytest.raises(InvalidNameError):
-        edit(jd, name + "界", None)
+        edit(jd, name + "界")
     assert jd.model_dump() == before
-    assert edit(jd, name, None) is False
+    assert edit(jd, name) is False
 
 
 @pytest.mark.parametrize(("entity_type", "collection", "edit"), CASES)
@@ -120,12 +116,12 @@ def test_blank_name_rejection_preserves_the_whole_jd(
     )
     before = jd.model_dump()
     with pytest.raises(InvalidNameError):
-        edit(jd, name, "新補充")
+        edit(jd, name)
     assert jd.model_dump() == before
 
 
 @pytest.mark.parametrize(("entity_type", "collection", "edit"), CASES[1:3])
-def test_edit_is_atomic_preserves_identity_and_can_clear_optional_text(
+def test_edit_is_atomic_and_preserves_identity(
     entity_type: type[NamedEntity],
     collection: str,
     edit: Edit,
@@ -143,21 +139,16 @@ def test_edit_is_atomic_preserves_identity_and_can_clear_optional_text(
     )
     entry: NamedEntity = getattr(jd, collection)[0]
     original_hash = hash(entry)
-    assert edit(jd, "原名稱", " 原補充\n ") is True
     before = jd.model_dump()
     with pytest.raises(ValidationError):
-        edit(jd, cast(str, 123), "新補充")
+        edit(jd, cast(str, 123))
     assert jd.model_dump() == before
-    with pytest.raises(ValidationError):
-        edit(jd, "新名稱", cast(str, 123))
-    assert jd.model_dump() == before
-    assert edit(jd, "原名稱", " 原補充\n ") is False
-    assert edit(jd, " 新名稱 ", None) is True
+    assert edit(jd, "原名稱") is False
+    assert edit(jd, " 新名稱 ") is True
     assert getattr(jd, collection)[0] is entry
     assert entry.name.value == "新名稱"
     assert entry.id == ENTRY_ID and entry.job_description_id == JD_ID
     assert hash(entry) == original_hash
-    assert isinstance(entry, Knowledge | Skill) and entry.description is None
 
 
 @pytest.mark.parametrize(("entity_type", "collection", "edit"), CASES)
@@ -175,7 +166,7 @@ def test_same_kind_duplicate_name_is_rejected_on_construction_and_edit(
     )
     before = jd.model_dump()
     with pytest.raises(DuplicateNameError):
-        edit(jd, " Analysis ", "新補充")
+        edit(jd, " Analysis ")
     assert jd.model_dump() == before
     with pytest.raises(DuplicateNameError):
         JobDescription.model_validate(
@@ -191,7 +182,7 @@ def test_same_kind_duplicate_name_is_rejected_on_construction_and_edit(
             }
         )
 
-    assert edit(jd, "analysis", None) is True
+    assert edit(jd, "analysis") is True
     assert [entry.name.value for entry in getattr(jd, collection)] == [
         "analysis",
         "Analysis",

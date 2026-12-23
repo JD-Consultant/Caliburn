@@ -4,8 +4,8 @@ erDiagram
     direction TB
 
     workspaces ||..o| job_descriptions : "至多一份 JD"
-    job_descriptions ||..o{ duties : "職責"
-    job_descriptions ||..o{ job_tasks : "任務"
+    job_descriptions ||..o{ duties : "主要職責"
+    job_descriptions ||..o{ job_tasks : "工作任務"
     duties |o..o{ job_tasks : "可選分類／同 JD"
     job_tasks ||..o{ task_outcomes : "成果 O"
     job_tasks ||..o{ task_requirements : "要求 P"

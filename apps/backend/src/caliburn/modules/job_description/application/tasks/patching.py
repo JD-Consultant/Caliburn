@@ -47,7 +47,6 @@ def apply_task_changes(
             case CreateAndLinkKnowledgeInput():
                 knowledge_id = job_description.add_knowledge(
                     name=change.name,
-                    description=change.description,
                 )
                 job_description.link_knowledge(
                     task_id=task_id, knowledge_id=knowledge_id
@@ -55,7 +54,6 @@ def apply_task_changes(
             case CreateAndLinkSkillInput():
                 skill_id = job_description.add_skill(
                     name=change.name,
-                    description=change.description,
                 )
                 job_description.link_skill(task_id=task_id, skill_id=skill_id)
             case UpdateOutcomeInput():

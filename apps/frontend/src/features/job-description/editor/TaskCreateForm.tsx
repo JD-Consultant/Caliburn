@@ -24,7 +24,7 @@ export function TaskCreateForm({
 }: TaskCreateFormProps) {
   const draft = useCreationDraft<TaskDraft>(
     `new:task:${dutyId ?? 'unclassified'}`,
-    '新增任務',
+    '新增工作任務',
     {
       name: '',
       level: null,
@@ -53,7 +53,7 @@ export function TaskCreateForm({
     [...knowledge, ...skills].some((item) => !item.name);
   return (
     <EditorForm
-      submitLabel="建立任務"
+      submitLabel="建立工作任務"
       onDone={() => {
         draft.discard();
         onDone();
@@ -78,13 +78,13 @@ export function TaskCreateForm({
       }
     >
       <FormField
-        label="任務名稱"
+        label="工作任務名稱"
         value={name}
         onChange={(value) => draft.setValue({ ...draft.value, name: value })}
         required
       />
       <CompetencyLevelPicker
-        label="任務職能級別"
+        label="職能級別"
         value={level}
         onChange={(value) => draft.setValue({ ...draft.value, level: value })}
       />
@@ -144,8 +144,7 @@ function isDefinitionDraft(value: unknown): value is DefinitionDraft {
     isRecord(value) &&
     typeof value.key === 'string' &&
     value.kind === 'new' &&
-    typeof value.name === 'string' &&
-    (value.description === null || typeof value.description === 'string')
+    typeof value.name === 'string'
   );
 }
 function isTaskDraft(value: unknown): value is TaskDraft {
@@ -176,7 +175,6 @@ function definitionBody(item: DefinitionDraft): NewDefinitionRequest {
   return {
     kind: 'new',
     name: item.name,
-    description: item.description === '' ? null : (item.description ?? null),
   };
 }
 
@@ -277,18 +275,6 @@ function DraftDefinitions({
               )
             }
           />
-          <FormField
-            label={`新${label}說明 ${String(index + 1)}（選填）`}
-            value={item.description ?? ''}
-            multiline
-            onChange={(description) =>
-              onChange(
-                items.map((row) =>
-                  row.key === item.key ? { ...row, description } : row,
-                ),
-              )
-            }
-          />
           <button
             type="button"
             className="text-button"
@@ -303,10 +289,7 @@ function DraftDefinitions({
         type="button"
         className="text-button"
         onClick={() =>
-          onChange([
-            ...items,
-            { key: crypto.randomUUID(), kind: 'new', name: '', description: '' },
-          ])
+          onChange([...items, { key: crypto.randomUUID(), kind: 'new', name: '' }])
         }
       >
         加入新{label}

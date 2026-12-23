@@ -68,7 +68,7 @@ from caliburn.shared.domain.base_aggregate_root import BaseAggregateRoot
 
 _UUID_ADAPTER = TypeAdapter(UUID)
 _OPTIONAL_UUID_ADAPTER = TypeAdapter(UUID | None)
-type DefinitionSelection = UUID | tuple[str, str | None]
+type DefinitionSelection = UUID | str
 
 _DEFINITION_SELECTIONS_ADAPTER = TypeAdapter(tuple[DefinitionSelection, ...])
 _TASK_TEXTS_ADAPTER = TypeAdapter(tuple[str, ...])
@@ -330,13 +330,8 @@ class JobDescription(BaseAggregateRoot[UUID]):
         object.__setattr__(self, "duties", (*self.duties, candidate))
         return candidate.id
 
-    def add_knowledge(self, *, name: str, description: str | None = None) -> UUID:
-        candidate = Knowledge.create(
-            id=uuid7(),
-            job_description_id=self.id,
-            name=name,
-            description=description,
-        )
+    def add_knowledge(self, *, name: str) -> UUID:
+        candidate = Knowledge.create(id=uuid7(), job_description_id=self.id, name=name)
         _require_new_id(
             candidate.id, tuple(knowledge.id for knowledge in self.knowledge)
         )
@@ -346,10 +341,8 @@ class JobDescription(BaseAggregateRoot[UUID]):
         object.__setattr__(self, "knowledge", (*self.knowledge, candidate))
         return candidate.id
 
-    def add_skill(self, *, name: str, description: str | None = None) -> UUID:
-        candidate = Skill.create(
-            id=uuid7(), job_description_id=self.id, name=name, description=description
-        )
+    def add_skill(self, *, name: str) -> UUID:
+        candidate = Skill.create(id=uuid7(), job_description_id=self.id, name=name)
         _require_new_id(candidate.id, tuple(skill.id for skill in self.skills))
         require_distinct_names((*[skill.name for skill in self.skills], candidate.name))
         object.__setattr__(self, "skills", (*self.skills, candidate))
@@ -366,7 +359,7 @@ class JobDescription(BaseAggregateRoot[UUID]):
         knowledge: tuple[DefinitionSelection, ...] = (),
         skills: tuple[DefinitionSelection, ...] = (),
     ) -> UUID:
-        """K/S 按序引用 UUID 或新建 (name, description)；完整驗證後納入。"""
+        """K/S 按序引用 UUID 或以名稱新建；完整驗證後納入。"""
         knowledge_ids: list[UUID] = []
         knowledge_candidates: list[Knowledge] = []
         for selection in _DEFINITION_SELECTIONS_ADAPTER.validate_python(
@@ -375,12 +368,10 @@ class JobDescription(BaseAggregateRoot[UUID]):
             if isinstance(selection, UUID):
                 knowledge_ids.append(selection)
             else:
-                knowledge_name, knowledge_description = selection
                 knowledge_candidate = Knowledge.create(
                     id=uuid7(),
                     job_description_id=self.id,
-                    name=knowledge_name,
-                    description=knowledge_description,
+                    name=selection,
                 )
                 knowledge_candidates.append(knowledge_candidate)
                 knowledge_ids.append(knowledge_candidate.id)
@@ -393,12 +384,10 @@ class JobDescription(BaseAggregateRoot[UUID]):
             if isinstance(selection, UUID):
                 skill_ids.append(selection)
             else:
-                skill_name, skill_description = selection
                 skill_candidate = Skill.create(
                     id=uuid7(),
                     job_description_id=self.id,
-                    name=skill_name,
-                    description=skill_description,
+                    name=selection,
                 )
                 skill_candidates.append(skill_candidate)
                 skill_ids.append(skill_candidate.id)
@@ -464,25 +453,21 @@ class JobDescription(BaseAggregateRoot[UUID]):
             weight=DutyWeight(value=weight) if weight is not None else None,
         )
 
-    def update_knowledge(
-        self, *, knowledge_id: UUID, name: str, description: str | None
-    ) -> bool:
+    def update_knowledge(self, *, knowledge_id: UUID, name: str) -> bool:
         knowledge = self.get_knowledge(knowledge_id=knowledge_id)
         candidate_name = EntryName(value=name)
         require_distinct_names(
             (*[x.name for x in self.knowledge if x.id != knowledge_id], candidate_name)
         )
-        return knowledge._update_details(name=candidate_name, description=description)
+        return knowledge._rename(name=candidate_name)
 
-    def update_skill(
-        self, *, skill_id: UUID, name: str, description: str | None
-    ) -> bool:
+    def update_skill(self, *, skill_id: UUID, name: str) -> bool:
         skill = self.get_skill(skill_id=skill_id)
         candidate_name = EntryName(value=name)
         require_distinct_names(
             (*[x.name for x in self.skills if x.id != skill_id], candidate_name)
         )
-        return skill._update_details(name=candidate_name, description=description)
+        return skill._rename(name=candidate_name)
 
     def update_task(
         self,

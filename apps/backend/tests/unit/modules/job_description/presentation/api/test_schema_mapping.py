@@ -66,9 +66,9 @@ def test_add_task_maps_ordered_union_and_lists_to_application_inputs() -> None:
             "requirements": ["要求"],
             "knowledge": [
                 {"kind": "existing", "id": str(KNOWLEDGE_ID)},
-                {"kind": "new", "name": "新知識", "description": None},
+                {"kind": "new", "name": "新知識"},
             ],
-            "skills": [{"kind": "new", "name": "新技能", "description": "說明"}],
+            "skills": [{"kind": "new", "name": "新技能"}],
         }
     )
     result = request.to_application(JD_ID)
@@ -83,9 +83,9 @@ def test_add_task_maps_ordered_union_and_lists_to_application_inputs() -> None:
     assert result.requirements == ("要求",)
     assert result.knowledge == (
         ExistingDefinitionInput(id=KNOWLEDGE_ID),
-        NewDefinitionInput(name="新知識", description=None),
+        NewDefinitionInput(name="新知識"),
     )
-    assert result.skills == (NewDefinitionInput(name="新技能", description="說明"),)
+    assert result.skills == (NewDefinitionInput(name="新技能"),)
 
 
 @pytest.mark.parametrize(
@@ -96,7 +96,7 @@ def test_add_task_maps_ordered_union_and_lists_to_application_inputs() -> None:
         {"kind": "existing", "id": str(KNOWLEDGE_ID), "name": "unexpected"},
         {"kind": "new", "id": str(KNOWLEDGE_ID), "name": "unexpected"},
         {"kind": "new", "name": " "},
-        {"kind": "new", "name": "知識", "description": "\x00"},
+        {"kind": "new", "name": "知識", "description": "說明"},
     ],
 )
 def test_task_definition_union_rejects_missing_unknown_or_ambiguous_tag(
@@ -150,8 +150,8 @@ def description() -> JobDescriptionResult:
                 skill_ids=(SKILL_ID,),
             ),
         ),
-        knowledge=(KnowledgeResult(id=KNOWLEDGE_ID, name="知識", description=None),),
-        skills=(SkillResult(id=SKILL_ID, name="技能", description="說明"),),
+        knowledge=(KnowledgeResult(id=KNOWLEDGE_ID, name="知識"),),
+        skills=(SkillResult(id=SKILL_ID, name="技能"),),
         attitudes=(AttitudeResult(id=UUID(int=7), name="對象", description=None),),
         supplementary_notes=(SupplementaryNoteResult(id=UUID(int=8), text="條件"),),
         version=3,

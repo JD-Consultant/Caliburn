@@ -8,7 +8,7 @@ import './job-description.css';
 
 const sections = [
   { key: 'basic', label: '基本資料' },
-  { key: 'duties', label: '職責與任務' },
+  { key: 'duties', label: '主要職責與工作任務' },
   { key: 'competencies', label: '知識、技能與態度' },
   { key: 'notes', label: '說明與補充事項' },
 ] as const;
@@ -34,15 +34,15 @@ export function JobDescriptionDocument({
   const skillNames = new Map(jobDescription.skills.map((item) => [item.id, item.name]));
   const unclassifiedTasks = jobDescription.tasks.filter((task) => task.duty_id === null);
   const basicFields = [
-    { label: '職務名稱', value: jobDescription.job_title },
+    { label: '職稱', value: jobDescription.job_title },
     {
-      label: '基準職能級別',
+      label: '基準級別',
       value:
         jobDescription.baseline_competency_level === null
           ? null
           : `第 ${String(jobDescription.baseline_competency_level)} 級`,
     },
-    { label: '職務目的', value: jobDescription.purpose, fullWidth: true },
+    { label: '工作描述', value: jobDescription.purpose, fullWidth: true },
   ];
 
   return (
@@ -99,17 +99,17 @@ export function JobDescriptionDocument({
         <section className="jd-section" aria-labelledby={headingId('duties')}>
           <div className="jd-section-heading">
             <h2 id={headingId('duties')} tabIndex={-1}>
-              職責與任務
+              主要職責與工作任務
             </h2>
             <p className="jd-section-count">
-              {jobDescription.duties.length} 項職責 <span aria-hidden="true">·</span>{' '}
-              {jobDescription.tasks.length} 項任務
+              {jobDescription.duties.length} 項主要職責 <span aria-hidden="true">·</span>{' '}
+              {jobDescription.tasks.length} 項工作任務
               {jobDescription.duty_weight_total !== null &&
                 ` · ${dutyWeightSummary(jobDescription.duty_weight_total)}`}
             </p>
           </div>
           {jobDescription.duties.length === 0 && jobDescription.tasks.length === 0 && (
-            <p className="jd-empty">尚未建立職責與任務。</p>
+            <p className="jd-empty">尚未建立主要職責與工作任務。</p>
           )}
           {jobDescription.duties.map((duty) => (
             <DutySection key={duty.id} name={duty.name} weight={duty.weight}>
@@ -121,7 +121,7 @@ export function JobDescriptionDocument({
             </DutySection>
           ))}
           {unclassifiedTasks.length > 0 && (
-            <DutySection name="未分類任務">
+            <DutySection name="未分類工作任務">
               <TaskList
                 tasks={unclassifiedTasks}
                 knowledgeNames={knowledgeNames}
@@ -220,7 +220,7 @@ function CompetencyCatalog({
   emptyText,
 }: {
   title: string;
-  items: JobDescriptionResponse['knowledge'];
+  items: readonly { id: string; name: string; description?: string | null }[];
   emptyText: string;
 }) {
   return (
@@ -233,9 +233,11 @@ function CompetencyCatalog({
           {items.map((item) => (
             <li key={item.id}>
               <h4>{item.name}</h4>
-              <p className={item.description !== null ? '' : 'jd-empty'}>
-                {item.description !== null ? item.description : '尚未填寫說明。'}
-              </p>
+              {item.description !== undefined && (
+                <p className={item.description !== null ? '' : 'jd-empty'}>
+                  {item.description !== null ? item.description : '尚未填寫說明。'}
+                </p>
+              )}
             </li>
           ))}
         </ol>

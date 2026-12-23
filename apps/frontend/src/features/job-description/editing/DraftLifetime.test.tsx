@@ -25,21 +25,21 @@ it('舊頁面晚到的成功回覆不會清掉重新進入後輸入的持久草�
   function Harness() {
     return (
       <JobDescriptionEditorProvider jobDescription={jobDescription} onSaved={saved}>
-        <EditableText draftKey="purpose" label="職務目的" value={null} onSave={save} />
+        <EditableText draftKey="purpose" label="工作描述" value={null} onSave={save} />
       </JobDescriptionEditorProvider>
     );
   }
   const first = render(<Harness />);
-  fireEvent.click(screen.getByRole('button', { name: '修改職務目的' }));
-  fireEvent.change(screen.getByRole('textbox', { name: '職務目的' }), {
+  fireEvent.click(screen.getByRole('button', { name: '修改工作描述' }));
+  fireEvent.change(screen.getByRole('textbox', { name: '工作描述' }), {
     target: { value: '第一筆' },
   });
-  fireEvent.keyDown(screen.getByRole('textbox', { name: '職務目的' }), { key: 'Enter' });
+  fireEvent.keyDown(screen.getByRole('textbox', { name: '工作描述' }), { key: 'Enter' });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
   first.unmount();
   render(<Harness />);
-  fireEvent.click(screen.getByRole('button', { name: '修改職務目的' }));
-  fireEvent.change(screen.getByRole('textbox', { name: '職務目的' }), {
+  fireEvent.click(screen.getByRole('button', { name: '修改工作描述' }));
+  fireEvent.change(screen.getByRole('textbox', { name: '工作描述' }), {
     target: { value: '回來後的新文字' },
   });
   await act(() => {
@@ -47,7 +47,7 @@ it('舊頁面晚到的成功回覆不會清掉重新進入後輸入的持久草�
     return Promise.resolve();
   });
   await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
-  expect(screen.getByRole('textbox', { name: '職務目的' })).toHaveValue('回來後的新文字');
+  expect(screen.getByRole('textbox', { name: '工作描述' })).toHaveValue('回來後的新文字');
   expect(
     loadDrafts(jobDescription.workspace_id, jobDescription.job_description_id).purpose
       ?.value,
@@ -74,7 +74,6 @@ it('建立並引用知識途中離開頁面，原子回覆仍更新快取且不�
       {
         id: '33333333-3333-4333-8333-333333333333',
         name: '分析知識',
-        description: null,
       },
     ],
   };
@@ -131,7 +130,7 @@ it('沒有保留輸入的操作失敗經核對後，新文字恢復明確保存'
         >
           非文字操作
         </button>
-        <EditableText draftKey="purpose" label="職務目的" value={null} onSave={save} />
+        <EditableText draftKey="purpose" label="工作描述" value={null} onSave={save} />
       </>
     );
   }
@@ -145,10 +144,10 @@ it('沒有保留輸入的操作失敗經核對後，新文字恢復明確保存'
   await screen.findByRole('alert');
   await user.click(screen.getByRole('button', { name: '重新讀取' }));
   await user.click(await screen.findByRole('button', { name: '已核對，繼續編輯' }));
-  await user.click(screen.getByRole('button', { name: '修改職務目的' }));
-  fireEvent.change(screen.getByRole('textbox', { name: '職務目的' }), {
+  await user.click(screen.getByRole('button', { name: '修改工作描述' }));
+  fireEvent.change(screen.getByRole('textbox', { name: '工作描述' }), {
     target: { value: '新的輸入' },
   });
-  fireEvent.keyDown(screen.getByRole('textbox', { name: '職務目的' }), { key: 'Enter' });
+  fireEvent.keyDown(screen.getByRole('textbox', { name: '工作描述' }), { key: 'Enter' });
   await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
 });

@@ -51,30 +51,12 @@ INPUT_CASES: tuple[tuple[str, Callable[[str], AddTaskInput]], ...] = (
         ),
     ),
     (
-        "knowledge-description",
-        lambda bad_text: AddTaskInput(
-            expected_version=1,
-            job_description_id=JOB_DESCRIPTION_ID,
-            name="任務",
-            knowledge=(NewDefinitionInput(name="知識", description=bad_text),),
-        ),
-    ),
-    (
         "skill-name",
         lambda bad_text: AddTaskInput(
             expected_version=1,
             job_description_id=JOB_DESCRIPTION_ID,
             name="任務",
             skills=(NewDefinitionInput(name=bad_text),),
-        ),
-    ),
-    (
-        "skill-description",
-        lambda bad_text: AddTaskInput(
-            expected_version=1,
-            job_description_id=JOB_DESCRIPTION_ID,
-            name="任務",
-            skills=(NewDefinitionInput(name="技能", description=bad_text),),
         ),
     ),
 )

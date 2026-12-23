@@ -122,7 +122,6 @@ class SqlAlchemyJobDescriptionQueries:
                 knowledge=KnowledgeResult(
                     id=row.id,
                     name=EntryName(value=row.name).value,
-                    description=row.description,
                 ),
             )
 
@@ -147,7 +146,6 @@ class SqlAlchemyJobDescriptionQueries:
                 skill=SkillResult(
                     id=row.id,
                     name=EntryName(value=row.name).value,
-                    description=row.description,
                 ),
             )
 

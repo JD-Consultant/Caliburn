@@ -184,12 +184,9 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
             job_description_id=JD,
             expected_version=v,
             name="新增",
-            description=" 原文 ",
             uow_factory=lambda: u,
         ),
-        lambda r: (
-            r.knowledge[-1].name == "新增" and r.knowledge[-1].description == " 原文 "
-        ),
+        lambda r: r.knowledge[-1].name == "新增",
     ),
     (
         "update_knowledge",
@@ -199,11 +196,11 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
                 job_description_id=JD,
                 knowledge_id=K1,
                 expected_version=v,
-                description="新內容",
+                name="新內容",
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: r.knowledge[0].description == "新內容",
+        lambda r: r.knowledge[0].name == "新內容",
     ),
     (
         "move_knowledge",
@@ -237,10 +234,9 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
             job_description_id=JD,
             expected_version=v,
             name="新增",
-            description=" 原文 ",
             uow_factory=lambda: u,
         ),
-        lambda r: r.skills[-1].name == "新增" and r.skills[-1].description == " 原文 ",
+        lambda r: r.skills[-1].name == "新增",
     ),
     (
         "update_skill",
@@ -250,11 +246,11 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
                 job_description_id=JD,
                 skill_id=S1,
                 expected_version=v,
-                description="新內容",
+                name="新內容",
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: r.skills[0].description == "新內容",
+        lambda r: r.skills[0].name == "新內容",
     ),
     (
         "move_skill",

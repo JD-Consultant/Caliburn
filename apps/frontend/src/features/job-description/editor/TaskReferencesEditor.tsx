@@ -198,18 +198,17 @@ function CreateAndLinkDefinition({
   return (
     <NamedCreateForm
       nameLabel={`${operations.label}名稱`}
-      descriptionLabel={`${operations.label}說明（選填）`}
       submitLabel={`建立並引用${operations.label}`}
       draftKey={`new:${kind}-link:${task.id}`}
       onDone={onDone}
       disabled={blocked}
-      onCreate={(name, description) =>
+      onCreate={(name) =>
         execute((current) =>
           operations.createAndLink(
             current.workspace_id,
             current.job_description_id,
             task.id,
-            { expected_version: current.version, name, description },
+            { expected_version: current.version, name },
           ),
         )
       }

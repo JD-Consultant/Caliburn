@@ -219,7 +219,7 @@ it('恢復帶目前版本且使用成功回覆的新版本，較早的查詢不�
 
 it('有未確認草稿時只能返回編輯頁處理，不能恢復歷史', async () => {
   storeDrafts(workspaceId, current.job_description_id, {
-    purpose: { value: '尚未送出的文字', baseValue: null, label: '職務目的' },
+    purpose: { value: '尚未送出的文字', baseValue: null, label: '工作描述' },
   });
   vi.stubGlobal('fetch', serveHistory());
   showHistory();
@@ -266,7 +266,7 @@ it('確認視窗開啟後出現未確認輸入，也必須阻止恢復', async (
   await screen.findByRole('heading', { name: '舊職務 2', level: 1 });
   await user.click(screen.getByRole('button', { name: '恢復此版本' }));
   storeDrafts(workspaceId, current.job_description_id, {
-    purpose: { value: '剛新增的草稿', baseValue: null, label: '職務目的' },
+    purpose: { value: '剛新增的草稿', baseValue: null, label: '工作描述' },
   });
   await user.click(screen.getByRole('button', { name: '確認恢復' }));
   expect(screen.getByRole('alert')).toHaveTextContent('未確認輸入');

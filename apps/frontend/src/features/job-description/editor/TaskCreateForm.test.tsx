@@ -29,14 +29,14 @@ it('建立任務一次送出獨立多筆工作產出、行為指標及新／既�
     <TaskCreateForm
       jobDescription={{
         ...jobDescription,
-        knowledge: [{ id: 'existing-k', name: '法規', description: null }],
+        knowledge: [{ id: 'existing-k', name: '法規' }],
       }}
       dutyId="duty-a"
       onCreate={onCreate}
       onDone={() => undefined}
     />,
   );
-  await user.type(screen.getByRole('textbox', { name: '任務名稱' }), '查核');
+  await user.type(screen.getByRole('textbox', { name: '工作任務名稱' }), '查核');
   await user.click(screen.getByText('一併加入工作產出、行為指標與知識技能'));
   await user.click(screen.getByRole('button', { name: '加入工作產出' }));
   await user.type(screen.getByRole('textbox', { name: '工作產出 1' }), '報告');
@@ -47,7 +47,7 @@ it('建立任務一次送出獨立多筆工作產出、行為指標及新／既�
   await user.click(screen.getByRole('checkbox', { name: '法規' }));
   await user.click(screen.getByRole('button', { name: '加入新技能' }));
   await user.type(screen.getByRole('textbox', { name: '新技能名稱 1' }), '訪談');
-  await user.click(screen.getByRole('button', { name: '建立任務' }));
+  await user.click(screen.getByRole('button', { name: '建立工作任務' }));
   expect(onCreate).toHaveBeenCalledExactlyOnceWith({
     name: '查核',
     duty_id: 'duty-a',
@@ -55,7 +55,7 @@ it('建立任務一次送出獨立多筆工作產出、行為指標及新／既�
     outcomes: ['報告', '紀錄'],
     requirements: ['可追溯'],
     knowledge: [{ kind: 'existing', id: 'existing-k' }],
-    skills: [{ kind: 'new', name: '訪談', description: null }],
+    skills: [{ kind: 'new', name: '訪談' }],
   });
 });
 
@@ -70,9 +70,14 @@ it('新增失敗保留表單輸入，避免使用者重填多筆內容', async (
       onDone={onDone}
     />,
   );
-  await user.type(screen.getByRole('textbox', { name: '任務名稱' }), '待確認任務');
-  await user.click(screen.getByRole('button', { name: '建立任務' }));
-  expect(screen.getByRole('textbox', { name: '任務名稱' })).toHaveValue('待確認任務');
+  await user.type(
+    screen.getByRole('textbox', { name: '工作任務名稱' }),
+    '待確認工作任務',
+  );
+  await user.click(screen.getByRole('button', { name: '建立工作任務' }));
+  expect(screen.getByRole('textbox', { name: '工作任務名稱' })).toHaveValue(
+    '待確認工作任務',
+  );
   expect(onDone).not.toHaveBeenCalled();
 });
 
@@ -81,11 +86,16 @@ it('重新掛載會展開未建立的任務草稿，核對前不送出', async (
   vi.stubGlobal('fetch', fetch);
   const user = userEvent.setup();
   const view = renderForm(<JobDescriptionEditor />);
-  await user.click(screen.getByRole('button', { name: '新增任務' }));
-  await user.type(screen.getByRole('textbox', { name: '任務名稱' }), '保留的新增任務');
+  await user.click(screen.getByRole('button', { name: '新增工作任務' }));
+  await user.type(
+    screen.getByRole('textbox', { name: '工作任務名稱' }),
+    '保留的新增工作任務',
+  );
   view.unmount();
   renderForm(<JobDescriptionEditor />);
-  expect(screen.getByRole('textbox', { name: '任務名稱' })).toHaveValue('保留的新增任務');
-  expect(screen.getByRole('button', { name: '建立任務' })).toBeDisabled();
+  expect(screen.getByRole('textbox', { name: '工作任務名稱' })).toHaveValue(
+    '保留的新增工作任務',
+  );
+  expect(screen.getByRole('button', { name: '建立工作任務' })).toBeDisabled();
   expect(fetch).not.toHaveBeenCalled();
 });

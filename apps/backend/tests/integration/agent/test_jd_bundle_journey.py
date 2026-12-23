@@ -134,8 +134,8 @@ def test_read_views_keep_refs_after_restart_and_reject_invalid_targets(
             "交付核對清單",
             "異常紀錄",
         ]
-        assert outputs["full"]["knowledge"][0]["description"] == "完整規格"
-        assert outputs["full"]["skills"][0]["description"] == "完整判讀方法"
+        assert outputs["full"]["knowledge"][0]["name"] == "交付規格"
+        assert outputs["full"]["skills"][0]["name"] == "異常判讀"
         assert outputs["full"]["duties"][0]["weight"] == 40
         assert str(target_task.id) not in json.dumps(outputs)
         updated = update_task(

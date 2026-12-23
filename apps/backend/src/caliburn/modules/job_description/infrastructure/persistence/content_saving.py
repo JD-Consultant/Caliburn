@@ -89,14 +89,14 @@ def save_content(
             saved.knowledge,
             wanted.knowledge,
             ("id",),
-            ("name", "description", "position"),
+            ("name", "position"),
         )
         _sync(
             session,
             saved.skills,
             wanted.skills,
             ("id",),
-            ("name", "description", "position"),
+            ("name", "position"),
         )
         session.flush()
         _sync(
@@ -360,7 +360,6 @@ def _desired_content(
                 id=x.id,
                 job_description_id=job_description.id,
                 name=x.name.value,
-                description=x.description,
                 position=knowledge[x.id],
             )
             for x in job_description.knowledge
@@ -370,7 +369,6 @@ def _desired_content(
                 id=x.id,
                 job_description_id=job_description.id,
                 name=x.name.value,
-                description=x.description,
                 position=skills[x.id],
             )
             for x in job_description.skills

@@ -121,14 +121,9 @@ def snapshot_root(pg_engine: Engine, jd_workspace_id: UUID) -> JobDescription:
                 id=knowledge_id,
                 job_description_id=jd_id,
                 name="知識",
-                description="正文",
             ),
         ),
-        skills=(
-            Skill.create(
-                id=skill_id, job_description_id=jd_id, name="技能", description=None
-            ),
-        ),
+        skills=(Skill.create(id=skill_id, job_description_id=jd_id, name="技能"),),
         tasks=tuple(
             JobTask.create(
                 id=uuid7(),

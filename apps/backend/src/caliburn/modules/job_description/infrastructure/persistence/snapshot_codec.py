@@ -108,7 +108,6 @@ def _to_domain(content: JobDescriptionContent) -> JobDescription:
                 id=x.id,
                 job_description_id=jd_id,
                 name=x.name,
-                description=x.description,
             )
             for x in content.knowledge
         ),
@@ -117,7 +116,6 @@ def _to_domain(content: JobDescriptionContent) -> JobDescription:
                 id=x.id,
                 job_description_id=jd_id,
                 name=x.name,
-                description=x.description,
             )
             for x in content.skills
         ),

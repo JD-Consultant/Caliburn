@@ -223,9 +223,7 @@ def test_complete_task_is_one_commit_with_new_and_existing_definitions() -> None
                     "capability_read_ref": harness.ref("knowledge", knowledge),
                 }
             ],
-            "required_skills": [
-                {"kind": "new", "name": "診斷", "description": "判讀異常"}
-            ],
+            "required_skills": [{"kind": "new", "name": "診斷"}],
         },
     )
     saved = harness.store.snapshot()
@@ -434,8 +432,8 @@ def test_profile_preserves_omitted_fields_and_clears_only_selected_field() -> No
     "item",
     [
         {"kind": "duty", "name": "設備", "weight": 40},
-        {"kind": "knowledge", "name": "設備原理", "description": "設備結構"},
-        {"kind": "skill", "name": "判讀", "description": "判讀異常"},
+        {"kind": "knowledge", "name": "設備原理"},
+        {"kind": "skill", "name": "判讀"},
         {"kind": "attitude", "name": "維修組", "description": "異常交接"},
         {
             "kind": "supplementary_note",
@@ -449,7 +447,9 @@ def test_create_revise_delete_item_keeps_one_identity(
     harness = Harness()
     created = payload(harness.invoke("create_jd_item", {"item": item}))
     ref = created["read_ref"]
-    field = "text" if item["kind"] == "supplementary_note" else "description"
+    field = {"supplementary_note": "text", "attitude": "description"}.get(
+        str(item["kind"]), "name"
+    )
     change: dict[str, object] = (
         {"action": "set_duty_weight", "value": 60}
         if item["kind"] == "duty"
@@ -501,14 +501,12 @@ def test_task_patch_combines_field_details_and_new_capability_once() -> None:
                         "action": "create_capability",
                         "kind": "skill",
                         "name": "診斷",
-                        "description": None,
                     },
                     {"action": "add_detail", "kind": "outcome", "text": "可運作設備"},
                     {
                         "action": "create_capability",
                         "kind": "knowledge",
                         "name": "電路",
-                        "description": None,
                     },
                     {"action": "add_detail", "kind": "requirement", "text": "按時完成"},
                 ],

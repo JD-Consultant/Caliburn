@@ -21,14 +21,12 @@ erDiagram
         uuid id PK
         uuid job_description_id FK
         text name "知識名稱"
-        text? description "知識說明"
         int position "JD 知識清單內順序"
     }
     skills {
         uuid id PK
         uuid job_description_id FK
         text name "技能名稱"
-        text? description "技能說明"
         int position "JD 技能清單內順序"
     }
     task_knowledge {

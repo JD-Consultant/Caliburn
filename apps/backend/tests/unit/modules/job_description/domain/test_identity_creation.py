@@ -37,8 +37,8 @@ def test_additions_generate_identifiers_and_preserve_mixed_definition_order() ->
         duty_id=duty_id,
         outcomes=("查詢報表", "明細清單"),
         requirements=("內容正確",),
-        knowledge=(knowledge_id, ("新知識", None), knowledge_id),
-        skills=(("新技能", "分析能力"), skill_id),
+        knowledge=(knowledge_id, "新知識", knowledge_id),
+        skills=("新技能", skill_id),
     )
     outcome_id = jd.add_outcome(task_id=task_id, text="附錄")
     requirement_id = jd.add_requirement(task_id=task_id, text="按時交付")

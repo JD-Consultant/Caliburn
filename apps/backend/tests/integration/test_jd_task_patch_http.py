@@ -89,7 +89,6 @@ def test_compound_patch_creates_and_links_content_in_one_snapshot(
             {
                 "action": "create_and_link_skill",
                 "name": "新技能",
-                "description": "細節",
             },
         ],
     )
@@ -104,7 +103,7 @@ def test_compound_patch_creates_and_links_content_in_one_snapshot(
     assert [item["text"] for item in task["requirements"]] == ["可核對要求"]
     assert task["knowledge_ids"] == [knowledge_id, result["knowledge"][1]["id"]]
     assert task["skill_ids"] == [skill_id, result["skills"][1]["id"]]
-    assert result["skills"][1]["description"] == "細節"
+    assert result["skills"][1]["name"] == "新技能"
     after = journey.client.get(journey.url + "/history").json()["items"]
     assert len(after) == len(history) + 1
     assert after[1:] == history

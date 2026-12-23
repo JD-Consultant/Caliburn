@@ -8,7 +8,7 @@ import { citation } from '../sources/source-fixtures';
 const before = {
   ...jobDescription,
   duties: [{ id: 'duty-1', name: '客戶服務', weight: null }],
-  knowledge: [{ id: 'knowledge-1', name: '服務流程', description: null }],
+  knowledge: [{ id: 'knowledge-1', name: '服務流程' }],
   tasks: [
     {
       id: 'task-1',
@@ -25,10 +25,7 @@ const before = {
 const after = {
   ...before,
   job_title: '客服專員',
-  knowledge: [
-    ...before.knowledge,
-    { id: 'knowledge-2', name: '個資保護', description: '依法處理客戶資料' },
-  ],
+  knowledge: [...before.knowledge, { id: 'knowledge-2', name: '個資保護' }],
   tasks: before.tasks.map((task) => ({
     ...task,
     duty_id: null,
@@ -63,10 +60,7 @@ const difference: JobDescriptionDifferenceResponse = {
       kind: 'knowledge',
       id: 'knowledge-2',
       change: 'added',
-      fields: [
-        { field: 'name', before: null, after: '個資保護' },
-        { field: 'description', before: null, after: '依法處理客戶資料' },
-      ],
+      fields: [{ field: 'name', before: null, after: '個資保護' }],
     },
   ],
   collections: [
@@ -84,14 +78,13 @@ it('將欄位、所屬職責、刪除的工作產出與引用順序顯示為業�
   const { container } = render(
     <JobDescriptionDifference difference={difference} before={before} after={after} />,
   );
-  expect(screen.getByText('職務名稱')).toBeVisible();
-  expect(screen.getByText('所屬職責')).toBeVisible();
+  expect(screen.getByText('職稱')).toBeVisible();
+  expect(screen.getByText('所屬主要職責')).toBeVisible();
   expect(screen.getByText('客戶服務')).toBeVisible();
-  expect(screen.getByText('未分類任務')).toBeVisible();
+  expect(screen.getByText('未分類工作任務')).toBeVisible();
   expect(screen.getByRole('heading', { name: '工作產出 · 回覆詢問' })).toBeVisible();
   expect(screen.getByText('刪除')).toBeVisible();
   expect(screen.getByText('新增')).toBeVisible();
-  expect(screen.getByText('依法處理客戶資料')).toBeVisible();
   const references = screen.getByRole('region', { name: '知識引用 · 回覆詢問' });
   expect(within(references).getByText('項目與順序變化')).toBeVisible();
   expect(within(references).getAllByRole('list')[1]?.textContent).toBe(

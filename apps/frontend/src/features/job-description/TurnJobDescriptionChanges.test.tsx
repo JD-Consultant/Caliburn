@@ -104,7 +104,7 @@ it('唯讀不可撤銷；未確認草稿在最後按下確認時仍阻止送出'
   await user.click(screen.getByRole('button', { name: '該輪 JD 變更' }));
   await user.click(await screen.findByRole('button', { name: '撤銷此輪 JD 改動' }));
   storeDrafts(workspaceId, jdId, {
-    'basic.purpose': { value: '草稿', baseValue: null, label: '職務目的' },
+    'basic.purpose': { value: '草稿', baseValue: null, label: '工作描述' },
   });
   await user.click(screen.getByRole('button', { name: '確認撤銷此輪 JD 改動' }));
   expect(

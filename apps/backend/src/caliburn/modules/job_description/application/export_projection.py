@@ -14,14 +14,14 @@ def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
     blocks = ["<h1>職務說明書</h1>"]
     for label, value in (
         ("職稱", snapshot.job_title),
-        ("職務目的", snapshot.purpose),
+        ("工作描述", snapshot.purpose),
     ):
         if value is not None:
             blocks.extend((_heading(2, label), _paragraph(value)))
     if snapshot.baseline_competency_level is not None:
         blocks.extend(
             (
-                _heading(2, "基準職能級別"),
+                _heading(2, "基準級別"),
                 _paragraph(str(snapshot.baseline_competency_level)),
             )
         )
@@ -32,25 +32,25 @@ def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
             raise ValueError("JD 匯出內容不完整")
         tasks_by_duty[task.duty_id].append(task)
     knowledge_labels = {
-        item.id: f"知識 {index}：{item.name}"
+        item.id: f"K{index:02} {item.name}"
         for index, item in enumerate(snapshot.knowledge, 1)
     }
     skill_labels = {
-        item.id: f"技能 {index}：{item.name}"
+        item.id: f"S{index:02} {item.name}"
         for index, item in enumerate(snapshot.skills, 1)
     }
     if snapshot.duties or snapshot.tasks:
         blocks.append(_heading(2, "主要職責與工作任務"))
     total = snapshot.duty_weight_total
     if total is not None and total != 100:
-        blocks.append(_paragraph(f"提醒：職責權重合計 {total}%，不是 100%。"))
+        blocks.append(_paragraph(f"提醒：主要職責權重合計 {total}%，不是 100%。"))
     for index, duty in enumerate(snapshot.duties, 1):
-        blocks.append(_heading(3, f"職責 {index}：{duty.name}"))
+        blocks.append(_heading(3, f"主要職責 {index}：{duty.name}"))
         if duty.weight is not None:
             blocks.append(_paragraph(f"權重：{duty.weight}%"))
         blocks.extend(_tasks(tasks_by_duty[duty.id], knowledge_labels, skill_labels))
     if tasks_by_duty[None]:
-        blocks.append(_heading(3, "未分類任務"))
+        blocks.append(_heading(3, "未分類工作任務"))
         blocks.extend(_tasks(tasks_by_duty[None], knowledge_labels, skill_labels))
     for items, label, labels in (
         (snapshot.knowledge, "知識", knowledge_labels),
@@ -58,10 +58,9 @@ def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
     ):
         if items:
             blocks.append(_heading(2, f"所需{label}"))
-        for item in items:
-            blocks.append(_heading(3, labels[item.id]))
-            if item.description is not None:
-                blocks.append(_paragraph(item.description))
+            blocks.append("<ul>")
+            blocks.extend(f"<li>{escape(labels[item.id])}</li>" for item in items)
+            blocks.append("</ul>")
     if snapshot.attitudes:
         blocks.append(_heading(2, "態度"))
     for attitude in snapshot.attitudes:
@@ -95,7 +94,7 @@ def _tasks(
 ) -> list[str]:
     blocks = []
     for index, task in enumerate(tasks, 1):
-        blocks.append(_heading(4, f"任務 {index}：{task.name}"))
+        blocks.append(_heading(4, f"工作任務 {index}：{task.name}"))
         if task.competency_level is not None:
             blocks.append(_paragraph(f"職能級別：{task.competency_level}"))
         for details, label in (

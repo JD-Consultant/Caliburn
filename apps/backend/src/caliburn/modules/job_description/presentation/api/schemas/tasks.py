@@ -72,7 +72,6 @@ class AddTaskRequest(WriteRequest):
     )
 
     name: NameInput
-    description: StorableText | None = None
     duty_id: HttpId | None = None
     competency_level: CompetencyLevelInput | None = None
     outcomes: list[NonBlankText] = Field(default_factory=list)
@@ -88,7 +87,6 @@ class AddTaskRequest(WriteRequest):
             expected_version=self.expected_version,
             correlation_id=self.correlation_id,
             name=self.name,
-            description=self.description,
             duty_id=self.duty_id,
             competency_level=self.competency_level,
             outcomes=tuple(self.outcomes),
@@ -268,8 +266,7 @@ TaskChangeRequest = Annotated[
 
 def _task_patch_json_schema(schema: dict[str, Any]) -> None:
     schema["anyOf"] = [
-        {"required": [field]}
-        for field in ("name", "description", "competency_level", "placement")
+        {"required": [field]} for field in ("name", "competency_level", "placement")
     ] + [
         {
             "required": ["changes"],
@@ -288,7 +285,6 @@ class UpdateTaskRequest(PatchRequest):
     model_config = ConfigDict(json_schema_extra=_task_patch_json_schema)
     patch_fields = (
         "name",
-        "description",
         "competency_level",
         "placement",
         "changes",
@@ -297,7 +293,6 @@ class UpdateTaskRequest(PatchRequest):
     nonnullable_patch_fields = ("name", "placement")
 
     name: NameInput | SkipJsonSchema[None] = None
-    description: StorableText | None = None
     competency_level: CompetencyLevelInput | None = None
     placement: TaskPlacementRequest | SkipJsonSchema[None] = None
     citations: CitationRequests = ()
@@ -310,7 +305,7 @@ class UpdateTaskRequest(PatchRequest):
     def _require_task_patch(self) -> Self:
         if (
             not self.model_fields_set.intersection(
-                {"name", "description", "competency_level", "placement"}
+                {"name", "competency_level", "placement"}
             )
             and not self.changes
             and not self.citations

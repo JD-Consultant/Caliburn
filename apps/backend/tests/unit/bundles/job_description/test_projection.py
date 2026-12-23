@@ -23,19 +23,16 @@ def snapshot() -> JobDescriptionResult:
             "workspace_id": UUID(int=2),
             "version": 7,
             "job_title": "倉管",
-            "organization_unit": None,
-            "reports_to": None,
             "purpose": "保留 task_999 原文",
             "baseline_competency_level": 3,
-            "duties": [{"id": UUID(int=3), "name": "收貨", "scope": "範圍"}],
+            "duties": [{"id": UUID(int=3), "name": "收貨", "weight": 40}],
             "tasks": [
                 {
                     "id": UUID(int=4),
                     "duty_id": UUID(int=3),
                     "name": "驗收",
-                    "description": " 原文\n",
                     "competency_level": 2,
-                    "outcomes": [{"id": UUID(int=5), "text": "完成清單"}],
+                    "outcomes": [{"id": UUID(int=5), "text": " 完成清單\n"}],
                     "requirements": [{"id": UUID(int=6), "text": "逐項核對"}],
                     "knowledge_ids": [UUID(int=7)],
                     "skill_ids": [UUID(int=8)],
@@ -45,12 +42,10 @@ def snapshot() -> JobDescriptionResult:
                 {"id": UUID(int=7), "name": "商品規格", "description": "知識正文"}
             ],
             "skills": [{"id": UUID(int=8), "name": "查驗", "description": "技能正文"}],
-            "collaborations": [
-                {"id": UUID(int=9), "collaborator_name": "採購", "scope": "異常"}
+            "attitudes": [
+                {"id": UUID(int=9), "name": "謹慎細心", "description": "異常"}
             ],
-            "conditions": [
-                {"id": UUID(int=10), "kind": "work_environment", "text": "倉庫"}
-            ],
+            "supplementary_notes": [{"id": UUID(int=10), "text": "倉庫"}],
         },
         strict=False,
     )
@@ -64,8 +59,8 @@ def refs() -> dict[ReferenceTarget, str]:
         ("requirement", 6),
         ("knowledge", 7),
         ("skill", 8),
-        ("collaboration", 9),
-        ("condition", 10),
+        ("attitude", 9),
+        ("supplementary_note", 10),
     )
     return {
         ReferenceTarget(kind, UUID(int=number)): f"{kind}_{number + 100}"
@@ -82,8 +77,7 @@ def test_full_projection_preserves_text_and_projects_all_relationships() -> None
     task = result["tasks"][0]
     assert task["read_ref"] == "task_104"
     assert task["duty_ref"] == "duty_103"
-    assert task["description"] == " 原文\n"
-    assert task["outcomes"] == [{"read_ref": "outcome_105", "text": "完成清單"}]
+    assert task["outcomes"] == [{"read_ref": "outcome_105", "text": " 完成清單\n"}]
     assert task["knowledge_refs"] == ["knowledge_107"]
     assert task["skill_refs"] == ["skill_108"]
     assert set(reference_targets(snapshot())) == set(refs())
@@ -94,7 +88,7 @@ def test_navigation_retains_all_kinds_and_counts_without_full_task_text() -> Non
     task = result["tasks"][0]
     assert task["outcome_count"] == 1
     assert task["requirement_count"] == 1
-    assert "description" not in task and "outcomes" not in task
+    assert "outcomes" not in task
     assert task["knowledge_refs"] == ["knowledge_107"]
     assert all(
         len(result[key]) == 1
@@ -103,8 +97,8 @@ def test_navigation_retains_all_kinds_and_counts_without_full_task_text() -> Non
             "tasks",
             "knowledge",
             "skills",
-            "collaborations",
-            "conditions",
+            "attitudes",
+            "supplementary_notes",
         )
     )
 

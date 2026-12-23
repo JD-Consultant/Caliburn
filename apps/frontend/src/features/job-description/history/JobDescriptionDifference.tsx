@@ -1,6 +1,5 @@
 import { useId } from 'react';
 import { Box, Chip } from '@mui/material';
-import { conditionLabels } from '../labels';
 import { JobDescriptionSourcesProvider } from '../sources/JobDescriptionSourcesProvider';
 import { JobDescriptionSources } from '../sources/JobDescriptionSources';
 import { citationTargetLabel } from '../sources/source-labels';
@@ -22,8 +21,8 @@ const itemLabels: Record<ItemKind, string> = {
   requirement: '行為指標',
   knowledge: '知識',
   skill: '技能',
-  collaboration: '協作對象',
-  condition: '共通條件',
+  attitude: '態度',
+  supplementary_note: '說明與補充事項',
   citation: '來源引用',
 };
 const collectionLabels: Record<CollectionKind, string> = {
@@ -31,8 +30,8 @@ const collectionLabels: Record<CollectionKind, string> = {
   tasks: '任務',
   knowledge: '知識',
   skills: '技能',
-  collaborations: '協作對象',
-  conditions: '共通條件',
+  attitudes: '態度',
+  supplementary_notes: '說明與補充事項',
   outcomes: '工作產出',
   requirements: '行為指標',
   knowledge_ids: '知識引用',
@@ -41,18 +40,14 @@ const collectionLabels: Record<CollectionKind, string> = {
 };
 const fieldLabels: Record<string, string> = {
   job_title: '職務名稱',
-  organization_unit: '組織單位',
-  reports_to: '直屬主管',
   purpose: '職務目的',
   baseline_competency_level: '基準職能級別',
   name: '名稱',
-  scope: '範圍',
+  weight: '權重',
   description: '說明',
   duty_id: '所屬職責',
   competency_level: '職能級別',
   text: '內容',
-  collaborator_name: '協作對象名稱',
-  kind: '條件分類',
   workspace_id: '所屬工作區',
   target_kind: '引用目標類型',
   target_id: '引用目標',
@@ -64,12 +59,6 @@ const fieldLabels: Record<string, string> = {
 };
 const changeLabels = { added: '新增', removed: '刪除', modified: '修改' } as const;
 
-function conditionName(value: string) {
-  return (
-    Object.entries(conditionLabels).find(([kind]) => kind === value)?.[1] ?? '共通條件'
-  );
-}
-
 function contentNames(content: JobDescriptionContentResponse) {
   const names = new Map<string, string>([
     [content.job_description_id, content.job_title ?? '職務說明書'],
@@ -77,11 +66,8 @@ function contentNames(content: JobDescriptionContentResponse) {
     ...content.tasks.map((item): [string, string] => [item.id, item.name]),
     ...content.knowledge.map((item): [string, string] => [item.id, item.name]),
     ...content.skills.map((item): [string, string] => [item.id, item.name]),
-    ...content.collaborations.map((item): [string, string] => [
-      item.id,
-      item.collaborator_name,
-    ]),
-    ...content.conditions.map((item): [string, string] => [item.id, item.text]),
+    ...content.attitudes.map((item): [string, string] => [item.id, item.name]),
+    ...content.supplementary_notes.map((item): [string, string] => [item.id, item.text]),
   ]);
   for (const task of content.tasks) {
     for (const item of [...task.outcomes, ...task.requirements])
@@ -107,10 +93,7 @@ function itemTitle(
     );
     return `${itemLabels[item.kind]} · ${task?.name ?? '所屬任務'}`;
   }
-  if (item.kind === 'condition') {
-    const condition = content.conditions.find((entry) => entry.id === item.id);
-    return `${itemLabels[item.kind]} · ${condition ? conditionLabels[condition.kind] : '條件內容'}`;
-  }
+  if (item.kind === 'supplementary_note') return itemLabels[item.kind];
   return `${itemLabels[item.kind]} · ${names.get(item.id) ?? '未命名項目'}`;
 }
 
@@ -130,7 +113,7 @@ function fieldValue(
   if (field === 'item_id') return '固定 Memory 項目';
   if (field === 'published_version') return `發布版 ${String(value)}`;
   if (field === 'jd_changed') return value === 1 ? '待核對' : '未標示待核對';
-  if (field === 'kind') return conditionName(String(value));
+  if (field === 'weight') return `${String(value)}%`;
   if (field === 'workspace_id') return '本工作區';
   if (field === 'competency_level' || field === 'baseline_competency_level')
     return `第 ${String(value)} 級`;
@@ -144,8 +127,6 @@ function collectionTitle(
   const label = collectionLabels[collection.collection];
   if (collection.collection === 'tasks')
     return `${label} · ${collection.group === null ? '未分類任務' : (names.get(collection.group) ?? '所屬職責')}`;
-  if (collection.collection === 'conditions')
-    return `${label} · ${conditionName(collection.group ?? '')}`;
   if (
     ['outcomes', 'requirements', 'knowledge_ids', 'skill_ids'].includes(
       collection.collection,

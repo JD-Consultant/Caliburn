@@ -24,15 +24,6 @@ INPUT_CASES: tuple[tuple[str, Callable[[str], AddTaskInput]], ...] = (
         ),
     ),
     (
-        "task-description",
-        lambda bad_text: AddTaskInput(
-            expected_version=1,
-            job_description_id=JOB_DESCRIPTION_ID,
-            name="任務",
-            description=bad_text,
-        ),
-    ),
-    (
         "outcome",
         lambda bad_text: AddTaskInput(
             expected_version=1,
@@ -103,6 +94,6 @@ INPUT_CASES: tuple[tuple[str, Callable[[str], AddTaskInput]], ...] = (
 def test_unrepresentable_text_is_rejected_by_public_input(
     make_input: Callable[[str], AddTaskInput], bad_text: str
 ) -> None:
-    """Task 與新 K/S 的八個文字位置都拒絕 NUL 與孤立 surrogate。"""
+    """Task 與新 K/S 的七個文字位置都拒絕 NUL 與孤立 surrogate。"""
     with pytest.raises(InvalidJobDescriptionInputError):
         make_input(bad_text)

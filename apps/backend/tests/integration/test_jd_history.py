@@ -9,10 +9,9 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import Engine
 
-from caliburn.modules.job_description.application.collaborations import (
-    add_collaboration,
+from caliburn.modules.job_description.application.attitudes import (
+    add_attitude,
 )
-from caliburn.modules.job_description.application.conditions import add_condition
 from caliburn.modules.job_description.application.duties import (
     UpdateDutyInput,
     add_duty,
@@ -44,6 +43,9 @@ from caliburn.modules.job_description.application.knowledge import (
     delete_knowledge,
 )
 from caliburn.modules.job_description.application.placement import PlacementInput
+from caliburn.modules.job_description.application.supplementary_notes import (
+    add_supplementary_note,
+)
 from caliburn.modules.job_description.application.tasks.inputs import (
     AddTaskInput,
     ExistingDefinitionInput,
@@ -57,7 +59,6 @@ from caliburn.modules.job_description.application.tasks.lifecycle import (
     delete_task,
     update_task,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.infrastructure.persistence.queries import (
     SqlAlchemyJobDescriptionQueries,
 )
@@ -105,19 +106,18 @@ def complete_jd(pg_engine: Engine, jd_workspace_id: UUID) -> JobDescriptionResul
         ),
         uow_factory=factory,
     )
-    current = add_collaboration(
+    current = add_attitude(
         workspace_id=jd_workspace_id,
         job_description_id=current.job_description_id,
         expected_version=current.version,
-        collaborator_name="主管",
-        scope="核對",
+        name="主管",
+        description="核對",
         uow_factory=factory,
     )
-    return add_condition(
+    return add_supplementary_note(
         workspace_id=jd_workspace_id,
         job_description_id=current.job_description_id,
         expected_version=current.version,
-        kind=ConditionKind.QUALIFICATION,
         text="相關經驗",
         uow_factory=factory,
     )
@@ -127,7 +127,7 @@ def test_complete_historical_cut_keeps_unchanged_parents_and_changed_child(
     pg_engine: Engine,
     complete_jd: JobDescriptionResult,
 ) -> None:
-    """只改 P 時，Task 舊列與 O／K/S／協作條件仍組成同一保存點的完整 JD。"""
+    """只改 P 時，Task 舊列與 O／K/S／態度條件仍組成同一保存點的完整 JD。"""
     factory = partial(
         SqlAlchemyJobDescriptionUnitOfWork, create_session_factory(pg_engine)
     )

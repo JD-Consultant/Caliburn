@@ -29,7 +29,7 @@ CASES: list[tuple[type[NamedEntity], str, Edit]] = [
     (
         Duty,
         "duties",
-        lambda jd, name, text: jd.update_duty(duty_id=ENTRY_ID, name=name, scope=text),
+        lambda jd, name, _: jd.update_duty(duty_id=ENTRY_ID, name=name, weight=None),
     ),
     (
         Knowledge,
@@ -48,8 +48,8 @@ CASES: list[tuple[type[NamedEntity], str, Edit]] = [
     (
         JobTask,
         "tasks",
-        lambda jd, name, text: jd.update_task(
-            task_id=ENTRY_ID, name=name, description=text, competency_level=None
+        lambda jd, name, _: jd.update_task(
+            task_id=ENTRY_ID, name=name, competency_level=None
         ),
     ),
 ]
@@ -124,7 +124,7 @@ def test_blank_name_rejection_preserves_the_whole_jd(
     assert jd.model_dump() == before
 
 
-@pytest.mark.parametrize(("entity_type", "collection", "edit"), CASES)
+@pytest.mark.parametrize(("entity_type", "collection", "edit"), CASES[1:3])
 def test_edit_is_atomic_preserves_identity_and_can_clear_optional_text(
     entity_type: type[NamedEntity],
     collection: str,
@@ -157,8 +157,7 @@ def test_edit_is_atomic_preserves_identity_and_can_clear_optional_text(
     assert entry.name.value == "新名稱"
     assert entry.id == ENTRY_ID and entry.job_description_id == JD_ID
     assert hash(entry) == original_hash
-    text_field = "scope" if isinstance(entry, Duty) else "description"
-    assert getattr(entry, text_field) is None
+    assert isinstance(entry, Knowledge | Skill) and entry.description is None
 
 
 @pytest.mark.parametrize(("entity_type", "collection", "edit"), CASES)

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { TextField } from '@mui/material';
+import { InputAdornment, TextField } from '@mui/material';
 import type { JobDescriptionResponse } from '../../../shared/api/generated/types.gen';
 import { IconAction } from '../../../shared/ui/IconAction';
 import { CheckIcon, CloseIcon } from '../../../shared/ui/icons';
@@ -14,6 +14,7 @@ export function EditableText({
   hideLabel = false,
   placeholder = '尚未填寫',
   className = '',
+  wholeNumber,
   onSave,
 }: {
   draftKey: string;
@@ -24,6 +25,8 @@ export function EditableText({
   hideLabel?: boolean;
   placeholder?: string;
   className?: string;
+  /** 整數欄位：以文字輸入搭配樣式檢查，避免 number 輸入框的滾輪與游標問題。 */
+  wholeNumber?: { pattern: string; hint: string; unit: string };
   onSave: (
     value: string,
     current: JobDescriptionResponse,
@@ -118,7 +121,23 @@ export function EditableText({
             minRows={multiline ? 2 : undefined}
             placeholder={placeholder}
             disabled={saving || editor.readOnly}
-            slotProps={{ htmlInput: { 'aria-label': label } }}
+            slotProps={{
+              htmlInput: {
+                'aria-label': label,
+                ...(wholeNumber && {
+                  inputMode: 'numeric',
+                  pattern: wholeNumber.pattern,
+                  title: wholeNumber.hint,
+                }),
+              },
+              input: wholeNumber
+                ? {
+                    endAdornment: (
+                      <InputAdornment position="end">{wholeNumber.unit}</InputAdornment>
+                    ),
+                  }
+                : {},
+            }}
             onChange={(event) =>
               editor.setDraft(draftKey, {
                 value: event.target.value,
@@ -167,7 +186,7 @@ export function EditableText({
           }}
         >
           <span className={text ? 'inline-text__value' : 'inline-text__placeholder'}>
-            {text || placeholder}
+            {text ? `${text}${wholeNumber?.unit ?? ''}` : placeholder}
           </span>
           {draft && <span className="jd-draft-hint">未保存</span>}
           <button

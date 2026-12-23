@@ -15,8 +15,8 @@ erDiagram
     knowledge ||--o{ task_knowledge : "同 JD 定義"
     job_tasks ||--o{ task_skills : "引用 S"
     skills ||--o{ task_skills : "同 JD 定義"
-    job_descriptions ||..o{ collaboration_entries : "協作"
-    job_descriptions ||..o{ job_conditions : "條件"
+    job_descriptions ||..o{ attitudes : "態度"
+    job_descriptions ||..o{ supplementary_notes : "說明與補充事項"
     job_descriptions ||..o{ job_description_citations : "來源引用"
     job_descriptions ||--o{ job_description_snapshots : "完整快照"
 
@@ -62,11 +62,11 @@ erDiagram
         uuid skill_id PK,FK
         uuid job_description_id FK "兩端共用"
     }
-    collaboration_entries {
+    attitudes {
         uuid id PK
         uuid job_description_id FK
     }
-    job_conditions {
+    supplementary_notes {
         uuid id PK
         uuid job_description_id FK
     }

@@ -10,12 +10,12 @@ from pydantic import BaseModel
 from caliburn.bundles.job_description import write_inputs as wire
 from caliburn.bundles.job_description.projection import reference_targets
 from caliburn.modules.job_description.application import (
-    collaborations,
-    conditions,
+    attitudes,
     duties,
     job_descriptions,
     knowledge,
     skills,
+    supplementary_notes,
 )
 from caliburn.modules.job_description.application.citation_inputs import (
     AddCitationInput,
@@ -50,7 +50,6 @@ from caliburn.modules.job_description.domain.models.citation import (
     MemoryReference,
     SourceReference,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.memory.application.persistence import MemoryQueries
 from caliburn.modules.model_references.contracts import (
     ModelReferences,
@@ -326,7 +325,6 @@ def create_task(
     context: WriteContext,
     *,
     name: str,
-    description: str | None,
     parent_read_ref: str | None,
     competency_level: int | None,
     outcomes: Sequence[wire.OutcomeDetail],
@@ -356,7 +354,6 @@ def create_task(
             {
                 **fields,
                 "name": name,
-                "description": description,
                 "duty_id": context.target(parent_read_ref, _DUTY_KINDS).resource_id
                 if parent_read_ref is not None
                 else None,
@@ -380,7 +377,7 @@ def create_item(context: WriteContext, item: wire.NewItem) -> JobDescriptionResu
             return duties.add_duty(
                 **context.parameters,
                 name=item.name,
-                scope=item.scope,
+                weight=item.weight,
                 citations=citations,
             )
         case wire.CapabilityItem(kind="knowledge"):
@@ -397,17 +394,16 @@ def create_item(context: WriteContext, item: wire.NewItem) -> JobDescriptionResu
                 description=item.description,
                 citations=citations,
             )
-        case wire.CollaborationItem():
-            return collaborations.add_collaboration(
+        case wire.AttitudeItem():
+            return attitudes.add_attitude(
                 **context.parameters,
-                collaborator_name=item.collaborator_name,
-                scope=item.scope,
+                name=item.name,
+                description=item.description,
                 citations=citations,
             )
-        case wire.ConditionItem():
-            return conditions.add_condition(
+        case wire.SupplementaryNoteItem():
+            return supplementary_notes.add_supplementary_note(
                 **context.parameters,
-                kind=ConditionKind(item.condition_kind),
                 text=item.text,
                 citations=citations,
             )
@@ -458,12 +454,12 @@ def revise_profile(
 
 
 _FIELDS: dict[ResourceKind, tuple[str, ...]] = {
-    "task": ("name", "description"),
-    "duty": ("name", "scope"),
+    "task": ("name",),
+    "duty": ("name",),
     "knowledge": ("name", "description"),
     "skill": ("name", "description"),
-    "collaboration": ("collaborator_name", "scope"),
-    "condition": ("text",),
+    "attitude": ("name", "description"),
+    "supplementary_note": ("text",),
     "outcome": ("text",),
     "requirement": ("text",),
 }
@@ -576,16 +572,8 @@ def _revision_fields(
             _set_field(
                 fields, "competency_level", change.value, location=f"{location}.value"
             )
-        elif (
-            isinstance(change, wire.SetConditionKind)
-            and target.resource_kind == "condition"
-        ):
-            _set_field(
-                fields,
-                "kind",
-                ConditionKind(change.value),
-                location=f"{location}.value",
-            )
+        elif isinstance(change, wire.SetDutyWeight) and target.resource_kind == "duty":
+            _set_field(fields, "weight", change.value, location=f"{location}.value")
         elif target.resource_kind == "task":
             task_changes.append(_task_change(context, context.task(target), change))
         else:
@@ -632,17 +620,19 @@ def _update_item(
                 uow_factory=factory,
                 actor=context.parameters["actor"],
             )
-        case "collaboration":
-            return collaborations.update_collaboration(
+        case "attitude":
+            return attitudes.update_attitude(
                 workspace_id=workspace_id,
-                input=collaborations.UpdateCollaborationInput.model_validate(fields),
+                input=attitudes.UpdateAttitudeInput.model_validate(fields),
                 uow_factory=factory,
                 actor=context.parameters["actor"],
             )
-        case "condition":
-            return conditions.update_condition(
+        case "supplementary_note":
+            return supplementary_notes.update_supplementary_note(
                 workspace_id=workspace_id,
-                input=conditions.UpdateConditionInput.model_validate(fields),
+                input=supplementary_notes.UpdateSupplementaryNoteInput.model_validate(
+                    fields
+                ),
                 uow_factory=factory,
                 actor=context.parameters["actor"],
             )
@@ -689,22 +679,8 @@ def move_item(
     fields = _revision_fields(
         context,
         target,
-        (
-            (f"content_changes[{index}]", change)
-            for index, change in enumerate(changes)
-            if not isinstance(change, wire.SetDutyScope)
-        ),
+        ((f"content_changes[{index}]", change) for index, change in enumerate(changes)),
     )
-    duty_scopes = tuple(
-        task_input.DutyScopeChange(
-            duty_id=context.target(change.duty_read_ref, _DUTY_KINDS).resource_id,
-            scope=change.scope,
-        )
-        for change in changes
-        if isinstance(change, wire.SetDutyScope)
-    )
-    if duty_scopes:
-        fields["duty_scopes"] = duty_scopes
     if target.resource_kind == "task":
         task = context.task(target)
         duty_id = task.duty_id
@@ -750,13 +726,13 @@ def delete_item(context: WriteContext, read_ref: str) -> JobDescriptionResult:
             return skills.delete_skill(
                 **context.parameters, skill_id=target.resource_id
             )
-        case "collaboration":
-            return collaborations.delete_collaboration(
-                **context.parameters, collaboration_id=target.resource_id
+        case "attitude":
+            return attitudes.delete_attitude(
+                **context.parameters, attitude_id=target.resource_id
             )
-        case "condition":
-            return conditions.delete_condition(
-                **context.parameters, condition_id=target.resource_id
+        case "supplementary_note":
+            return supplementary_notes.delete_supplementary_note(
+                **context.parameters, supplementary_note_id=target.resource_id
             )
         case _:
             raise InvalidJobDescriptionInputError(

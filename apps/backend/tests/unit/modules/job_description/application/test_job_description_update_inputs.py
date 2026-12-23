@@ -23,8 +23,6 @@ def test_empty_patch_is_rejected() -> None:
     "field",
     [
         "job_title",
-        "organization_unit",
-        "reports_to",
         "purpose",
         "baseline_competency_level",
     ],
@@ -50,14 +48,12 @@ def test_every_detail_can_be_cleared_without_supplying_other_fields(field: str) 
         ("baseline_competency_level", 3.0),
         ("baseline_competency_level", "3"),
         ("job_title", 17),
-        ("organization_unit", 17),
-        ("reports_to", 17),
         ("purpose", 17),
         ("id", UUID(int=2)),
         ("workspace_id", UUID(int=2)),
         ("version", 1),
-        ("collaborations", ()),
-        ("conditions", ()),
+        ("attitudes", ()),
+        ("supplementary_notes", ()),
         ("unknown", "值"),
     ],
 )
@@ -75,9 +71,7 @@ def test_wrong_types_readonly_and_unknown_fields_are_rejected(
         UpdateJobDescriptionInput.model_validate(raw)
 
 
-@pytest.mark.parametrize(
-    "field", ["job_title", "organization_unit", "reports_to", "purpose"]
-)
+@pytest.mark.parametrize("field", ["job_title", "purpose"])
 @pytest.mark.parametrize("value", ["含\x00NUL", "孤立\ud800"])
 def test_unstorable_text_is_rejected_before_persistence(field: str, value: str) -> None:
     """四個文字入口拒絕 PostgreSQL 不可儲存的原始文字。"""

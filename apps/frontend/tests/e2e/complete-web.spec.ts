@@ -158,8 +158,8 @@ for (const width of [1440, 390, 320]) {
         .scrollIntoViewIfNeeded();
       await capture(page, testInfo, `editor-task-content-${String(width)}-${theme}`);
       for (const [section, name] of [
-        ['知識與技能', 'catalog'],
-        ['協作與條件', 'conditions'],
+        ['知識、技能與態度', 'catalog'],
+        ['說明與補充事項', 'notes'],
       ] as const) {
         await page.getByRole('button', { name: section, exact: true }).click();
         await capture(page, testInfo, `editor-${name}-${String(width)}-${theme}`);
@@ -331,7 +331,7 @@ test('keyboard focus survives saved levels and ordering boundaries without steal
   if (!taskFixture || !outcomeFixture) throw new Error('Missing task outcome fixture');
   await saveWhileMovingFocus(
     `${documentPath}/tasks/${taskFixture.id}`,
-    task.getByRole('button', { name: '修改任務說明', exact: true }),
+    task.getByRole('button', { name: '修改任務名稱', exact: true }),
     'Enter',
   );
   await expect(outcomes.locator('.inline-text__value').nth(1)).toHaveText(outcomeText);
@@ -421,16 +421,6 @@ for (const width of [1440, 390]) {
       page.getByRole('button', { name: '修改職務目的', exact: true }),
       '核對來源與作業差異。\n讓下一位接手者可以追蹤成果。',
     );
-    await edit(
-      page,
-      page.getByRole('button', { name: '修改組織單位', exact: true }),
-      '合成營運處',
-    );
-    await edit(
-      page,
-      page.getByRole('button', { name: '修改直屬主管', exact: true }),
-      '合成主管',
-    );
     const baselineLevel = page
       .getByRole('group', { name: '基準職能級別', exact: true })
       .getByRole('radio', { name: '第 3 級', exact: true });
@@ -457,9 +447,6 @@ for (const width of [1440, 390]) {
       .locator('form')
       .filter({ has: page.getByRole('button', { name: '建立任務', exact: true }) });
     await taskForm.getByLabel('任務名稱', { exact: true }).fill('比對交接資料');
-    await taskForm
-      .getByLabel('任務說明（選填）', { exact: true })
-      .fill('先核對定義，再確認差異。');
     await taskForm
       .getByText('一併加入工作產出、行為指標與知識技能', { exact: true })
       .click();
@@ -501,9 +488,10 @@ for (const width of [1440, 390]) {
 
     await edit(
       page,
-      task.getByRole('button', { name: '修改任務說明', exact: true }),
-      '先核對定義，再確認並記錄差異。',
+      detail(page, '來源核對').getByRole('button', { name: '修改權重', exact: true }),
+      '40',
     );
+    await expect(page.getByText('權重合計 40%，還差 60%')).toBeVisible();
     const taskLevel = task
       .getByRole('group', { name: '任務職能級別', exact: true })
       .getByRole('radio', { name: '第 4 級', exact: true });
@@ -641,7 +629,7 @@ for (const width of [1440, 390]) {
   });
 }
 
-test('shared catalog, collaboration and five condition families remain independently editable', async ({
+test('shared catalog, attitudes and supplementary notes remain independently editable', async ({
   page,
   synthetic,
 }, testInfo) => {
@@ -697,93 +685,69 @@ test('shared catalog, collaboration and five condition families remain independe
       task.getByRole('heading', { name: '未分類：長字串與特殊內容核對', exact: true }),
     ).toBeVisible();
   }
-  await page.getByRole('button', { name: '新增協作對象', exact: true }).click();
-  const collaborationForm = page
+  await page.getByRole('button', { name: '新增態度', exact: true }).click();
+  const attitudeForm = page
     .locator('form')
-    .filter({ has: page.getByRole('button', { name: '建立協作對象', exact: true }) });
-  await collaborationForm
-    .getByLabel('協作對象名稱', { exact: true })
-    .fill('合成稽核窗口');
+    .filter({ has: page.getByRole('button', { name: '建立態度', exact: true }) });
+  await attitudeForm.getByLabel('態度名稱', { exact: true }).fill('合成新態度');
   await write(page, () =>
-    collaborationForm.getByRole('button', { name: '建立協作對象', exact: true }).click(),
+    attitudeForm.getByRole('button', { name: '建立態度', exact: true }).click(),
   );
-  const collaborations = page.getByRole('list', { name: '協作對象', exact: true });
+  const attitudes = page.getByRole('list', { name: '態度定義', exact: true });
   await edit(
     page,
-    collaborations
+    attitudes
       .getByRole('listitem')
       .last()
-      .getByRole('button', { name: '修改協作範圍', exact: true }),
+      .getByRole('button', { name: '修改態度說明', exact: true }),
     '確認缺漏與例外原因',
   );
   await write(page, () =>
-    collaborations.getByRole('button', { name: '上移合成稽核窗口', exact: true }).click(),
+    attitudes.getByRole('button', { name: '上移合成新態度', exact: true }).click(),
   );
   await expect(
-    collaborations
-      .getByRole('listitem')
-      .first()
-      .getByText('合成稽核窗口', { exact: true }),
+    attitudes.getByRole('listitem').first().getByText('合成新態度', { exact: true }),
   ).toBeVisible();
   await confirmDelete(
     page,
-    collaborations.getByRole('button', {
-      name: '刪除協作對象「合成稽核窗口」',
-      exact: true,
-    }),
-    '將刪除此協作對象及其範圍',
+    attitudes.getByRole('button', { name: '刪除態度「合成新態度」', exact: true }),
+    '將刪除「合成新態度」及其說明',
   );
-  for (const label of ['工作環境', '工時與出差', '共通權限', '共通協作', '資格條件']) {
-    await page.getByRole('button', { name: `新增${label}`, exact: true }).click();
-    const form = page
-      .locator('form')
-      .filter({ has: page.getByRole('button', { name: `建立${label}`, exact: true }) });
-    await form.getByLabel(label, { exact: true }).fill(`合成${label}補充`);
-    await write(page, () =>
-      form.getByRole('button', { name: `建立${label}`, exact: true }).click(),
-    );
-    await expect(
-      page.getByRole('list', { name: label, exact: true }).getByRole('listitem'),
-    ).toHaveCount(2);
-  }
-  const environment = page.getByRole('list', { name: '工作環境', exact: true });
+
+  const label = '說明與補充事項';
+  await page.getByRole('button', { name: `新增${label}`, exact: true }).click();
+  const noteForm = page
+    .locator('form')
+    .filter({ has: page.getByRole('button', { name: `建立${label}`, exact: true }) });
+  await noteForm.getByLabel(label, { exact: true }).fill('合成補充');
+  await write(page, () =>
+    noteForm.getByRole('button', { name: `建立${label}`, exact: true }).click(),
+  );
+  const notes = page.getByRole('list', { name: label, exact: true });
+  await expect(notes.getByRole('listitem')).toHaveCount(3);
   await edit(
     page,
-    environment.getByRole('button', { name: '修改工作環境', exact: true }).last(),
-    '合成工作環境修訂',
+    notes.getByRole('button', { name: `修改${label}`, exact: true }).last(),
+    '合成補充修訂',
   );
   await write(page, () =>
-    environment
-      .getByRole('button', { name: '上移合成工作環境修訂', exact: true })
-      .click(),
+    notes.getByRole('button', { name: '上移合成補充修訂', exact: true }).click(),
   );
-  await expect(environment.locator('.inline-text__value').first()).toHaveText(
-    '合成工作環境修訂',
-  );
-  await write(page, () =>
-    environment
-      .getByRole('combobox', { name: '條件分類', exact: true })
-      .first()
-      .selectOption('schedule_travel'),
-  );
-  const schedule = page.getByRole('list', { name: '工時與出差', exact: true });
-  await expect(schedule.locator('.inline-text__value').last()).toHaveText(
-    '合成工作環境修訂',
-  );
+  await expect(notes.locator('.inline-text__value').nth(1)).toHaveText('合成補充修訂');
   await confirmDelete(
     page,
-    schedule
+    notes
       .getByRole('listitem')
-      .last()
-      .getByRole('button', { name: '刪除工時與出差', exact: true }),
-    '合成工作環境修訂',
+      .nth(1)
+      .getByRole('button', { name: `刪除${label}`, exact: true }),
+    '合成補充修訂',
   );
   await page.reload();
   await showDocument(page);
-  await expect(environment.getByRole('listitem')).toHaveCount(1);
-  await expect(schedule.getByRole('listitem')).toHaveCount(2);
-  await page.getByRole('button', { name: '協作與條件', exact: true }).click();
-  await capture(page, testInfo, 'conditions-edited-desktop');
+  await expect(notes.getByRole('listitem')).toHaveCount(2);
+  await expect(attitudes.getByRole('listitem')).toHaveCount(1);
+  await page.getByRole('button', { name: label, exact: true }).click();
+  await capture(page, testInfo, 'notes-edited-desktop');
 });
 
 for (const width of [1440, 390]) {
@@ -797,7 +761,9 @@ for (const width of [1440, 390]) {
     await page.goto(`/workspaces/${workspace.workspace_id}/jd`);
     await showDocument(page);
     let saved: JobDescriptionResponse = jd;
-    for (let index = 0; index < 4; index += 1)
+    // 首頁列 20 版；補到第 21 版才有較早版本可載入。
+    const edits = Math.max(4, 21 - jd.version);
+    for (let index = 0; index < edits; index += 1)
       saved = await edit(
         page,
         page.getByRole('button', { name: '修改職務名稱', exact: true }),
@@ -851,7 +817,9 @@ for (const width of [1440, 390]) {
     }
     await page.getByRole('button', { name: '比較版本', exact: true }).click();
     await expect(
-      page.locator('.history-difference').getByText('歷史測試職務 4', { exact: true }),
+      page
+        .locator('.history-difference')
+        .getByText(`歷史測試職務 ${String(edits)}`, { exact: true }),
     ).toBeVisible();
     await page
       .getByRole('combobox', { name: '比較起始版本', exact: true })
@@ -993,12 +961,14 @@ test('real version conflict preserves local text until reviewed and explicitly r
   await page.goto(`/workspaces/${workspace.workspace_id}/jd`);
   await showDocument(page);
   const taskEditor = page.locator(`#jd-task-${task.id}`);
-  const description = taskEditor.getByRole('textbox', { name: '任務說明', exact: true });
+  const requirement = task.requirements[0];
+  if (!requirement) throw new Error('Missing requirement fixture');
+  const editor = taskEditor.getByRole('textbox', { name: '行為指標', exact: true });
   const localText = '本人核對後補上的交接說明';
   await openInlineEditor(
-    taskEditor.getByRole('button', { name: '修改任務說明', exact: true }),
+    taskEditor.getByRole('button', { name: '修改行為指標', exact: true }).first(),
   );
-  await description.fill(localText);
+  await editor.fill(localText);
   expect(
     await page.locator('#pane-jd .pane-scroll').evaluate((element) => element.scrollTop),
   ).toBeGreaterThan(0);
@@ -1008,7 +978,13 @@ test('real version conflict preserves local text until reviewed and explicitly r
     data: {
       expected_version: jd.version,
       name: '另一位顧問更新的任務名稱',
-      description: '另一位顧問已保存的說明',
+      changes: [
+        {
+          action: 'update_requirement',
+          id: requirement.id,
+          text: '另一位顧問已保存的說明',
+        },
+      ],
     },
   });
   expect(remote.status(), await remote.text()).toBe(200);
@@ -1019,21 +995,21 @@ test('real version conflict preserves local text until reviewed and explicitly r
     (response) =>
       response.request().method() === 'PATCH' && response.url().endsWith(taskPath),
   );
-  await description.press('Control+Enter');
+  await editor.press('Control+Enter');
   expect((await conflictResponse).status()).toBe(409);
-  await expect(description).toHaveValue(localText);
+  await expect(editor).toHaveValue(localText);
   const notice = page.getByRole('alert');
   await expect(notice).toContainText('本次未保存');
   await expect(notice).toBeInViewport({ ratio: 1 });
   expect(browserWrites).toEqual([jd.version]);
-  expect((await read(synthetic, workspace.workspace_id)).tasks.at(-1)?.description).toBe(
-    '另一位顧問已保存的說明',
-  );
+  expect(
+    (await read(synthetic, workspace.workspace_id)).tasks.at(-1)?.requirements[0]?.text,
+  ).toBe('另一位顧問已保存的說明');
   await capture(page, testInfo, 'version-conflict-deep-page');
 
   await notice.getByRole('button', { name: '重新讀取', exact: true }).click();
   await expect(notice).toContainText('已讀取目前內容');
-  await expect(description).toHaveValue(localText);
+  await expect(editor).toHaveValue(localText);
   await expect(taskEditor).toContainText('目前內容：另一位顧問已保存的說明');
   await notice.getByRole('button', { name: '已核對，繼續編輯', exact: true }).click();
   expect(browserWrites).toEqual([jd.version]);
@@ -1053,8 +1029,9 @@ test('real version conflict preserves local text until reviewed and explicitly r
   ).toBeVisible();
   const finalDocument = await read(synthetic, workspace.workspace_id);
   expect(finalDocument.version).toBe(remoteDocument.version + 1);
-  expect(finalDocument.tasks.at(-1)).toMatchObject({
-    name: '另一位顧問更新的任務名稱',
-    description: localText,
+  expect(finalDocument.tasks.at(-1)?.name).toBe('另一位顧問更新的任務名稱');
+  expect(finalDocument.tasks.at(-1)?.requirements[0]).toEqual({
+    id: requirement.id,
+    text: localText,
   });
 });

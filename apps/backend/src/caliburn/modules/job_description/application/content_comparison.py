@@ -10,7 +10,6 @@ from caliburn.modules.job_description.application.content import (
     JobDescriptionContent,
 )
 from caliburn.modules.job_description.domain.models.citation import InterviewReference
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 
 type ItemKey = tuple[ItemKind, UUID]
 type CollectionKey = tuple[CollectionKind, UUID, UUID | str | None]
@@ -29,8 +28,6 @@ def index_content(content: JobDescriptionContent) -> ContentIndex:
         ("job_description", jd_id): {
             "workspace_id": content.workspace_id,
             "job_title": content.job_title,
-            "organization_unit": content.organization_unit,
-            "reports_to": content.reports_to,
             "purpose": content.purpose,
             "baseline_competency_level": content.baseline_competency_level,
         }
@@ -41,12 +38,15 @@ def index_content(content: JobDescriptionContent) -> ContentIndex:
             knowledge.id for knowledge in content.knowledge
         ),
         ("skills", jd_id, None): tuple(skill.id for skill in content.skills),
-        ("collaborations", jd_id, None): tuple(
-            collaboration.id for collaboration in content.collaborations
+        ("attitudes", jd_id, None): tuple(
+            attitude.id for attitude in content.attitudes
+        ),
+        ("supplementary_notes", jd_id, None): tuple(
+            note.id for note in content.supplementary_notes
         ),
     }
     for duty in content.duties:
-        items[("duty", duty.id)] = {"name": duty.name, "scope": duty.scope}
+        items[("duty", duty.id)] = {"name": duty.name, "weight": duty.weight}
     for knowledge in content.knowledge:
         items[("knowledge", knowledge.id)] = {
             "name": knowledge.name,
@@ -57,27 +57,21 @@ def index_content(content: JobDescriptionContent) -> ContentIndex:
             "name": skill.name,
             "description": skill.description,
         }
-    for collaboration in content.collaborations:
-        items[("collaboration", collaboration.id)] = {
-            "collaborator_name": collaboration.collaborator_name,
-            "scope": collaboration.scope,
+    for attitude in content.attitudes:
+        items[("attitude", attitude.id)] = {
+            "name": attitude.name,
+            "description": attitude.description,
         }
-    for condition in content.conditions:
-        items[("condition", condition.id)] = {
-            "kind": condition.kind,
-            "text": condition.text,
+    for note in content.supplementary_notes:
+        items[("supplementary_note", note.id)] = {
+            "text": note.text,
         }
-    for kind in ConditionKind:
-        collections[("conditions", jd_id, kind)] = tuple(
-            condition.id for condition in content.conditions if condition.kind == kind
-        )
     task_groups: dict[UUID | None, list[UUID]] = {}
     for task in content.tasks:
         task_groups.setdefault(task.duty_id, []).append(task.id)
         items[("task", task.id)] = {
             "duty_id": task.duty_id,
             "name": task.name,
-            "description": task.description,
             "competency_level": task.competency_level,
         }
         for outcome in task.outcomes:

@@ -1,19 +1,20 @@
 /* Generated from FastAPI OpenAPI; do not edit. */
 import type { ValidateFunction } from 'ajv';
 import type {
+  AddAttitudeRequest,
   AddCitationRequest,
-  AddCollaborationRequest,
-  AddConditionRequest,
   AddDutyRequest,
   AddKnowledgeRequest,
   AddOutcomeChange,
   AddRequirementChange,
   AddSkillRequest,
+  AddSupplementaryNoteRequest,
   AddTaskRequest,
   Answer,
   AnswerInput,
   AnswerRequest,
   AnswerTurnRequest,
+  AttitudeResponse,
   CancelStatus,
   CancellationData,
   CancellationEvent,
@@ -24,14 +25,11 @@ import type {
   CitationResponse,
   CitationSourceResponse,
   CitationTargetKind,
-  CollaborationResponse,
   CollectionDifferenceResponse,
   CollectionKind,
   CommitStatus,
   CompactionView,
   ConcurrencyReason,
-  ConditionKind,
-  ConditionResponse,
   ConfirmCitationRequest,
   ContentValue,
   CreateAndLinkKnowledgeChange,
@@ -112,6 +110,7 @@ import type {
   Speaker,
   StepView,
   SubmitTurnRequest,
+  SupplementaryNoteResponse,
   TaskPlacementRequest,
   TaskResponse,
   TaskTextResponse,
@@ -126,14 +125,14 @@ import type {
   TurnView,
   UnlinkKnowledgeChange,
   UnlinkSkillChange,
-  UpdateCollaborationRequest,
-  UpdateConditionRequest,
+  UpdateAttitudeRequest,
   UpdateDutyRequest,
   UpdateJobDescriptionRequest,
   UpdateKnowledgeRequest,
   UpdateOutcomeChange,
   UpdateRequirementChange,
   UpdateSkillRequest,
+  UpdateSupplementaryNoteRequest,
   UpdateTaskRequest,
   UsageView,
   ValidationIssue,
@@ -147,19 +146,20 @@ import type {
   JdDeleteTaskData,
 } from './types.gen';
 
+export declare const validateAddAttitudeRequest: ValidateFunction<AddAttitudeRequest>;
 export declare const validateAddCitationRequest: ValidateFunction<AddCitationRequest>;
-export declare const validateAddCollaborationRequest: ValidateFunction<AddCollaborationRequest>;
-export declare const validateAddConditionRequest: ValidateFunction<AddConditionRequest>;
 export declare const validateAddDutyRequest: ValidateFunction<AddDutyRequest>;
 export declare const validateAddKnowledgeRequest: ValidateFunction<AddKnowledgeRequest>;
 export declare const validateAddOutcomeChange: ValidateFunction<AddOutcomeChange>;
 export declare const validateAddRequirementChange: ValidateFunction<AddRequirementChange>;
 export declare const validateAddSkillRequest: ValidateFunction<AddSkillRequest>;
+export declare const validateAddSupplementaryNoteRequest: ValidateFunction<AddSupplementaryNoteRequest>;
 export declare const validateAddTaskRequest: ValidateFunction<AddTaskRequest>;
 export declare const validateAnswer: ValidateFunction<Answer>;
 export declare const validateAnswerInput: ValidateFunction<AnswerInput>;
 export declare const validateAnswerRequest: ValidateFunction<AnswerRequest>;
 export declare const validateAnswerTurnRequest: ValidateFunction<AnswerTurnRequest>;
+export declare const validateAttitudeResponse: ValidateFunction<AttitudeResponse>;
 export declare const validateCancelStatus: ValidateFunction<CancelStatus>;
 export declare const validateCancellationData: ValidateFunction<CancellationData>;
 export declare const validateCancellationEvent: ValidateFunction<CancellationEvent>;
@@ -170,14 +170,11 @@ export declare const validateCitationDetailsResponse: ValidateFunction<CitationD
 export declare const validateCitationResponse: ValidateFunction<CitationResponse>;
 export declare const validateCitationSourceResponse: ValidateFunction<CitationSourceResponse>;
 export declare const validateCitationTargetKind: ValidateFunction<CitationTargetKind>;
-export declare const validateCollaborationResponse: ValidateFunction<CollaborationResponse>;
 export declare const validateCollectionDifferenceResponse: ValidateFunction<CollectionDifferenceResponse>;
 export declare const validateCollectionKind: ValidateFunction<CollectionKind>;
 export declare const validateCommitStatus: ValidateFunction<CommitStatus>;
 export declare const validateCompactionView: ValidateFunction<CompactionView>;
 export declare const validateConcurrencyReason: ValidateFunction<ConcurrencyReason>;
-export declare const validateConditionKind: ValidateFunction<ConditionKind>;
-export declare const validateConditionResponse: ValidateFunction<ConditionResponse>;
 export declare const validateConfirmCitationRequest: ValidateFunction<ConfirmCitationRequest>;
 export declare const validateContentValue: ValidateFunction<ContentValue>;
 export declare const validateCreateAndLinkKnowledgeChange: ValidateFunction<CreateAndLinkKnowledgeChange>;
@@ -258,6 +255,7 @@ export declare const validateSourceReferenceResponse: ValidateFunction<SourceRef
 export declare const validateSpeaker: ValidateFunction<Speaker>;
 export declare const validateStepView: ValidateFunction<StepView>;
 export declare const validateSubmitTurnRequest: ValidateFunction<SubmitTurnRequest>;
+export declare const validateSupplementaryNoteResponse: ValidateFunction<SupplementaryNoteResponse>;
 export declare const validateTaskPlacementRequest: ValidateFunction<TaskPlacementRequest>;
 export declare const validateTaskResponse: ValidateFunction<TaskResponse>;
 export declare const validateTaskTextResponse: ValidateFunction<TaskTextResponse>;
@@ -272,14 +270,14 @@ export declare const validateTurnStatusEvent: ValidateFunction<TurnStatusEvent>;
 export declare const validateTurnView: ValidateFunction<TurnView>;
 export declare const validateUnlinkKnowledgeChange: ValidateFunction<UnlinkKnowledgeChange>;
 export declare const validateUnlinkSkillChange: ValidateFunction<UnlinkSkillChange>;
-export declare const validateUpdateCollaborationRequest: ValidateFunction<UpdateCollaborationRequest>;
-export declare const validateUpdateConditionRequest: ValidateFunction<UpdateConditionRequest>;
+export declare const validateUpdateAttitudeRequest: ValidateFunction<UpdateAttitudeRequest>;
 export declare const validateUpdateDutyRequest: ValidateFunction<UpdateDutyRequest>;
 export declare const validateUpdateJobDescriptionRequest: ValidateFunction<UpdateJobDescriptionRequest>;
 export declare const validateUpdateKnowledgeRequest: ValidateFunction<UpdateKnowledgeRequest>;
 export declare const validateUpdateOutcomeChange: ValidateFunction<UpdateOutcomeChange>;
 export declare const validateUpdateRequirementChange: ValidateFunction<UpdateRequirementChange>;
 export declare const validateUpdateSkillRequest: ValidateFunction<UpdateSkillRequest>;
+export declare const validateUpdateSupplementaryNoteRequest: ValidateFunction<UpdateSupplementaryNoteRequest>;
 export declare const validateUpdateTaskRequest: ValidateFunction<UpdateTaskRequest>;
 export declare const validateUsageView: ValidateFunction<UsageView>;
 export declare const validateValidationIssue: ValidateFunction<ValidationIssue>;

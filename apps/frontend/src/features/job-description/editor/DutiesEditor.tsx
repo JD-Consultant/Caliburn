@@ -10,30 +10,31 @@ import { TaskEditor } from './TaskEditor';
 import { FoldableSection } from './FoldableSection';
 import { FoldableItem } from './FoldableItem';
 import { SourceBadge } from '../sources/SourceBadge';
+import { dutyWeightSummary } from '../labels';
 
 export function DutiesEditor() {
   const { jobDescription: jd, blocked, execute } = useJobDescriptionEditor();
   return (
     <FoldableSection id="jd-duties" title="職責與任務" count={jd.duties.length}>
       <div className="jd-collection-heading">
-        <p className="jd-section-count">
+        <p className="jd-section-count" role="status">
           {jd.duties.length} 項職責 · {jd.tasks.length} 項任務
+          {jd.duty_weight_total !== null &&
+            ` · ${dutyWeightSummary(jd.duty_weight_total)}`}
         </p>
         <CreatePanel title="新增職責" draftKey="new:duty">
           {(close) => (
             <NamedCreateForm
               draftKey="new:duty"
               nameLabel="職責名稱"
-              descriptionLabel="職責範圍（選填）"
               submitLabel="建立職責"
               disabled={blocked}
               onDone={close}
-              onCreate={(name, scope) =>
+              onCreate={(name) =>
                 execute((current) =>
                   addDuty(current.workspace_id, current.job_description_id, {
                     expected_version: current.version,
                     name,
-                    scope,
                   }),
                 )
               }
@@ -78,7 +79,10 @@ function DutyEditor({ duty }: { duty: DutyResponse }) {
       }
       meta={
         <>
-          <span className="jd-section-count">{count} 項任務</span>
+          <span className="jd-section-count">
+            {duty.weight === null ? '權重未填' : `權重 ${String(duty.weight)}%`} · {count}{' '}
+            項任務
+          </span>
           <SourceBadge targetKind="duty" targetId={duty.id} />
         </>
       }
@@ -115,14 +119,18 @@ function DutyEditor({ duty }: { duty: DutyResponse }) {
         />
       </div>
       <EditableText
-        draftKey={`duties.${duty.id}.scope`}
-        label="職責範圍"
-        value={duty.scope}
-        multiline
+        draftKey={`duties.${duty.id}.weight`}
+        label="權重"
+        value={duty.weight === null ? null : String(duty.weight)}
+        wholeNumber={{
+          pattern: '[0-9]{1,2}|100',
+          hint: '請輸入 0 到 100 的整數',
+          unit: '%',
+        }}
         onSave={(value, current) =>
           updateDuty(current.workspace_id, current.job_description_id, duty.id, {
             expected_version: current.version,
-            scope: value === '' ? null : value,
+            weight: value === '' ? null : Number(value),
           })
         }
       />

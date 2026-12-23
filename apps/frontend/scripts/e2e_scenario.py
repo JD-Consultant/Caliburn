@@ -75,9 +75,9 @@ def consultant(body: dict[str, Any]) -> list[dict[str, object]]:
         )
         changes: list[dict[str, object]] = [
             {
-                "action": "set_field",
-                "field": "description",
-                "value": CHANGED_DESCRIPTION,
+                "action": "revise_detail",
+                "detail_read_ref": target["requirements"][0]["read_ref"],
+                "text": CHANGED_DESCRIPTION,
             }
         ]
         changes.extend(
@@ -145,8 +145,8 @@ def consultant(body: dict[str, Any]) -> list[dict[str, object]]:
                 "create_jd_task",
                 "create_task",
                 name=TASK_NAME,
-                description=ANSWER,
                 outcomes=[{"text": "差異清單"}],
+                requirements=[{"text": ANSWER}],
                 supporting_sources=[{"kind": "interview", "message_ref": answer_ref}],
             ),
             tool(

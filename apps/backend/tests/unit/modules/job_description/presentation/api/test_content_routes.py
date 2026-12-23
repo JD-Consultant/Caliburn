@@ -11,11 +11,11 @@ from caliburn.modules.job_description.application.persistence import (
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
-from caliburn.modules.job_description.presentation.api.routes.collaborations import (
-    build_collaborations_router,
+from caliburn.modules.job_description.presentation.api.routes import (
+    supplementary_notes as supplementary_note_routes,
 )
-from caliburn.modules.job_description.presentation.api.routes.conditions import (
-    build_conditions_router,
+from caliburn.modules.job_description.presentation.api.routes.attitudes import (
+    build_attitudes_router,
 )
 from caliburn.modules.job_description.presentation.api.routes.definitions import (
     build_definitions_router,
@@ -46,8 +46,8 @@ def test_content_routes_expose_20_resource_writes() -> None:
         build_duties_router,
         build_definitions_router,
         build_tasks_router,
-        build_collaborations_router,
-        build_conditions_router,
+        build_attitudes_router,
+        supplementary_note_routes.build_supplementary_notes_router,
     ):
         app.include_router(builder(unused_factory))
     paths = app.openapi()["paths"]

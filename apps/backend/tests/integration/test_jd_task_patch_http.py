@@ -68,7 +68,7 @@ def test_compound_patch_creates_and_links_content_in_one_snapshot(
     knowledge_id = journey.current["knowledge"][0]["id"]
     journey.write("POST", "/skills", name="既有技能")
     skill_id = journey.current["skills"][0]["id"]
-    journey.write("POST", "/tasks", name="原任務", description="原描述")
+    journey.write("POST", "/tasks", name="原任務", competency_level=2)
     task_id = journey.current["tasks"][0]["id"]
     version = journey.current["version"]
     history = journey.client.get(journey.url + "/history").json()["items"]
@@ -77,7 +77,6 @@ def test_compound_patch_creates_and_links_content_in_one_snapshot(
         "PATCH",
         f"/tasks/{task_id}",
         name="修改任務",
-        description=None,
         competency_level=4,
         placement={"destination_duty_id": duty_id},
         changes=[
@@ -98,7 +97,6 @@ def test_compound_patch_creates_and_links_content_in_one_snapshot(
     task = result["tasks"][0]
     assert result["version"] == version + 1
     assert task["name"] == "修改任務"
-    assert task["description"] is None
     assert task["competency_level"] == 4
     assert task["duty_id"] == duty_id
     assert [item["text"] for item in task["outcomes"]] == ["共同成果", "共同成果"]
@@ -350,7 +348,6 @@ def test_noop_and_stale_version_do_not_write_another_snapshot(
         "POST",
         "/tasks",
         name="任務",
-        description="描述",
         competency_level=3,
         knowledge=[{"kind": "new", "name": "已連結知識"}],
         outcomes=["成果一", "成果二"],
@@ -377,10 +374,7 @@ def test_noop_and_stale_version_do_not_write_another_snapshot(
         assert stale.json()["detail"]["code"] == "jd_concurrency_conflict"
     assert journey.client.get(journey.url).json() == before
     assert journey.client.get(journey.url + "/history").json() == history
-    cleared = journey.write(
-        "PATCH", f"/tasks/{task['id']}", description=None, competency_level=None
-    )
-    assert cleared["tasks"][0]["description"] is None
+    cleared = journey.write("PATCH", f"/tasks/{task['id']}", competency_level=None)
     assert cleared["tasks"][0]["competency_level"] is None
     assert cleared["tasks"][0]["outcomes"] == task["outcomes"]
 
@@ -579,9 +573,7 @@ def test_placement_and_sequential_changes_use_the_current_collection(
         third,
         first,
     ]
-    unchanged_order = journey.write(
-        "PATCH", f"/tasks/{task_a['id']}", description="只有文字"
-    )
+    unchanged_order = journey.write("PATCH", f"/tasks/{task_a['id']}", name="只改名稱")
     assert [item["id"] for item in unchanged_order["tasks"]] == [
         task_b,
         task_a["id"],

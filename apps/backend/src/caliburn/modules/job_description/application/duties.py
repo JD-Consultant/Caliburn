@@ -40,13 +40,13 @@ class UpdateDutyInput(BaseDTO):
     citations: tuple[CitationChange, ...] = ()
     correlation_id: CorrelationId | None = None
     name: StorableText | None = None
-    scope: StorableText | None = None
+    weight: int | None = None
     placement: PlacementInput | None = None
 
     @model_validator(mode="after")
     def _require_patch(self) -> Self:
         if not self.model_fields_set.intersection(
-            {"name", "scope", "placement", "citations"}
+            {"name", "weight", "placement", "citations"}
         ):
             raise ValueError("至少須提供一個可修改欄位")
         if "name" in self.model_fields_set and self.name is None:
@@ -64,7 +64,7 @@ def add_duty(
     job_description_id: UUID,
     expected_version: PositiveInt,
     name: StorableText,
-    scope: StorableText | None = None,
+    weight: int | None = None,
     correlation_id: CorrelationId | None = None,
     uow_factory: Callable[[], JobDescriptionUnitOfWork],
     actor: EditingActor = "human",
@@ -78,7 +78,7 @@ def add_duty(
         )
         job_description = loaded.job_description
         loaded.require_version(expected_version=expected_version)
-        target_id = job_description.add_duty(name=name, scope=scope)
+        target_id = job_description.add_duty(name=name, weight=weight)
         apply_citation_changes(
             job_description,
             target_kind="duty",
@@ -119,10 +119,13 @@ def update_duty(
         job_description = loaded.job_description
         duty = job_description.get_duty(duty_id=input.duty_id)
         loaded.require_version(expected_version=input.expected_version)
+        current_weight = duty.weight
         job_description.update_duty(
             duty_id=duty.id,
             name=input.name if input.name is not None else duty.name.value,
-            scope=input.scope if "scope" in input.model_fields_set else duty.scope,
+            weight=input.weight
+            if "weight" in input.model_fields_set
+            else (current_weight.value if current_weight is not None else None),
         )
         if input.placement is not None:
             job_description.move_duty(

@@ -8,12 +8,12 @@ from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
 from caliburn.modules.job_description.application import (
-    collaborations,
-    conditions,
+    attitudes,
     duties,
     job_descriptions,
     knowledge,
     skills,
+    supplementary_notes,
 )
 from caliburn.modules.job_description.application.errors import (
     InvalidTaskReferenceError,
@@ -66,7 +66,6 @@ def test_mixed_new_and_existing_references_preserve_input_order_and_created_iden
             job_description_id=JD,
             expected_version=before.version,
             name=" 完整新任務 ",
-            description=" 原文\n ",
             competency_level=6,
             outcomes=("同文", "同文"),
             requirements=("要求",),
@@ -82,7 +81,6 @@ def test_mixed_new_and_existing_references_preserve_input_order_and_created_iden
     )
     current = result
     task = next(item for item in current.tasks if item.name == "完整新任務")
-    assert task.description == " 原文\n "
     assert task.competency_level == 6
     assert task.knowledge_ids == (K2, current.knowledge[-1].id, K1)
     assert task.skill_ids == (current.skills[-1].id, S1)
@@ -170,8 +168,6 @@ def test_nullable_patch_clears_only_explicit_fields_and_invalid_level_is_atomic(
             job_description_id=JD,
             expected_version=current.version,
             job_title="職稱",
-            organization_unit="部門",
-            reports_to="主管",
             baseline_competency_level=3,
         ),
         uow_factory=factory(pg_engine),
@@ -199,18 +195,13 @@ def test_nullable_patch_clears_only_explicit_fields_and_invalid_level_is_atomic(
         uow_factory=factory(pg_engine),
     )
     assert cleared.purpose is None and cleared.baseline_competency_level is None
-    assert (cleared.job_title, cleared.organization_unit, cleared.reports_to) == (
-        "職稱",
-        "部門",
-        "主管",
-    )
+    assert cleared.job_title == "職稱"
     changed = lifecycle.update_task(
         workspace_id=jd_workspace_id,
         input=UpdateTaskInput(
             job_description_id=JD,
             task_id=T1,
             expected_version=cleared.version,
-            description="保留",
             competency_level=4,
         ),
         uow_factory=factory(pg_engine),
@@ -221,12 +212,11 @@ def test_nullable_patch_clears_only_explicit_fields_and_invalid_level_is_atomic(
             job_description_id=JD,
             task_id=T1,
             expected_version=changed.version,
-            description=None,
+            competency_level=None,
         ),
         uow_factory=factory(pg_engine),
     ).tasks[0]
-    assert cleared_task.description is None
-    assert cleared_task.competency_level == 4
+    assert cleared_task.competency_level is None
     assert cleared_task.name == "任務一"
 
 
@@ -245,7 +235,7 @@ def test_noop_operations_preserve_content_and_version_but_reject_stale_version(
         lambda version: duties.update_duty(
             workspace_id=jd_workspace_id,
             input=duties.UpdateDutyInput(
-                job_description_id=JD, duty_id=D1, expected_version=version, scope=None
+                job_description_id=JD, duty_id=D1, expected_version=version, weight=None
             ),
             uow_factory=factory(pg_engine),
         ),
@@ -309,21 +299,21 @@ def test_noop_operations_preserve_content_and_version_but_reject_stale_version(
             ),
             uow_factory=factory(pg_engine),
         ),
-        lambda version: collaborations.update_collaboration(
+        lambda version: attitudes.update_attitude(
             workspace_id=jd_workspace_id,
-            input=collaborations.UpdateCollaborationInput(
+            input=attitudes.UpdateAttitudeInput(
                 job_description_id=JD,
-                collaboration_id=C1,
+                attitude_id=C1,
                 expected_version=version,
-                scope=None,
+                description=None,
             ),
             uow_factory=factory(pg_engine),
         ),
-        lambda version: conditions.update_condition(
+        lambda version: supplementary_notes.update_supplementary_note(
             workspace_id=jd_workspace_id,
-            input=conditions.UpdateConditionInput(
+            input=supplementary_notes.UpdateSupplementaryNoteInput(
                 job_description_id=JD,
-                condition_id=Q1,
+                supplementary_note_id=Q1,
                 expected_version=version,
                 text="條件一",
             ),

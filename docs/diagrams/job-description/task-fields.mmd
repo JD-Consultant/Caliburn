@@ -15,7 +15,7 @@ erDiagram
         uuid id PK
         uuid job_description_id FK
         text name "職責名稱"
-        text? scope "職責範圍"
+        int? weight "權重 0–100"
         int position "JD 職責清單內順序"
     }
     job_tasks {
@@ -23,7 +23,6 @@ erDiagram
         uuid job_description_id FK
         uuid? duty_id FK "null 表示未分類"
         text name "任務名稱"
-        text? description "任務說明"
         int? competency_level "職能級別 1–6"
         int position "職責或未分類組內順序"
     }

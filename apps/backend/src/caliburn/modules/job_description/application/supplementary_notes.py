@@ -1,4 +1,4 @@
-"""JD 協作追加、局部編修、排序與刪除的單次保存。"""
+"""JD 條件追加、編修、分類更正、排序及刪除的單次保存。"""
 
 from collections.abc import Callable
 from typing import Self
@@ -32,95 +32,33 @@ from caliburn.modules.job_description.application.writing import (
 from caliburn.shared.application.base_dto import BaseDTO
 
 
-class UpdateCollaborationInput(BaseDTO):
+class UpdateSupplementaryNoteInput(BaseDTO):
     job_description_id: UUID
-    collaboration_id: UUID
+    supplementary_note_id: UUID
     expected_version: PositiveInt
     citations: tuple[CitationChange, ...] = ()
     correlation_id: CorrelationId | None = None
-    collaborator_name: StorableText | None = None
-    scope: StorableText | None = None
+    text: StorableText | None = None
     placement: PlacementInput | None = None
 
     @model_validator(mode="after")
     def _require_patch(self) -> Self:
-        if not self.model_fields_set.intersection(
-            {"collaborator_name", "scope", "placement", "citations"}
-        ):
+        fields = self.model_fields_set.intersection({"text", "placement", "citations"})
+        if not fields:
             raise ValueError("至少須提供一個可修改欄位")
-        if (
-            "collaborator_name" in self.model_fields_set
-            and self.collaborator_name is None
-        ):
-            raise ValueError("協作對象不可清空")
-        if "placement" in self.model_fields_set and self.placement is None:
-            raise ValueError("排序意圖不可為 null")
+        if any(getattr(self, field) is None for field in fields):
+            raise ValueError("補充事項欄位不可清空")
         return self
 
 
 @validate_call(config=ConfigDict(strict=True))
 @retry_transaction
-def update_collaboration(
-    *,
-    workspace_id: UUID,
-    input: UpdateCollaborationInput,
-    uow_factory: Callable[[], JobDescriptionUnitOfWork],
-    actor: EditingActor = "human",
-) -> JobDescriptionResult:
-    with uow_factory() as uow:
-        loaded = uow.job_descriptions.get_for_update(
-            workspace_id=workspace_id,
-            job_description_id=input.job_description_id,
-        )
-        job_description = loaded.job_description
-        collaboration = job_description.get_collaboration(
-            collaboration_id=input.collaboration_id
-        )
-        loaded.require_version(expected_version=input.expected_version)
-        job_description.update_collaboration(
-            collaboration_id=collaboration.id,
-            collaborator_name=input.collaborator_name
-            if input.collaborator_name is not None
-            else collaboration.collaborator_name,
-            scope=input.scope
-            if "scope" in input.model_fields_set
-            else collaboration.scope,
-        )
-        if input.placement is not None:
-            job_description.move_collaboration(
-                collaboration_id=collaboration.id, before_id=input.placement.before_id
-            )
-        apply_citation_changes(
-            job_description,
-            target_kind="collaboration",
-            target_id=input.collaboration_id,
-            changes=input.citations,
-            uow=uow,
-        )
-        result = save_and_commit(
-            job_description,
-            uow=uow,
-            before=loaded.citation_support,
-            actor=actor,
-            correlation_id=input.correlation_id,
-            confirmed_ids=frozenset(
-                change.citation_id
-                for change in input.citations
-                if isinstance(change, ConfirmCitationInput)
-            ),
-        )
-    return result
-
-
-@validate_call(config=ConfigDict(strict=True))
-@retry_transaction
-def add_collaboration(
+def add_supplementary_note(
     *,
     workspace_id: UUID,
     job_description_id: UUID,
     expected_version: PositiveInt,
-    collaborator_name: StorableText,
-    scope: StorableText | None = None,
+    text: StorableText,
     correlation_id: CorrelationId | None = None,
     uow_factory: Callable[[], JobDescriptionUnitOfWork],
     actor: EditingActor = "human",
@@ -133,12 +71,10 @@ def add_collaboration(
         )
         job_description = loaded.job_description
         loaded.require_version(expected_version=expected_version)
-        target_id = job_description.add_collaboration(
-            collaborator_name=collaborator_name, scope=scope
-        )
+        target_id = job_description.add_supplementary_note(text=text)
         apply_citation_changes(
             job_description,
-            target_kind="collaboration",
+            target_kind="supplementary_note",
             target_id=target_id,
             changes=citations,
             uow=uow,
@@ -160,12 +96,63 @@ def add_collaboration(
 
 @validate_call(config=ConfigDict(strict=True))
 @retry_transaction
-def delete_collaboration(
+def update_supplementary_note(
+    *,
+    workspace_id: UUID,
+    input: UpdateSupplementaryNoteInput,
+    uow_factory: Callable[[], JobDescriptionUnitOfWork],
+    actor: EditingActor = "human",
+) -> JobDescriptionResult:
+    """內容與位置共同保存；錨點規則由根維護。"""
+    with uow_factory() as uow:
+        loaded = uow.job_descriptions.get_for_update(
+            workspace_id=workspace_id,
+            job_description_id=input.job_description_id,
+        )
+        job_description = loaded.job_description
+        note = job_description.get_supplementary_note(
+            supplementary_note_id=input.supplementary_note_id
+        )
+        loaded.require_version(expected_version=input.expected_version)
+        if input.text is not None:
+            job_description.update_supplementary_note(
+                supplementary_note_id=note.id, text=input.text
+            )
+        if input.placement is not None:
+            job_description.move_supplementary_note(
+                supplementary_note_id=note.id,
+                before_id=input.placement.before_id,
+            )
+        apply_citation_changes(
+            job_description,
+            target_kind="supplementary_note",
+            target_id=input.supplementary_note_id,
+            changes=input.citations,
+            uow=uow,
+        )
+        result = save_and_commit(
+            job_description,
+            uow=uow,
+            before=loaded.citation_support,
+            actor=actor,
+            correlation_id=input.correlation_id,
+            confirmed_ids=frozenset(
+                change.citation_id
+                for change in input.citations
+                if isinstance(change, ConfirmCitationInput)
+            ),
+        )
+    return result
+
+
+@validate_call(config=ConfigDict(strict=True))
+@retry_transaction
+def delete_supplementary_note(
     *,
     workspace_id: UUID,
     job_description_id: UUID,
     expected_version: PositiveInt,
-    collaboration_id: UUID,
+    supplementary_note_id: UUID,
     correlation_id: CorrelationId | None = None,
     uow_factory: Callable[[], JobDescriptionUnitOfWork],
     actor: EditingActor = "human",
@@ -176,9 +163,13 @@ def delete_collaboration(
             job_description_id=job_description_id,
         )
         job_description = loaded.job_description
-        job_description.get_collaboration(collaboration_id=collaboration_id)
+        job_description.get_supplementary_note(
+            supplementary_note_id=supplementary_note_id
+        )
         loaded.require_version(expected_version=expected_version)
-        job_description.remove_collaboration(collaboration_id=collaboration_id)
+        job_description.remove_supplementary_note(
+            supplementary_note_id=supplementary_note_id
+        )
         result = save_and_commit(
             job_description,
             uow=uow,

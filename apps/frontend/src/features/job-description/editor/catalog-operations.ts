@@ -1,6 +1,7 @@
 import * as api from '../content-api';
 
 export type CatalogKind = 'knowledge' | 'skills';
+export type DefinitionKind = CatalogKind | 'attitudes';
 
 export const catalogOperations = {
   knowledge: {
@@ -28,5 +29,21 @@ export const catalogOperations = {
     unlink: api.unlinkSkill,
     moveReference: api.moveSkillReference,
     referenceField: 'skill_ids' as const,
+  },
+};
+
+/** 清單編輯共用的操作；態度屬於整份 JD，不連到任務。 */
+export const definitionOperations = {
+  knowledge: { ...catalogOperations.knowledge, targetKind: 'knowledge' as const },
+  skills: { ...catalogOperations.skills, targetKind: 'skill' as const },
+  attitudes: {
+    label: '態度',
+    marker: 'A',
+    add: api.addAttitude,
+    update: api.updateAttitude,
+    remove: api.deleteAttitude,
+    move: api.moveAttitude,
+    referenceField: null,
+    targetKind: 'attitude' as const,
   },
 };

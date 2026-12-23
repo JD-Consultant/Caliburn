@@ -46,6 +46,7 @@ def translate_persistence_error(
             "uq_duties_name",
             "uq_knowledge_name",
             "uq_skills_name",
+            "uq_attitudes_name",
         }:
             return JobDescriptionNameConflictError("同 JD 同種類已有此名稱")
         if cause.sqlstate == "23505" and cause.diag.constraint_name in {
@@ -57,8 +58,8 @@ def translate_persistence_error(
             "uq_task_requirements_position",
             "uq_task_knowledge_position",
             "uq_task_skills_position",
-            "uq_collaboration_entries_position",
-            "uq_job_conditions_position",
+            "uq_attitudes_position",
+            "uq_supplementary_notes_position",
         }:
             return JobDescriptionConcurrencyError(
                 "JD 組內位置發生並行競爭", reason="order"

@@ -23,15 +23,15 @@ def test_omitted_and_explicit_null_fields_remain_distinguishable() -> None:
         job_description_id=UUID(int=1),
         task_id=UUID(int=2),
         expected_version=1,
-        description=None,
+        competency_level=None,
     )
     assert patch.model_fields_set == {
         "job_description_id",
         "task_id",
         "expected_version",
-        "description",
+        "competency_level",
     }
-    assert patch.description is None
+    assert patch.competency_level is None
     with pytest.raises(ValidationError):
         UpdateTaskInput(
             job_description_id=UUID(int=1),
@@ -70,7 +70,7 @@ def test_update_input_rejects_wrong_types_and_readonly_or_unknown_fields(
         "job_description_id": UUID(int=1),
         "task_id": UUID(int=2),
         "expected_version": 1,
-        "description": "補充",
+        "competency_level": 3,
     }
     raw[field] = value
     with pytest.raises(ValidationError):
@@ -90,5 +90,5 @@ def test_unstorable_text_is_rejected_at_the_input_boundary() -> None:
             job_description_id=UUID(int=1),
             task_id=UUID(int=2),
             expected_version=1,
-            description="孤立\ud800",
+            name="孤立\ud800",
         )

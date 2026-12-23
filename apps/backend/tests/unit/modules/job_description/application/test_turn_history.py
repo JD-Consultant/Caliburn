@@ -32,7 +32,6 @@ from caliburn.modules.job_description.application.turn_history import (
     get_turn_changes,
 )
 from caliburn.modules.job_description.domain.models.citation import InterviewReference
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
@@ -51,12 +50,10 @@ class SavedHistory:
         root = JobDescription.create(workspace_id=uuid7())
         root.update_details(
             job_title="設備員",
-            organization_unit="維修部",
-            reports_to="組長",
             purpose="原職務目的",
             baseline_competency_level=3,
         )
-        duty = root.add_duty(name="維護", scope="原範圍")
+        duty = root.add_duty(name="維護", weight=40)
         knowledge = root.add_knowledge(name="機械原理", description="結構與運作")
         skill = root.add_skill(name="故障診斷", description="定位原因")
         root.add_task(
@@ -68,8 +65,8 @@ class SavedHistory:
             knowledge=(knowledge,),
             skills=(skill,),
         )
-        root.add_collaboration(collaborator_name="維修組", scope="缺陷交接")
-        root.add_condition(kind=ConditionKind.WORK_ENVIRONMENT, text="現場")
+        root.add_attitude(name="維修組", description="缺陷交接")
+        root.add_supplementary_note(text="現場")
         root.add_citation(
             target_kind="duty",
             target_id=duty,
@@ -87,12 +84,12 @@ class SavedHistory:
         before = self._save(root, 2)
         root.update_details(
             job_title="設備員",
-            organization_unit="維修部",
-            reports_to="組長",
             purpose="輪次完成目的",
             baseline_competency_level=3,
         )
-        root.add_task(name="交接設備", description="輪末已保存")
+        root.add_task(
+            name="交接設備",
+        )
         after = self._save(root, 5)
         self.snapshots: tuple[SavedSnapshot, ...] = (before, after)
         self.reads: list[tuple[UUID, UUID, int]] = []
@@ -188,10 +185,8 @@ def test_completed_turn_uses_only_fixed_versions_and_preserves_full_content() ->
     )
     assert equipment_task.outcomes[0].text == "點檢紀錄"
     assert equipment_task.requirements[0].text == "交班前完成"
-    assert (
-        result.after.knowledge and result.after.skills and result.after.collaborations
-    )
-    assert result.after.conditions and result.after.duties
+    assert result.after.knowledge and result.after.skills and result.after.attitudes
+    assert result.after.supplementary_notes and result.after.duties
     assert any(
         item.change == "added" and item.kind == "task"
         for item in result.difference.items

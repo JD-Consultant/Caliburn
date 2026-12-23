@@ -31,8 +31,8 @@ CONTENT_TABLES = (
     "skills",
     "task_knowledge",
     "task_skills",
-    "collaboration_entries",
-    "job_conditions",
+    "attitudes",
+    "supplementary_notes",
     "job_description_snapshots",
 )
 

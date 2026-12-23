@@ -74,8 +74,8 @@ def test_host_journey_preserves_completed_work_when_disabled_turn_is_cancelled(
                 "tasks",
                 "knowledge",
                 "skills",
-                "collaborations",
-                "conditions",
+                "attitudes",
+                "supplementary_notes",
                 "citations",
             ):
                 assert empty_jd[field] == []
@@ -148,7 +148,7 @@ def test_host_journey_preserves_completed_work_when_disabled_turn_is_cancelled(
             assert baseline_jd["job_description_id"] == empty_jd["job_description_id"]
             assert len(baseline_jd["tasks"]) == 1
             assert baseline_jd["tasks"][0]["name"] == TASK_NAME
-            assert baseline_jd["tasks"][0]["description"] == ANSWER
+            assert baseline_jd["tasks"][0]["requirements"][0]["text"] == ANSWER
             assert len(baseline_jd["citations"]) == 1
             citation = baseline_jd["citations"][0]
             assert citation["source"]["message_id"] == answer_id
@@ -176,7 +176,8 @@ def test_host_journey_preserves_completed_work_when_disabled_turn_is_cancelled(
                 "status"
             ] == "waiting_for_input"
             changed_jd = await get_json(client, jd_path)
-            assert changed_jd["tasks"][0]["description"] == CHANGED_DESCRIPTION
+            changed_requirement = changed_jd["tasks"][0]["requirements"][0]
+            assert changed_requirement["text"] == CHANGED_DESCRIPTION
             assert changed_jd["citations"] == []
             assert (await client.get(citation_path)).status_code == 404
             assert (await get_json(client, prefix + "/plan"))["body"] == CHANGED_PLAN

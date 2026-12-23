@@ -17,6 +17,7 @@ from caliburn.modules.agent.infrastructure.persistence.postgres_checkpointer imp
 from caliburn.modules.job_description.application.job_description_results import (
     JobDescriptionResult,
 )
+from tests.integration.agent.jd_bundle_support import saved_result
 
 
 async def create_workspace_jd(
@@ -27,7 +28,7 @@ async def create_workspace_jd(
     workspace_id = UUID(created.json()["workspace_id"])
     initial = await client.get(f"/workspaces/{workspace_id}/job-description")
     assert initial.status_code == 200, initial.text
-    return workspace_id, JobDescriptionResult.model_validate_json(initial.content)
+    return workspace_id, saved_result(initial.content)
 
 
 async def checkpoint_ids(conninfo: str, *, turn_id: UUID) -> list[str]:

@@ -1,9 +1,7 @@
-import type { ConditionKind } from '../../shared/api/generated/types.gen';
-
-export const conditionLabels = {
-  work_environment: '工作環境',
-  schedule_travel: '工時與出差',
-  shared_authority: '共通權限',
-  shared_collaboration: '共通協作',
-  qualification: '資格條件',
-} satisfies Record<ConditionKind, string>;
+/** 職責權重合計的提示；不是 100% 仍可保存，因此只說明差多少。 */
+export function dutyWeightSummary(total: number): string {
+  if (total === 100) return '權重合計 100%';
+  return total < 100
+    ? `權重合計 ${String(total)}%，還差 ${String(100 - total)}%`
+    : `權重合計 ${String(total)}%，超過 ${String(total - 100)}%`;
+}

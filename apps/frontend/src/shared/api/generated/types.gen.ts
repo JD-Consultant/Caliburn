@@ -5,6 +5,29 @@ export type ClientOptions = {
 };
 
 /**
+ * AddAttitudeRequest
+ */
+export type AddAttitudeRequest = {
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Correlation Id
+   */
+  correlation_id?: string | null;
+  citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Description
+   */
+  description?: string | null;
+};
+
+/**
  * AddCitationRequest
  */
 export type AddCitationRequest = {
@@ -13,49 +36,6 @@ export type AddCitationRequest = {
    */
   action: 'add';
   source: SourceReferenceRequest;
-};
-
-/**
- * AddCollaborationRequest
- */
-export type AddCollaborationRequest = {
-  /**
-   * Expected Version
-   */
-  expected_version: number;
-  /**
-   * Correlation Id
-   */
-  correlation_id?: string | null;
-  citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
-  /**
-   * Collaborator Name
-   */
-  collaborator_name: string;
-  /**
-   * Scope
-   */
-  scope?: string | null;
-};
-
-/**
- * AddConditionRequest
- */
-export type AddConditionRequest = {
-  /**
-   * Expected Version
-   */
-  expected_version: number;
-  /**
-   * Correlation Id
-   */
-  correlation_id?: string | null;
-  citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
-  kind: ConditionKind;
-  /**
-   * Text
-   */
-  text: string;
 };
 
 /**
@@ -76,9 +56,9 @@ export type AddDutyRequest = {
    */
   name: string;
   /**
-   * Scope
+   * Weight
    */
-  scope?: string | null;
+  weight?: number | null;
 };
 
 /**
@@ -156,6 +136,25 @@ export type AddSkillRequest = {
 };
 
 /**
+ * AddSupplementaryNoteRequest
+ */
+export type AddSupplementaryNoteRequest = {
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Correlation Id
+   */
+  correlation_id?: string | null;
+  citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
  * AddTaskRequest
  */
 export type AddTaskRequest = {
@@ -171,10 +170,6 @@ export type AddTaskRequest = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description?: string | null;
   /**
    * Duty Id
    */
@@ -268,6 +263,24 @@ export type AnswerTurnRequest = {
    * Call Id
    */
   call_id: string;
+};
+
+/**
+ * AttitudeResponse
+ */
+export type AttitudeResponse = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Name
+   */
+  name: string;
+  /**
+   * Description
+   */
+  description: string | null;
 };
 
 /**
@@ -383,26 +396,8 @@ export type CitationTargetKind =
   | 'task'
   | 'knowledge'
   | 'skill'
-  | 'collaboration'
-  | 'condition';
-
-/**
- * CollaborationResponse
- */
-export type CollaborationResponse = {
-  /**
-   * Id
-   */
-  id: string;
-  /**
-   * Collaborator Name
-   */
-  collaborator_name: string;
-  /**
-   * Scope
-   */
-  scope: string | null;
-};
+  | 'attitude'
+  | 'supplementary_note';
 
 /**
  * CollectionDifferenceResponse
@@ -432,8 +427,8 @@ export type CollectionKind =
   | 'tasks'
   | 'knowledge'
   | 'skills'
-  | 'collaborations'
-  | 'conditions'
+  | 'attitudes'
+  | 'supplementary_notes'
   | 'outcomes'
   | 'requirements'
   | 'knowledge_ids'
@@ -466,31 +461,6 @@ export type CompactionView = {
 
 export type ConcurrencyReason =
   'version' | 'serialization' | 'deadlock' | 'lock_timeout' | 'order';
-
-/**
- * ConditionKind
- */
-export type ConditionKind =
-  | 'work_environment'
-  | 'schedule_travel'
-  | 'shared_authority'
-  | 'shared_collaboration'
-  | 'qualification';
-
-/**
- * ConditionResponse
- */
-export type ConditionResponse = {
-  /**
-   * Id
-   */
-  id: string;
-  kind: ConditionKind;
-  /**
-   * Text
-   */
-  text: string;
-};
 
 /**
  * ConfirmCitationRequest
@@ -609,9 +579,9 @@ export type DutyResponse = {
    */
   name: string;
   /**
-   * Scope
+   * Weight
    */
-  scope: string | null;
+  weight: number | null;
 };
 
 /**
@@ -791,8 +761,8 @@ export type ItemKind =
   | 'requirement'
   | 'knowledge'
   | 'skill'
-  | 'collaboration'
-  | 'condition'
+  | 'attitude'
+  | 'supplementary_note'
   | 'citation';
 
 /**
@@ -812,14 +782,6 @@ export type JobDescriptionContentResponse = {
    */
   job_title: string | null;
   /**
-   * Organization Unit
-   */
-  organization_unit: string | null;
-  /**
-   * Reports To
-   */
-  reports_to: string | null;
-  /**
    * Purpose
    */
   purpose: string | null;
@@ -831,6 +793,12 @@ export type JobDescriptionContentResponse = {
    * Duties
    */
   duties: Array<DutyResponse>;
+  /**
+   * Duty Weight Total
+   *
+   * 已填職責權重的合計；都未填時為 null。不是 100 仍可保存。
+   */
+  duty_weight_total: number | null;
   /**
    * Tasks
    */
@@ -844,13 +812,13 @@ export type JobDescriptionContentResponse = {
    */
   skills: Array<SkillResponse>;
   /**
-   * Collaborations
+   * Attitudes
    */
-  collaborations: Array<CollaborationResponse>;
+  attitudes: Array<AttitudeResponse>;
   /**
-   * Conditions
+   * Supplementary Notes
    */
-  conditions: Array<ConditionResponse>;
+  supplementary_notes: Array<SupplementaryNoteResponse>;
   /**
    * Citations
    */
@@ -929,14 +897,6 @@ export type JobDescriptionResponse = {
    */
   job_title: string | null;
   /**
-   * Organization Unit
-   */
-  organization_unit: string | null;
-  /**
-   * Reports To
-   */
-  reports_to: string | null;
-  /**
    * Purpose
    */
   purpose: string | null;
@@ -948,6 +908,12 @@ export type JobDescriptionResponse = {
    * Duties
    */
   duties: Array<DutyResponse>;
+  /**
+   * Duty Weight Total
+   *
+   * 已填職責權重的合計；都未填時為 null。不是 100 仍可保存。
+   */
+  duty_weight_total: number | null;
   /**
    * Tasks
    */
@@ -961,13 +927,13 @@ export type JobDescriptionResponse = {
    */
   skills: Array<SkillResponse>;
   /**
-   * Collaborations
+   * Attitudes
    */
-  collaborations: Array<CollaborationResponse>;
+  attitudes: Array<AttitudeResponse>;
   /**
-   * Conditions
+   * Supplementary Notes
    */
-  conditions: Array<ConditionResponse>;
+  supplementary_notes: Array<SupplementaryNoteResponse>;
   /**
    * Citations
    */
@@ -1909,6 +1875,20 @@ export type SubmitTurnRequest = {
 };
 
 /**
+ * SupplementaryNoteResponse
+ */
+export type SupplementaryNoteResponse = {
+  /**
+   * Id
+   */
+  id: string;
+  /**
+   * Text
+   */
+  text: string;
+};
+
+/**
  * TaskPlacementRequest
  */
 export type TaskPlacementRequest = {
@@ -1938,10 +1918,6 @@ export type TaskResponse = {
    * Name
    */
   name: string;
-  /**
-   * Description
-   */
-  description: string | null;
   /**
    * Competency Level
    */
@@ -2114,7 +2090,7 @@ export type UnlinkSkillChange = {
   id: string;
 };
 
-export type UpdateCollaborationRequest = unknown & {
+export type UpdateAttitudeRequest = unknown & {
   /**
    * Expected Version
    */
@@ -2125,37 +2101,13 @@ export type UpdateCollaborationRequest = unknown & {
   correlation_id?: string | null;
   citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
   /**
-   * Collaborator Name
+   * Name
    */
-  collaborator_name?: string;
+  name?: string;
   /**
-   * Scope
+   * Description
    */
-  scope?: string | null;
-  /**
-   * Placement
-   */
-  placement?: PlacementRequest;
-};
-
-export type UpdateConditionRequest = unknown & {
-  /**
-   * Expected Version
-   */
-  expected_version: number;
-  /**
-   * Correlation Id
-   */
-  correlation_id?: string | null;
-  citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
-  /**
-   * Text
-   */
-  text?: string;
-  /**
-   * Kind
-   */
-  kind?: ConditionKind;
+  description?: string | null;
   /**
    * Placement
    */
@@ -2177,9 +2129,9 @@ export type UpdateDutyRequest = unknown & {
    */
   name?: string;
   /**
-   * Scope
+   * Weight
    */
-  scope?: string | null;
+  weight?: number | null;
   /**
    * Placement
    */
@@ -2199,14 +2151,6 @@ export type UpdateJobDescriptionRequest = unknown & {
    * Job Title
    */
   job_title?: string | null;
-  /**
-   * Organization Unit
-   */
-  organization_unit?: string | null;
-  /**
-   * Reports To
-   */
-  reports_to?: string | null;
   /**
    * Purpose
    */
@@ -2302,6 +2246,26 @@ export type UpdateSkillRequest = unknown & {
   placement?: PlacementRequest;
 };
 
+export type UpdateSupplementaryNoteRequest = unknown & {
+  /**
+   * Expected Version
+   */
+  expected_version: number;
+  /**
+   * Correlation Id
+   */
+  correlation_id?: string | null;
+  citations?: CaliburnModulesJobDescriptionPresentationApiSchemasCitationsCitationRequests1;
+  /**
+   * Text
+   */
+  text?: string;
+  /**
+   * Placement
+   */
+  placement?: PlacementRequest;
+};
+
 export type UpdateTaskRequest = (
   | unknown
   | {
@@ -2323,10 +2287,6 @@ export type UpdateTaskRequest = (
    * Name
    */
   name?: string;
-  /**
-   * Description
-   */
-  description?: string | null;
   /**
    * Competency Level
    */
@@ -4703,8 +4663,8 @@ export type JdUpdateSkillResponses = {
 
 export type JdUpdateSkillResponse = JdUpdateSkillResponses[keyof JdUpdateSkillResponses];
 
-export type JdAddCollaborationData = {
-  body: AddCollaborationRequest;
+export type JdAddAttitudeData = {
+  body: AddAttitudeRequest;
   path: {
     /**
      * Workspace Id
@@ -4716,10 +4676,10 @@ export type JdAddCollaborationData = {
     job_description_id: string;
   };
   query?: never;
-  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/collaborations';
+  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/attitudes';
 };
 
-export type JdAddCollaborationErrors = {
+export type JdAddAttitudeErrors = {
   /**
    * 無法解碼請求內容
    */
@@ -4742,20 +4702,18 @@ export type JdAddCollaborationErrors = {
   500: JobDescriptionErrorResponse;
 };
 
-export type JdAddCollaborationError =
-  JdAddCollaborationErrors[keyof JdAddCollaborationErrors];
+export type JdAddAttitudeError = JdAddAttitudeErrors[keyof JdAddAttitudeErrors];
 
-export type JdAddCollaborationResponses = {
+export type JdAddAttitudeResponses = {
   /**
    * Successful Response
    */
   201: JobDescriptionResponse;
 };
 
-export type JdAddCollaborationResponse =
-  JdAddCollaborationResponses[keyof JdAddCollaborationResponses];
+export type JdAddAttitudeResponse = JdAddAttitudeResponses[keyof JdAddAttitudeResponses];
 
-export type JdDeleteCollaborationData = {
+export type JdDeleteAttitudeData = {
   body?: never;
   path: {
     /**
@@ -4767,9 +4725,9 @@ export type JdDeleteCollaborationData = {
      */
     job_description_id: string;
     /**
-     * Collaboration Id
+     * Attitude Id
      */
-    collaboration_id: string;
+    attitude_id: string;
   };
   query: {
     /**
@@ -4781,10 +4739,10 @@ export type JdDeleteCollaborationData = {
      */
     correlation_id?: string | null;
   };
-  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/collaborations/{collaboration_id}';
+  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/attitudes/{attitude_id}';
 };
 
-export type JdDeleteCollaborationErrors = {
+export type JdDeleteAttitudeErrors = {
   /**
    * 無法解碼請求內容
    */
@@ -4807,21 +4765,20 @@ export type JdDeleteCollaborationErrors = {
   500: JobDescriptionErrorResponse;
 };
 
-export type JdDeleteCollaborationError =
-  JdDeleteCollaborationErrors[keyof JdDeleteCollaborationErrors];
+export type JdDeleteAttitudeError = JdDeleteAttitudeErrors[keyof JdDeleteAttitudeErrors];
 
-export type JdDeleteCollaborationResponses = {
+export type JdDeleteAttitudeResponses = {
   /**
    * Successful Response
    */
   200: JobDescriptionResponse;
 };
 
-export type JdDeleteCollaborationResponse =
-  JdDeleteCollaborationResponses[keyof JdDeleteCollaborationResponses];
+export type JdDeleteAttitudeResponse =
+  JdDeleteAttitudeResponses[keyof JdDeleteAttitudeResponses];
 
-export type JdUpdateCollaborationData = {
-  body: UpdateCollaborationRequest;
+export type JdUpdateAttitudeData = {
+  body: UpdateAttitudeRequest;
   path: {
     /**
      * Workspace Id
@@ -4832,15 +4789,15 @@ export type JdUpdateCollaborationData = {
      */
     job_description_id: string;
     /**
-     * Collaboration Id
+     * Attitude Id
      */
-    collaboration_id: string;
+    attitude_id: string;
   };
   query?: never;
-  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/collaborations/{collaboration_id}';
+  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/attitudes/{attitude_id}';
 };
 
-export type JdUpdateCollaborationErrors = {
+export type JdUpdateAttitudeErrors = {
   /**
    * 無法解碼請求內容
    */
@@ -4863,21 +4820,20 @@ export type JdUpdateCollaborationErrors = {
   500: JobDescriptionErrorResponse;
 };
 
-export type JdUpdateCollaborationError =
-  JdUpdateCollaborationErrors[keyof JdUpdateCollaborationErrors];
+export type JdUpdateAttitudeError = JdUpdateAttitudeErrors[keyof JdUpdateAttitudeErrors];
 
-export type JdUpdateCollaborationResponses = {
+export type JdUpdateAttitudeResponses = {
   /**
    * Successful Response
    */
   200: JobDescriptionResponse;
 };
 
-export type JdUpdateCollaborationResponse =
-  JdUpdateCollaborationResponses[keyof JdUpdateCollaborationResponses];
+export type JdUpdateAttitudeResponse =
+  JdUpdateAttitudeResponses[keyof JdUpdateAttitudeResponses];
 
-export type JdAddConditionData = {
-  body: AddConditionRequest;
+export type JdAddSupplementaryNoteData = {
+  body: AddSupplementaryNoteRequest;
   path: {
     /**
      * Workspace Id
@@ -4889,10 +4845,10 @@ export type JdAddConditionData = {
     job_description_id: string;
   };
   query?: never;
-  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/conditions';
+  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/supplementary-notes';
 };
 
-export type JdAddConditionErrors = {
+export type JdAddSupplementaryNoteErrors = {
   /**
    * 無法解碼請求內容
    */
@@ -4915,19 +4871,20 @@ export type JdAddConditionErrors = {
   500: JobDescriptionErrorResponse;
 };
 
-export type JdAddConditionError = JdAddConditionErrors[keyof JdAddConditionErrors];
+export type JdAddSupplementaryNoteError =
+  JdAddSupplementaryNoteErrors[keyof JdAddSupplementaryNoteErrors];
 
-export type JdAddConditionResponses = {
+export type JdAddSupplementaryNoteResponses = {
   /**
    * Successful Response
    */
   201: JobDescriptionResponse;
 };
 
-export type JdAddConditionResponse =
-  JdAddConditionResponses[keyof JdAddConditionResponses];
+export type JdAddSupplementaryNoteResponse =
+  JdAddSupplementaryNoteResponses[keyof JdAddSupplementaryNoteResponses];
 
-export type JdDeleteConditionData = {
+export type JdDeleteSupplementaryNoteData = {
   body?: never;
   path: {
     /**
@@ -4939,9 +4896,9 @@ export type JdDeleteConditionData = {
      */
     job_description_id: string;
     /**
-     * Condition Id
+     * Supplementary Note Id
      */
-    condition_id: string;
+    supplementary_note_id: string;
   };
   query: {
     /**
@@ -4953,10 +4910,10 @@ export type JdDeleteConditionData = {
      */
     correlation_id?: string | null;
   };
-  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/conditions/{condition_id}';
+  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/supplementary-notes/{supplementary_note_id}';
 };
 
-export type JdDeleteConditionErrors = {
+export type JdDeleteSupplementaryNoteErrors = {
   /**
    * 無法解碼請求內容
    */
@@ -4979,21 +4936,21 @@ export type JdDeleteConditionErrors = {
   500: JobDescriptionErrorResponse;
 };
 
-export type JdDeleteConditionError =
-  JdDeleteConditionErrors[keyof JdDeleteConditionErrors];
+export type JdDeleteSupplementaryNoteError =
+  JdDeleteSupplementaryNoteErrors[keyof JdDeleteSupplementaryNoteErrors];
 
-export type JdDeleteConditionResponses = {
+export type JdDeleteSupplementaryNoteResponses = {
   /**
    * Successful Response
    */
   200: JobDescriptionResponse;
 };
 
-export type JdDeleteConditionResponse =
-  JdDeleteConditionResponses[keyof JdDeleteConditionResponses];
+export type JdDeleteSupplementaryNoteResponse =
+  JdDeleteSupplementaryNoteResponses[keyof JdDeleteSupplementaryNoteResponses];
 
-export type JdUpdateConditionData = {
-  body: UpdateConditionRequest;
+export type JdUpdateSupplementaryNoteData = {
+  body: UpdateSupplementaryNoteRequest;
   path: {
     /**
      * Workspace Id
@@ -5004,15 +4961,15 @@ export type JdUpdateConditionData = {
      */
     job_description_id: string;
     /**
-     * Condition Id
+     * Supplementary Note Id
      */
-    condition_id: string;
+    supplementary_note_id: string;
   };
   query?: never;
-  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/conditions/{condition_id}';
+  url: '/workspaces/{workspace_id}/job-descriptions/{job_description_id}/supplementary-notes/{supplementary_note_id}';
 };
 
-export type JdUpdateConditionErrors = {
+export type JdUpdateSupplementaryNoteErrors = {
   /**
    * 無法解碼請求內容
    */
@@ -5035,18 +4992,18 @@ export type JdUpdateConditionErrors = {
   500: JobDescriptionErrorResponse;
 };
 
-export type JdUpdateConditionError =
-  JdUpdateConditionErrors[keyof JdUpdateConditionErrors];
+export type JdUpdateSupplementaryNoteError =
+  JdUpdateSupplementaryNoteErrors[keyof JdUpdateSupplementaryNoteErrors];
 
-export type JdUpdateConditionResponses = {
+export type JdUpdateSupplementaryNoteResponses = {
   /**
    * Successful Response
    */
   200: JobDescriptionResponse;
 };
 
-export type JdUpdateConditionResponse =
-  JdUpdateConditionResponses[keyof JdUpdateConditionResponses];
+export type JdUpdateSupplementaryNoteResponse =
+  JdUpdateSupplementaryNoteResponses[keyof JdUpdateSupplementaryNoteResponses];
 
 export type ListJobDescriptionHistoryData = {
   body?: never;

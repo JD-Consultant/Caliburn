@@ -29,7 +29,6 @@ class AddTaskInput(BaseDTO):
     citations: tuple[CitationChange, ...] = ()
     correlation_id: CorrelationId | None = None
     name: StorableText
-    description: StorableText | None = None
     duty_id: UUID | None = None
     competency_level: int | None = None
     outcomes: tuple[StorableText, ...] = ()
@@ -135,13 +134,8 @@ class TaskPlacementInput(BaseDTO):
     before_id: UUID | None = None
 
 
-class DutyScopeChange(BaseDTO):
-    duty_id: UUID
-    scope: StorableText | None
-
-
 class UpdateTaskInput(BaseDTO):
-    """以 model_fields_set 保留省略；None 只可清空描述與級別。"""
+    """以 model_fields_set 保留省略；None 只可清空級別。"""
 
     job_description_id: UUID
     task_id: UUID
@@ -149,17 +143,15 @@ class UpdateTaskInput(BaseDTO):
     citations: tuple[CitationChange, ...] = ()
     correlation_id: CorrelationId | None = None
     name: StorableText | None = None
-    description: StorableText | None = None
     competency_level: int | None = None
     placement: TaskPlacementInput | None = None
     changes: tuple[TaskChange, ...] = ()
-    duty_scopes: tuple[DutyScopeChange, ...] = ()
 
     @model_validator(mode="after")
     def _require_patch(self) -> Self:
         if (
             not self.model_fields_set.intersection(
-                {"name", "description", "competency_level", "placement"}
+                {"name", "competency_level", "placement"}
             )
             and not self.changes
             and not self.citations
@@ -173,10 +165,6 @@ class UpdateTaskInput(BaseDTO):
 
     def validate_changes(self) -> None:
         """同一目標只接受不衝突的修改意圖；集合歸屬仍交由 Domain。"""
-        if len({change.duty_id for change in self.duty_scopes}) != len(
-            self.duty_scopes
-        ):
-            raise InvalidJobDescriptionInputError("同一職責範圍不可重複修改")
         seen: dict[tuple[str, UUID], set[str]] = {}
         for change in self.changes:
             if isinstance(

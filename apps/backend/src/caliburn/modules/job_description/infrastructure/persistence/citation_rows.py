@@ -28,8 +28,8 @@ TARGET_COLUMNS: tuple[tuple[CitationTargetKind, str, str], ...] = (
     ("task", "task_id", "job_tasks"),
     ("knowledge", "knowledge_id", "knowledge"),
     ("skill", "skill_id", "skills"),
-    ("collaboration", "collaboration_id", "collaboration_entries"),
-    ("condition", "condition_id", "job_conditions"),
+    ("attitude", "attitude_id", "attitudes"),
+    ("supplementary_note", "supplementary_note_id", "supplementary_notes"),
 )
 
 
@@ -60,7 +60,7 @@ class CitationRow(OrmBase):
         ),
         CheckConstraint(
             "num_nonnulls(duty_id, task_id, knowledge_id, skill_id, "
-            "collaboration_id, condition_id) <= 1",
+            "attitude_id, supplementary_note_id) <= 1",
             name="ck_jd_citations_target",
         ),
         CheckConstraint(
@@ -88,8 +88,8 @@ class CitationRow(OrmBase):
             "task_id",
             "knowledge_id",
             "skill_id",
-            "collaboration_id",
-            "condition_id",
+            "attitude_id",
+            "supplementary_note_id",
             "message_id",
             "published_version",
             "item_id",
@@ -106,8 +106,8 @@ class CitationRow(OrmBase):
     task_id: Mapped[UUID | None] = mapped_column(Uuid)
     knowledge_id: Mapped[UUID | None] = mapped_column(Uuid)
     skill_id: Mapped[UUID | None] = mapped_column(Uuid)
-    collaboration_id: Mapped[UUID | None] = mapped_column(Uuid)
-    condition_id: Mapped[UUID | None] = mapped_column(Uuid)
+    attitude_id: Mapped[UUID | None] = mapped_column(Uuid)
+    supplementary_note_id: Mapped[UUID | None] = mapped_column(Uuid)
     message_id: Mapped[UUID | None] = mapped_column(
         ForeignKey(
             "interview_messages.id",

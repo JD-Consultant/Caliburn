@@ -41,8 +41,6 @@ class UpdateJobDescriptionInput(BaseDTO):
     citations: tuple[CitationChange, ...] = ()
     correlation_id: CorrelationId | None = None
     job_title: StorableText | None = None
-    organization_unit: StorableText | None = None
-    reports_to: StorableText | None = None
     purpose: StorableText | None = None
     baseline_competency_level: int | None = None
 
@@ -51,8 +49,6 @@ class UpdateJobDescriptionInput(BaseDTO):
         if not self.model_fields_set.intersection(
             {
                 "job_title",
-                "organization_unit",
-                "reports_to",
                 "purpose",
                 "baseline_competency_level",
                 "citations",
@@ -115,12 +111,6 @@ def update_job_description(
             job_title=input.job_title
             if "job_title" in input.model_fields_set
             else job_description.job_title,
-            organization_unit=input.organization_unit
-            if "organization_unit" in input.model_fields_set
-            else job_description.organization_unit,
-            reports_to=input.reports_to
-            if "reports_to" in input.model_fields_set
-            else job_description.reports_to,
             purpose=input.purpose
             if "purpose" in input.model_fields_set
             else job_description.purpose,

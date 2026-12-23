@@ -93,7 +93,7 @@ def prepare_jd(
         job_description_id=current.job_description_id,
         expected_version=current.version,
         name="交付",
-        scope="交付範圍保持原文 task_999",
+        weight=40,
         uow_factory=factory,
     )
     current = add_task(
@@ -102,7 +102,6 @@ def prepare_jd(
             job_description_id=current.job_description_id,
             expected_version=current.version,
             name="核對成果",
-            description="核對交付內容與來源",
             duty_id=current.duties[0].id,
             outcomes=("交付核對清單", "異常紀錄"),
             requirements=("逐項確認",),
@@ -120,6 +119,13 @@ def prepare_jd(
         ),
         uow_factory=factory,
     )
+
+
+def saved_result(content: bytes) -> JobDescriptionResult:
+    """HTTP 回覆另含由職責推得的權重合計；其餘欄位即已保存結果。"""
+    fields = json.loads(content)
+    del fields["duty_weight_total"]
+    return JobDescriptionResult.model_validate_json(json.dumps(fields))
 
 
 def read_call(

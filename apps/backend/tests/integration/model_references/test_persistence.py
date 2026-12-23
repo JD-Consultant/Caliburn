@@ -89,8 +89,8 @@ def test_all_kinds_and_same_uuid_have_distinct_stable_references(
         "requirement",
         "knowledge",
         "skill",
-        "collaboration",
-        "condition",
+        "attitude",
+        "supplementary_note",
         "occupation",
         "citation",
     )

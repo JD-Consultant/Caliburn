@@ -302,6 +302,10 @@ h6 {
   display: flex;
   flex-direction: column;
 }
+/* 隱藏的輔助文字以捲動區定位，才不會把整頁撐高。 */
+.pane--jd > .pane-scroll {
+  position: relative;
+}
 
 /* ---- interview: a quiet reading column matching the JD editor. Speaker labels and spacing
  * establish the hierarchy; the input dock stays reachable at the bottom. ---- */

@@ -15,7 +15,11 @@ from caliburn.modules.job_description.application.errors import (
 from caliburn.modules.job_description.infrastructure.persistence.errors import (
     translate_persistence_error,
 )
-from tests.integration.content_scenarios import D1, T1
+from tests.integration.content_scenarios import (
+    D1,
+    JD,
+    T1,
+)
 from tests.integration.content_support import content_rows, seed_root
 
 
@@ -23,30 +27,45 @@ from tests.integration.content_support import content_rows, seed_root
 def test_name_length_migration_preserves_data_and_updates_the_limit(
     pg_engine: Engine, jd_workspace_id: UUID, table: str
 ) -> None:
-    """舊限制拒絕255；升級保留資料，允許255並拒絕256字元。"""
-    seed_root(pg_engine, jd_workspace_id)
-    before = content_rows(pg_engine)
+    """舊限制拒絕255；升級保留資料，允許255並拒絕256字元；換結構前有資料就停止。"""
     backend = Path(__file__).resolve().parents[2]
     config = Config(str(backend / "alembic.ini"))
     with pg_engine.begin() as connection:
         config.attributes["connection"] = connection
         command.downgrade(config, "0003_workspace_deletion")
-    statement = text(
-        f"UPDATE {table} SET name=:name WHERE id=(SELECT id FROM {table} LIMIT 1)"
-    )
+    with pg_engine.begin() as connection:
+        connection.execute(
+            text("INSERT INTO job_descriptions (id, workspace_id) VALUES (:jd, :ws)"),
+            {"jd": JD, "ws": jd_workspace_id},
+        )
+        connection.execute(
+            text(
+                f"INSERT INTO {table} (id, job_description_id, name, position) "
+                "VALUES (:id, :jd, '原名稱', 0)"
+            ),
+            {"id": T1, "jd": JD},
+        )
+    before = content_rows(pg_engine, tables=(table,))
+    statement = text(f"UPDATE {table} SET name=:name")
     name = "😀" * 255
     with pytest.raises(IntegrityError), pg_engine.begin() as connection:
         connection.execute(statement, {"name": name})
     with pg_engine.begin() as connection:
         config.attributes["connection"] = connection
-        command.upgrade(config, "head")
-    assert content_rows(pg_engine) == before
+        command.upgrade(config, "0009_jd_citations")
+    assert content_rows(pg_engine, tables=(table,)) == before
     with pg_engine.begin() as connection:
         connection.execute(statement, {"name": name})
-    after = content_rows(pg_engine)
+    after = content_rows(pg_engine, tables=(table,))
     with pytest.raises(IntegrityError), pg_engine.begin() as connection:
         connection.execute(statement, {"name": name + "界"})
-    assert content_rows(pg_engine) == after
+    with (
+        pytest.raises(RuntimeError, match="資料庫已有職務說明書"),
+        pg_engine.begin() as connection,
+    ):
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
+    assert content_rows(pg_engine, tables=(table,)) == after
 
 
 @pytest.mark.parametrize(
@@ -58,8 +77,8 @@ def test_name_length_migration_preserves_data_and_updates_the_limit(
         ("job_tasks", "duty_id=:duty_id"),
         ("task_outcomes", "task_id=:task_id"),
         ("task_requirements", "task_id=:task_id"),
-        ("collaboration_entries", "TRUE"),
-        ("job_conditions", "TRUE"),
+        ("attitudes", "TRUE"),
+        ("supplementary_notes", "TRUE"),
     ],
 )
 def test_position_constraints_reject_duplicates_at_statement_end(
@@ -86,12 +105,13 @@ def test_position_constraints_reject_duplicates_at_statement_end(
         "UPDATE task_skills SET skill_id='00000000-0000-0000-0000-000000000999'",
         "UPDATE task_outcomes SET task_id='00000000-0000-0000-0000-000000000999'",
         "UPDATE task_requirements SET task_id='00000000-0000-0000-0000-000000000999'",
-        "UPDATE collaboration_entries "
+        "UPDATE attitudes "
         "SET job_description_id='00000000-0000-0000-0000-000000000999'",
-        "UPDATE job_conditions SET kind='unknown'",
+        "UPDATE supplementary_notes "
+        "SET job_description_id='00000000-0000-0000-0000-000000000999'",
     ],
 )
-def test_content_identity_and_kind_constraints_reject_invalid_rows(
+def test_content_identity_constraints_reject_invalid_rows(
     pg_engine: Engine, jd_workspace_id: UUID, statement: str
 ) -> None:
     seed_root(pg_engine, jd_workspace_id)

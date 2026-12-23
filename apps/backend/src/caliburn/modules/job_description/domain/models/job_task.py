@@ -40,7 +40,6 @@ class JobTask(BaseEntity[UUID]):
 
     job_description_id: UUID = Field(frozen=True)
     name: EntryName = Field(frozen=True)
-    description: str | None = Field(default=None, frozen=True)
     duty_id: UUID | None = Field(default=None, frozen=True)
     competency_level: CompetencyLevel | None = Field(default=None, frozen=True)
     outcomes: tuple[TaskOutcome, ...] = Field(default=(), frozen=True)
@@ -55,7 +54,6 @@ class JobTask(BaseEntity[UUID]):
         id: UUID,
         job_description_id: UUID,
         name: str,
-        description: str | None = None,
         duty_id: UUID | None = None,
         competency_level: int | None = None,
         outcomes: tuple[TaskOutcome, ...] = (),
@@ -67,7 +65,6 @@ class JobTask(BaseEntity[UUID]):
             id=id,
             job_description_id=job_description_id,
             name=EntryName(value=name),
-            description=description,
             duty_id=duty_id,
             competency_level=CompetencyLevel(value=competency_level)
             if competency_level is not None
@@ -99,18 +96,12 @@ class JobTask(BaseEntity[UUID]):
         self,
         *,
         name: EntryName,
-        description: str | None,
         competency_level: CompetencyLevel | None,
     ) -> bool:
-        """原子更新本任務三個基本欄位，回報是否有實際變更。"""
-        if (self.name, self.description, self.competency_level) == (
-            name,
-            description,
-            competency_level,
-        ):
+        """原子更新本任務兩個基本欄位，回報是否有實際變更。"""
+        if (self.name, self.competency_level) == (name, competency_level):
             return False
         object.__setattr__(self, "name", name)
-        object.__setattr__(self, "description", description)
         object.__setattr__(self, "competency_level", competency_level)
         return True
 

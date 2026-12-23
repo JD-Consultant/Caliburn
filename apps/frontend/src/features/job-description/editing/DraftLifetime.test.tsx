@@ -58,7 +58,6 @@ it('建立並引用知識途中離開頁面，原子回覆仍更新快取且不�
   const task = {
     id: '22222222-2222-4222-8222-222222222222',
     name: '分析作業',
-    description: null,
     competency_level: null,
     duty_id: null,
     outcomes: [],

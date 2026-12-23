@@ -5,7 +5,6 @@ from uuid import UUID, uuid7
 import pytest
 from pydantic import ValidationError
 
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
@@ -43,8 +42,8 @@ def test_additions_generate_identifiers_and_preserve_mixed_definition_order() ->
     )
     outcome_id = jd.add_outcome(task_id=task_id, text="附錄")
     requirement_id = jd.add_requirement(task_id=task_id, text="按時交付")
-    collaboration_id = jd.add_collaboration(collaborator_name="人資")
-    condition_id = jd.add_condition(kind=ConditionKind.QUALIFICATION, text="熟悉資料")
+    attitude_id = jd.add_attitude(name="人資")
+    supplementary_note_id = jd.add_supplementary_note(text="熟悉資料")
 
     task = jd.get_task(task_id=task_id)
     assert task.duty_id == duty_id
@@ -52,8 +51,8 @@ def test_additions_generate_identifiers_and_preserve_mixed_definition_order() ->
     assert task.skill_ids == (jd.skills[1].id, skill_id)
     assert task.outcomes[-1].id == outcome_id
     assert task.requirements[-1].id == requirement_id
-    assert jd.collaborations[0].id == collaboration_id
-    assert jd.conditions[0].id == condition_id
+    assert jd.attitudes[0].id == attitude_id
+    assert jd.supplementary_notes[0].id == supplementary_note_id
     identities = (
         duty_id,
         task_id,
@@ -61,8 +60,8 @@ def test_additions_generate_identifiers_and_preserve_mixed_definition_order() ->
         *(entry.id for entry in jd.skills),
         *(entry.id for entry in task.outcomes),
         *(entry.id for entry in task.requirements),
-        collaboration_id,
-        condition_id,
+        attitude_id,
+        supplementary_note_id,
     )
     assert all(identity.version == 7 for identity in identities)
     assert len(identities) == len(set(identities))

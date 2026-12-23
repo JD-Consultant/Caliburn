@@ -46,18 +46,6 @@ export function TaskEditor({ task }: { task: TaskResponse }) {
         />
       }
     >
-      <EditableText
-        draftKey={`tasks.${task.id}.description`}
-        label="任務說明"
-        value={task.description}
-        multiline
-        onSave={(value, current) =>
-          api.updateTask(current.workspace_id, current.job_description_id, task.id, {
-            expected_version: current.version,
-            description: value === '' ? null : value,
-          })
-        }
-      />
       <div className="jd-task-metadata">
         <CompetencyLevelPicker
           label="任務職能級別"

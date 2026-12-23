@@ -15,14 +15,14 @@ from caliburn.modules.job_description.application.turn_history import (
 from caliburn.modules.job_description.presentation.api.dependencies import (
     JobDescriptionUoWFactory,
 )
+from caliburn.modules.job_description.presentation.api.routes import (
+    supplementary_notes,
+)
+from caliburn.modules.job_description.presentation.api.routes.attitudes import (
+    build_attitudes_router,
+)
 from caliburn.modules.job_description.presentation.api.routes.citations import (
     build_citations_router,
-)
-from caliburn.modules.job_description.presentation.api.routes.collaborations import (
-    build_collaborations_router,
-)
-from caliburn.modules.job_description.presentation.api.routes.conditions import (
-    build_conditions_router,
 )
 from caliburn.modules.job_description.presentation.api.routes.definitions import (
     build_definitions_router,
@@ -62,8 +62,10 @@ def build_job_description_router(
     router.include_router(build_duties_router(uow_factory))
     router.include_router(build_tasks_router(uow_factory))
     router.include_router(build_definitions_router(uow_factory))
-    router.include_router(build_collaborations_router(uow_factory))
-    router.include_router(build_conditions_router(uow_factory))
+    router.include_router(build_attitudes_router(uow_factory))
+    router.include_router(
+        supplementary_notes.build_supplementary_notes_router(uow_factory)
+    )
     router.include_router(build_queries_router(queries))
     router.include_router(
         build_history_router(queries=history_queries, uow_factory=uow_factory)

@@ -11,7 +11,6 @@ from caliburn.modules.job_description.application.job_description_results import
     JobDescriptionResult,
 )
 from caliburn.modules.job_description.domain.models.citation import InterviewReference
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
@@ -21,28 +20,25 @@ def document() -> JobDescriptionResult:
     root = JobDescription.create(workspace_id=UUID(int=41))
     root.update_details(
         job_title="<script>設備員</script>",
-        organization_unit="製造部",
-        reports_to="組長",
         purpose="保持設備穩定",
         baseline_competency_level=3,
     )
-    duty = root.add_duty(name="設備維護", scope="設備範圍")
+    duty = root.add_duty(name="設備維護", weight=40)
     knowledge = root.add_knowledge(name="機械原理", description="設備結構與運作")
     skill = root.add_skill(name="故障診斷", description="定位異常原因")
     root.add_task(
         name="檢查設備",
-        description="依序確認\n登錄結果",
         duty_id=duty,
         competency_level=4,
         outcomes=("點檢紀錄",),
-        requirements=("交班前完成",),
+        requirements=("交班前完成\n登錄結果",),
         knowledge=(knowledge,),
         skills=(skill,),
     )
-    root.add_task(name="突發支援", description="跨組協助")
-    root.add_collaboration(collaborator_name="維修組", scope="缺陷交接")
-    for kind in ConditionKind:
-        root.add_condition(kind=kind, text=f"條件-{kind.value}")
+    root.add_task(name="突發支援")
+    root.add_attitude(name="維修組", description="缺陷交接")
+    root.add_supplementary_note(text="須具備堆高機操作證")
+    root.add_supplementary_note(text="每月輪值夜班")
     root.add_citation(
         target_kind="duty",
         target_id=duty,
@@ -66,32 +62,30 @@ def test_complete_export_preserves_content_level_order_and_escapes_html() -> Non
     html = projection(snapshot)
     for text in (
         "&lt;script&gt;設備員&lt;/script&gt;",
-        "製造部",
-        "組長",
         "保持設備穩定",
         "基準職能級別",
         "3",
         "設備維護",
-        "設備範圍",
+        "權重：40%",
+        "職責權重合計 40%，不是 100%",
         "檢查設備",
-        "依序確認\n登錄結果",
         "職能級別",
         "4",
         "點檢紀錄",
-        "交班前完成",
+        "交班前完成\n登錄結果",
         "機械原理",
         "設備結構與運作",
         "故障診斷",
         "定位異常原因",
         "未分類任務",
         "突發支援",
-        "跨組協助",
         "維修組",
         "缺陷交接",
+        "說明與補充事項",
+        "須具備堆高機操作證",
+        "每月輪值夜班",
     ):
         assert text in html
-    for kind in ConditionKind:
-        assert f"條件-{kind.value}" in html
     assert html.index("設備維護") < html.index("檢查設備") < html.index("突發支援")
     for value in (
         "<script>",

@@ -22,29 +22,26 @@ def capture_citation_support(root: JobDescription) -> CitationSupport:
     content: dict[Target, tuple[object, ...]] = {
         ("job_description", root.id): (
             root.job_title,
-            root.organization_unit,
-            root.reports_to,
             root.purpose,
             root.baseline_competency_level,
         )
     }
     for duty in root.duties:
-        content[("duty", duty.id)] = (duty.name, duty.scope)
+        content[("duty", duty.id)] = (duty.name, duty.weight)
     for knowledge in root.knowledge:
         content[("knowledge", knowledge.id)] = (knowledge.name, knowledge.description)
     for skill in root.skills:
         content[("skill", skill.id)] = (skill.name, skill.description)
-    for collaboration in root.collaborations:
-        content[("collaboration", collaboration.id)] = (
-            collaboration.collaborator_name,
-            collaboration.scope,
+    for attitude in root.attitudes:
+        content[("attitude", attitude.id)] = (
+            attitude.name,
+            attitude.description,
         )
-    for condition in root.conditions:
-        content[("condition", condition.id)] = (condition.kind, condition.text)
+    for note in root.supplementary_notes:
+        content[("supplementary_note", note.id)] = (note.text,)
     for task in root.tasks:
         content[("task", task.id)] = (
             task.name,
-            task.description,
             task.competency_level,
             tuple(sorted((item.id, item.text) for item in task.outcomes)),
             tuple(sorted((item.id, item.text) for item in task.requirements)),

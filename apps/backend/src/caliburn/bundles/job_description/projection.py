@@ -27,11 +27,10 @@ def reference_targets(snapshot: JobDescriptionResult) -> tuple[ReferenceTarget, 
         )
     targets.extend(ReferenceTarget("knowledge", item.id) for item in snapshot.knowledge)
     targets.extend(ReferenceTarget("skill", item.id) for item in snapshot.skills)
+    targets.extend(ReferenceTarget("attitude", item.id) for item in snapshot.attitudes)
     targets.extend(
-        ReferenceTarget("collaboration", item.id) for item in snapshot.collaborations
-    )
-    targets.extend(
-        ReferenceTarget("condition", item.id) for item in snapshot.conditions
+        ReferenceTarget("supplementary_note", item.id)
+        for item in snapshot.supplementary_notes
     )
     for citation in snapshot.citations:
         targets.append(ReferenceTarget("citation", citation.id))
@@ -55,8 +54,6 @@ def project_jd(
     profile: dict[str, Any] = {
         "version": snapshot.version,
         "job_title": snapshot.job_title,
-        "organization_unit": snapshot.organization_unit,
-        "reports_to": snapshot.reports_to,
         "purpose": snapshot.purpose,
         "baseline_competency_level": snapshot.baseline_competency_level,
     }
@@ -69,7 +66,9 @@ def project_jd(
         entries[ReferenceTarget(resource_kind, item_id)] = value
         return value
 
-    duties = [entry("duty", x.id, name=x.name, scope=x.scope) for x in snapshot.duties]
+    duties = [
+        entry("duty", x.id, name=x.name, weight=x.weight) for x in snapshot.duties
+    ]
     tasks = []
     for task in snapshot.tasks:
         outcomes = [entry("outcome", x.id, text=x.text) for x in task.outcomes]
@@ -80,7 +79,6 @@ def project_jd(
             "task",
             task.id,
             name=task.name,
-            description=task.description,
             competency_level=task.competency_level,
             duty_ref=ref("duty", task.duty_id) if task.duty_id is not None else None,
             outcomes=outcomes,
@@ -107,15 +105,13 @@ def project_jd(
         entry("skill", x.id, name=x.name, description=x.description)
         for x in snapshot.skills
     ]
-    collaborations = [
-        entry(
-            "collaboration", x.id, collaborator_name=x.collaborator_name, scope=x.scope
-        )
-        for x in snapshot.collaborations
+    attitudes = [
+        entry("attitude", x.id, name=x.name, description=x.description)
+        for x in snapshot.attitudes
     ]
-    conditions = [
-        entry("condition", x.id, kind=x.kind.value, text=x.text)
-        for x in snapshot.conditions
+    supplementary_notes = [
+        entry("supplementary_note", x.id, text=x.text)
+        for x in snapshot.supplementary_notes
     ]
     for citation in snapshot.citations:
         source = citation.source
@@ -215,6 +211,6 @@ def project_jd(
         "tasks": tasks,
         "knowledge": knowledge,
         "skills": skills,
-        "collaborations": collaborations,
-        "conditions": conditions,
+        "attitudes": attitudes,
+        "supplementary_notes": supplementary_notes,
     }

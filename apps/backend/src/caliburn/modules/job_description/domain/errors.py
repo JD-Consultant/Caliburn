@@ -23,8 +23,12 @@ class InvalidCompetencyLevelError(DomainError):
     """職能級別不在 1–6 的有效範圍。"""
 
 
+class InvalidDutyWeightError(DomainError):
+    """單項職責權重不在 0–100 的有效範圍。"""
+
+
 class InvalidTextError(DomainError):
-    """工作產出、行為指標或條件不可使用空白正文。"""
+    """工作產出、行為指標或補充事項不可使用空白正文。"""
 
 
 class TaskOutcomeNotFoundError(DomainError):
@@ -59,20 +63,16 @@ class InvalidTaskReferenceError(DomainError):
     """任務分類或引用目標不存在於此 JD 的對應種類。"""
 
 
-class CollaborationNotFoundError(DomainError):
-    """指定協作不存在於此 JD。"""
+class AttitudeNotFoundError(DomainError):
+    """指定態度不存在於此 JD。"""
 
 
-class JobConditionNotFoundError(DomainError):
-    """指定條件不存在於此 JD。"""
+class SupplementaryNoteNotFoundError(DomainError):
+    """指定補充事項不存在於此 JD。"""
 
 
 class InvalidJobDescriptionRecordOrderError(DomainError):
     """排序錨點須是同一 JD、同一集合／類別的其他條目。"""
-
-
-class InvalidCollaborationNameError(DomainError):
-    """協作對象不可為空白。"""
 
 
 class InvalidDefinitionOrderError(DomainError):

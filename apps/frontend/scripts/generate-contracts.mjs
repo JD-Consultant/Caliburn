@@ -26,11 +26,11 @@ const outputRoot = path.join(frontendRoot, 'output');
 const execute = promisify(execFile);
 const banner = '/* Generated from FastAPI OpenAPI; do not edit. */\n';
 const requiredModels = [
-  'AddCollaborationRequest',
-  'AddConditionRequest',
+  'AddAttitudeRequest',
   'AddDutyRequest',
   'AddKnowledgeRequest',
   'AddSkillRequest',
+  'AddSupplementaryNoteRequest',
   'AddTaskRequest',
   'CreateWorkspaceRequest',
   'ErrorResponse',
@@ -41,12 +41,12 @@ const requiredModels = [
   'JobDescriptionResponse',
   'RenameWorkspaceRequest',
   'RestoreJobDescriptionRequest',
-  'UpdateCollaborationRequest',
-  'UpdateConditionRequest',
+  'UpdateAttitudeRequest',
   'UpdateDutyRequest',
   'UpdateJobDescriptionRequest',
   'UpdateKnowledgeRequest',
   'UpdateSkillRequest',
+  'UpdateSupplementaryNoteRequest',
   'UpdateTaskRequest',
   'WorkspaceConflictResponse',
   'WorkspacePageResponse',

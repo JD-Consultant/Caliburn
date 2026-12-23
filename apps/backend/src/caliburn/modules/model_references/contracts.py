@@ -13,8 +13,8 @@ type ResourceKind = Literal[
     "requirement",
     "knowledge",
     "skill",
-    "collaboration",
-    "condition",
+    "attitude",
+    "supplementary_note",
     "occupation",
     "citation",
 ]

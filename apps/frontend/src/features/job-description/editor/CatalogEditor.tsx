@@ -1,16 +1,16 @@
 import { EditableText } from '../editing/EditableText';
 import { useJobDescriptionEditor } from '../editing/useJobDescriptionEditor';
-import { catalogOperations, type CatalogKind } from './catalog-operations';
+import { definitionOperations, type DefinitionKind } from './catalog-operations';
 import { CreatePanel, NamedCreateForm } from './EditorForms';
 import { DeleteButton } from './DeleteButton';
 import { OrderControls } from './OrderControls';
 import { focusTask } from './task-navigation';
 import { SourceBadge } from '../sources/SourceBadge';
 
-export function CatalogEditor({ kind }: { kind: CatalogKind }) {
+export function CatalogEditor({ kind }: { kind: DefinitionKind }) {
   const { jobDescription: jd, blocked, editingKey, execute } = useJobDescriptionEditor();
-  const operations = catalogOperations[kind];
-  const { label, marker } = operations;
+  const operations = definitionOperations[kind];
+  const { label, marker, referenceField } = operations;
   const items = jd[kind];
   return (
     <div className="jd-catalog">
@@ -40,12 +40,14 @@ export function CatalogEditor({ kind }: { kind: CatalogKind }) {
           )}
         </CreatePanel>
       </div>
-      <p className="jd-editor-hint">共用定義；修改後會用於所有引用任務。</p>
+      {referenceField && (
+        <p className="jd-editor-hint">共用定義；修改後會用於所有引用任務。</p>
+      )}
       <ul className="jd-editor-list" aria-label={`${label}定義`}>
         {items.map((item) => {
-          const uses = jd.tasks.filter((task) =>
-            task[operations.referenceField].includes(item.id),
-          );
+          const uses = referenceField
+            ? jd.tasks.filter((task) => task[referenceField].includes(item.id))
+            : [];
           return (
             <li key={item.id} id={`jd-${kind}-${item.id}`}>
               <div className="jd-content-row">
@@ -67,10 +69,7 @@ export function CatalogEditor({ kind }: { kind: CatalogKind }) {
                   />
                 </div>
                 <div className="jd-item-tools">
-                  <SourceBadge
-                    targetKind={kind === 'knowledge' ? 'knowledge' : 'skill'}
-                    targetId={item.id}
-                  />
+                  <SourceBadge targetKind={operations.targetKind} targetId={item.id} />
                   <OrderControls
                     id={item.id}
                     label={item.name}
@@ -89,7 +88,11 @@ export function CatalogEditor({ kind }: { kind: CatalogKind }) {
                   />
                   <DeleteButton
                     label={`${label}「${item.name}」`}
-                    description={`刪除「${item.name}」會解除 ${String(uses.length)} 個任務的引用；任務本身會保留。`}
+                    description={
+                      referenceField
+                        ? `刪除「${item.name}」會解除 ${String(uses.length)} 個任務的引用；任務本身會保留。`
+                        : `將刪除「${item.name}」及其說明。`
+                    }
                     disabled={blocked || editingKey !== null}
                     onDelete={() =>
                       execute((current) =>
@@ -121,18 +124,20 @@ export function CatalogEditor({ kind }: { kind: CatalogKind }) {
                   )
                 }
               />
-              <div className="jd-catalog-uses">
-                <span>{uses.length === 0 ? '尚無任務引用' : '引用任務：'}</span>
-                {uses.map((task) => (
-                  <a
-                    href={`#jd-task-${task.id}`}
-                    key={task.id}
-                    onClick={() => focusTask(task.id)}
-                  >
-                    {task.name}
-                  </a>
-                ))}
-              </div>
+              {referenceField && (
+                <div className="jd-catalog-uses">
+                  <span>{uses.length === 0 ? '尚無任務引用' : '引用任務：'}</span>
+                  {uses.map((task) => (
+                    <a
+                      href={`#jd-task-${task.id}`}
+                      key={task.id}
+                      onClick={() => focusTask(task.id)}
+                    >
+                      {task.name}
+                    </a>
+                  ))}
+                </div>
+              )}
             </li>
           );
         })}

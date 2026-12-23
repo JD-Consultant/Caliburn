@@ -9,7 +9,7 @@
 | 排序共用規則與具名拒絕 | [rules](domain/rules/)及 [errors](domain/errors.py) |
 | 基本資料、職責與共用 K/S | [job_descriptions](application/job_descriptions.py)、[duties](application/duties.py)、[knowledge](application/knowledge.py)、[skills](application/skills.py) |
 | 任務、O/P 與 K/S 引用 | [tasks](application/tasks/) |
-| 協作與條件 | [collaborations](application/collaborations.py)、[conditions](application/conditions.py) |
+| 態度與補充事項 | [attitudes](application/attitudes.py)、[supplementary_notes](application/supplementary_notes.py) |
 | 目前查詢、歷史、Diff 與恢復 | [queries](application/queries.py)、[history](application/history/) |
 | 已完成輪的固定 JD 兩端與差異 | [turn_history](application/turn_history.py)、[HTTP 投影](presentation/api/routes/turn_history.py) |
 | 來源引用、核對與 Memory 差異 | [citations](application/citations.py)、[citation_changes](application/citation_changes.py)及[支持內容](domain/models/citation_review.py) |
@@ -48,7 +48,7 @@ Entity 繼承 `BaseEntity` 的 `validate_assignment=True`，不啟用 `revalidat
 
 ## 來源引用與核對
 
-基本資訊整區、Duty、Task、K、S、協作及條件都可選填多筆來源。O/P 與 Task 的 K/S 用途共用 Task 引用；共用 K/S 定義的依據另屬各自目標。每筆引用有獨立 UUID，保存目標種類／UUID 與同 Workspace 的固定來源；訪談以訊息 UUID 定位，Memory 以 `(workspace_id, published_version, item_id)` 定位。JD 不保存來源正文或另建 Memory 修訂。
+基本資訊整區、Duty、Task、K、S、態度及說明與補充事項都可選填多筆來源。O/P 與 Task 的 K/S 用途共用 Task 引用；共用 K/S 定義的依據另屬各自目標。每筆引用有獨立 UUID，保存目標種類／UUID 與同 Workspace 的固定來源；訪談以訊息 UUID 定位，Memory 以 `(workspace_id, published_version, item_id)` 定位。JD 不保存來源正文或另建 Memory 修訂。
 
 引用屬於 JD 根。內容用例的 `citations` 動作可新增、移除或逐筆確認，與正文共用一次核版、來源查驗及提交。改字、排序與移動保留引用；刪除目標清目前引用，歷史仍保留；恢復指定 JD 版本時，正文、引用 UUID、固定來源及核對狀態一起恢復。引用單獨有變也會新增 JD 版本。
 
@@ -70,7 +70,7 @@ Memory 來源變動比較原引用固定版與指定比較版的同 UUID、正�
 
 ## PDF 匯出
 
-`export_job_description` 取得 Workspace＋JD 的完整唯讀快照，結束資料庫讀取後才列印。投影包含基本資訊、基準及 Task 職能級別、Duty／Task／O／P／K／S、協作與條件；業務文字一律 HTML escape，不帶員工姓名、引用來源或控制定位。匯出不修改 JD 或新增歷史。
+`export_job_description` 取得 Workspace＋JD 的完整唯讀快照，結束資料庫讀取後才列印。投影包含基本資訊、基準及 Task 職能級別、Duty／Task／O／P／K／S、態度、說明與補充事項，以及權重合計提醒；業務文字一律 HTML escape，不帶員工姓名、引用來源或控制定位。匯出不修改 JD 或新增歷史。
 
 獨立 `build_export_router` 提供 `GET /workspaces/{workspace_id}/job-descriptions/{job_description_id}/export.pdf`，不依賴 Agent 啟用。Host 注入查詢與共用的 `PdfRenderer`，並在 lifespan 關閉 renderer。[`PdfConfiguration`](infrastructure/pdf_renderer.py)指定中文字型與 Chromium，環境設定見[後端操作](../../../../README.md)。沒有 renderer 時明確回 503，列印錯誤只回安全代碼。
 
@@ -105,19 +105,19 @@ Workspace 至多一份 JD；Task 可不分類。Duty 分類與 K/S 引用的兩�
 
 每筆引用必屬同一 JD 與 Workspace，來源只能是訪談訊息，或固定 Memory 發布版中的項目。兩條來源線各自為可選，`CHECK` 再要求恰選一種：訪談填 `message_id`；Memory 同時填 `published_version` 與 `item_id`。`item_id` 從該版快照 JSON 解析，不指向目前的 `memory_items`。訪談 FK 只保護訊息 UUID 存在，同 Workspace、有效性與撤回資格由來源公開查詢核對。
 
-為聚焦來源，圖中省略 `duty_id`、`task_id`、`knowledge_id`、`skill_id`、`collaboration_id`、`condition_id` 與排序欄。六個可空目標欄位各與 `job_description_id` 組成同 JD 內容外鍵；最多選一個，皆空代表基本資訊整區。完整儲存定義見 [citation_rows](infrastructure/persistence/citation_rows.py)與 [migration 0009](../../migrations/versions/0009_jd_citations.py)。
+為聚焦來源，圖中省略 `duty_id`、`task_id`、`knowledge_id`、`skill_id`、`attitude_id`、`supplementary_note_id` 與排序欄。六個可空目標欄位各與 `job_description_id` 組成同 JD 內容外鍵；最多選一個，皆空代表基本資訊整區。完整儲存定義見 [citation_rows](infrastructure/persistence/citation_rows.py)與 [migration 0009](../../migrations/versions/0009_jd_citations.py)、[0010](../../migrations/versions/0010_jd_icap_structure.py)。
 
 ## 正文與快照欄位
 
 以下四張參考圖只展開正文及快照，不重複來源引用圖。重複出現的 JD／Task 參照方塊只列關係鍵。`?` 表示允許 NULL，其餘為 NOT NULL；多個 `PK` 標記共同組成一個主鍵。型別為閱讀用簡寫，複合約束見[下表](#跨欄位約束)，正式定義見 [ORM](infrastructure/persistence/orm_models.py)。
 
-### 基本資料、協作與條件
+### 基本資料、態度與補充事項
 
-![後端完整欄位：Workspace、JD、協作與條件](../../../../../../docs/diagrams/job-description/basic-fields.png)
+![後端完整欄位：Workspace、JD、態度與補充事項](../../../../../../docs/diagrams/job-description/basic-fields.png)
 
 [放大 SVG](../../../../../../docs/diagrams/job-description/basic-fields.svg) · [圖源](../../../../../../docs/diagrams/job-description/basic-fields.mmd)
 
-`organization_unit`、`reports_to` 與 `collaborator_name` 都是文字記載。條件的五類為 `work_environment`、`schedule_travel`、`shared_authority`、`shared_collaboration`、`qualification`，各類可有多筆。
+態度屬於整份 JD，不連到個別任務。說明與補充事項可有多筆文字，不分類。
 
 ### 職責、任務與 O/P
 
@@ -125,7 +125,9 @@ Workspace 至多一份 JD；Task 可不分類。Duty 分類與 K/S 引用的兩�
 
 [放大 SVG](../../../../../../docs/diagrams/job-description/task-fields.svg) · [圖源](../../../../../../docs/diagrams/job-description/task-fields.mmd)
 
-Task 按 Duty／未分類組排序；O/P 各按 Task 排序。`EntryName` 先移除前後空白，再限制名稱最多255個 Unicode code points；清洗後字串完全相同才算同名，大小寫不同可共存。比較與雜湊沿 Pydantic 不可變值的預設行為。只改大小寫仍保存，僅前後空白不同則為 no-op。描述及 O/P 正文保留原文。正式寫入先鎖根再驗證同類名稱；DB 的 `(job_description_id, name)` 唯一約束保護已保存字串，不負責清洗輸入。
+`weight` 是 0–100 的整數，可留空。合計由 [duty_weights](domain/rules/duty_weights.py) 計算並隨回覆提供，不存進資料表；不足或超過 100 仍可儲存，畫面與匯出檔提醒差額。
+
+Task 按 Duty／未分類組排序；O/P 各按 Task 排序。`EntryName` 先移除前後空白，再限制名稱最多255個 Unicode code points；清洗後字串完全相同才算同名，大小寫不同可共存。比較與雜湊沿 Pydantic 不可變值的預設行為。只改大小寫仍保存，僅前後空白不同則為 no-op。K/S、態度的說明及 O/P 正文保留原文。正式寫入先鎖根再驗證同類名稱；DB 的 `(job_description_id, name)` 唯一約束保護已保存字串，不負責清洗輸入。
 
 ### 共用 K/S 與引用
 
@@ -143,7 +145,7 @@ K/S 正文各存一份，引用表只存關係及順序。回覆中的 `knowledg
 
 快照以 `(job_description_id, version)` 定位。`content` 是完整業務內容、原 UUID、分類、引用及邏輯順序；`schema_version` 是 JSON 格式版號。`recorded_at` 供顯示，歷史依 `version` 排序。來源識別可重用，不是冪等鍵或權限憑證；`restored_from_version` 指向同 JD 的舊快照。
 
-新快照使用格式 v2，必須包含完整 `citations`；既有無來源引用的 v1 可明確解碼為空集合。不能把缺少 v2 引用欄位當成空引用，亦不接受 v1 偷帶新引用。來源表由 migration `0009_jd_citations` 建立，接於 `0008_model_references`，啟動不自動升級。
+快照格式為 v3，必須包含完整 `citations`；其他版號或缺少引用欄位都視為損毀，不當成空內容。目前的內容結構由 migration `0010_jd_icap_structure` 建立，不轉換舊結構：資料庫已有 JD 時會停止並保留原資料，須改用新的資料庫，或先刪除既有工作區。啟動不自動升級。
 
 成功建立 JD 時，根與 created v1 快照一起提交；一般有效編修保存 edited，明確恢復保存 restored。圖中零到多描述 FK 基數，不表示成功建立可缺少首版快照。
 
@@ -152,14 +154,14 @@ K/S 正文各存一份，引用表只存關係及順序。回覆中的 `knowledg
 | 範圍 | 唯一／外鍵／檢查 |
 |---|---|
 | JD | `UNIQUE(workspace_id)`；`version > 0`；基準級別 NULL 或 1–6 |
-| Duty／Task／K／S | 各表 `UNIQUE(id, job_description_id)` 供複合 FK 參照；`UNIQUE(job_description_id, name)`；名稱採 TEXT，CHECK 限制長度 1–255 |
+| Duty／Task／K／S／態度 | 各表 `UNIQUE(id, job_description_id)` 供複合 FK 參照；`UNIQUE(job_description_id, name)`；名稱採 TEXT，CHECK 限制長度 1–255 |
 | Task 分類 | `(duty_id, job_description_id)` → Duty 的 `(id, job_description_id)`；另有 JD FK，未分類仍須屬於有效 JD |
-| Duty／K／S／協作排序 | 各表 `UNIQUE(job_description_id, position)` |
+| Duty／K／S／態度／補充事項排序 | 各表 `UNIQUE(job_description_id, position)` |
 | Task 排序 | `UNIQUE(job_description_id, duty_id, position) NULLS NOT DISTINCT`，未分類仍禁止同位置 |
 | O／P 排序 | 各表 `UNIQUE(task_id, position)`；Task FK 可級聯清除自有列 |
 | K／S 引用 | PK 為 `(task_id, knowledge_id)` 或 `(task_id, skill_id)`；兩端 ID 各與同一 JD ID 組成 FK；各表 `UNIQUE(task_id, position)` |
-| 條件 | `UNIQUE(job_description_id, kind, position)`；kind 限五類 |
-| 內容共通 | `position >= 0`；Task 級別 NULL 或 1–6；必填名稱／正文／協作對象不可全空白；名稱與排序 UNIQUE 可延後檢查，支援同交易交換 |
+| 權重 | NULL 或 0–100 |
+| 內容共通 | `position >= 0`；Task 級別 NULL 或 1–6；必填名稱／正文不可全空白；名稱與排序 UNIQUE 可延後檢查，支援同交易交換 |
 | 來源引用 | 獨立 UUID PK；根＋Workspace 與內容目標複合 FK；最多一個子目標，皆空表示基本資訊；訪談訊息 FK 或同 Workspace 固定 Memory 快照 FK 二選一；同目標同來源唯一；Memory item 存於快照 JSON，存在資格由來源公開查詢核對 |
 | 快照 | 複合 PK；版本／格式版號 > 0；content 為 JSON object；created 只在 v1，edited 在 v1 之後；restored 必填較舊來源版並以同 JD 自 FK 參照，其他種類來源版為 NULL；來源若提供須非全空白且最多 200 字；撤銷來源僅 restored 可填 |
 

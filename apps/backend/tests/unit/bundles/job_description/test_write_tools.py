@@ -214,7 +214,6 @@ def test_complete_task_is_one_commit_with_new_and_existing_definitions() -> None
         {
             "parent_read_ref": harness.ref("duty", duty),
             "name": "維修",
-            "description": "本人檢查設備",
             "competency_level": 3,
             "outcomes": [{"text": "可運作的設備"}],
             "requirements": [{"text": "遵守安全程序"}],
@@ -248,7 +247,7 @@ def test_seen_version_is_not_silently_replaced_by_fresh_snapshot() -> None:
     harness = Harness()
     harness.store.version = 5
     result = harness.invoke(
-        "create_jd_item", {"item": {"kind": "duty", "name": "出貨", "scope": None}}
+        "create_jd_item", {"item": {"kind": "duty", "name": "出貨", "weight": None}}
     )
     assert payload(result)["code"] == "target_stale"
     assert harness.store.commits == 0
@@ -377,7 +376,7 @@ def test_technical_commit_uncertainty_stops_instead_of_returning_retry_advice() 
     harness.store.failure = JobDescriptionPersistenceError(commit_status="unknown")
     with pytest.raises(JobDescriptionPersistenceError) as caught:
         harness.invoke(
-            "create_jd_item", {"item": {"kind": "duty", "name": "出貨", "scope": None}}
+            "create_jd_item", {"item": {"kind": "duty", "name": "出貨", "weight": None}}
         )
     assert caught.value.commit_status == "unknown"
 
@@ -387,7 +386,7 @@ def test_mapping_failure_after_commit_is_not_a_business_rejection() -> None:
     harness.references.failure = RuntimeError("映射暫時無法保存")
     with pytest.raises(RuntimeError, match="映射"):
         harness.invoke(
-            "create_jd_item", {"item": {"kind": "duty", "name": "出貨", "scope": None}}
+            "create_jd_item", {"item": {"kind": "duty", "name": "出貨", "weight": None}}
         )
     assert harness.store.commits == 1
     assert harness.store.root.duties[0].name.value == "出貨"
@@ -397,7 +396,8 @@ def test_mapping_failure_after_commit_is_not_a_business_rejection() -> None:
 def test_invalid_optional_text_is_a_safe_rejection_without_writing(value: str) -> None:
     harness = Harness()
     result = harness.invoke(
-        "create_jd_item", {"item": {"kind": "duty", "name": "工作", "scope": value}}
+        "create_jd_item",
+        {"item": {"kind": "attitude", "name": "謹慎細心", "description": value}},
     )
     assert payload(result)["code"] == "invalid_arguments"
     assert harness.store.commits == 0
@@ -407,8 +407,6 @@ def test_profile_preserves_omitted_fields_and_clears_only_selected_field() -> No
     harness = Harness()
     harness.store.root.update_details(
         job_title="原職稱",
-        organization_unit="原單位",
-        reports_to="主管",
         purpose="原目的",
         baseline_competency_level=2,
     )
@@ -429,43 +427,40 @@ def test_profile_preserves_omitted_fields_and_clears_only_selected_field() -> No
         None,
         4,
     )
-    assert (saved.organization_unit, saved.reports_to) == ("原單位", "主管")
     assert harness.store.commits == 1
 
 
 @pytest.mark.parametrize(
     "item",
     [
-        {"kind": "duty", "name": "設備", "scope": "檢查"},
+        {"kind": "duty", "name": "設備", "weight": 40},
         {"kind": "knowledge", "name": "設備原理", "description": "設備結構"},
         {"kind": "skill", "name": "判讀", "description": "判讀異常"},
-        {"kind": "collaboration", "collaborator_name": "維修組", "scope": "異常交接"},
+        {"kind": "attitude", "name": "維修組", "description": "異常交接"},
         {
-            "kind": "condition",
-            "condition_kind": "work_environment",
+            "kind": "supplementary_note",
             "text": "在現場工作",
         },
     ],
 )
-def test_create_revise_delete_item_keeps_one_identity(item: dict[str, str]) -> None:
+def test_create_revise_delete_item_keeps_one_identity(
+    item: dict[str, object],
+) -> None:
     harness = Harness()
     created = payload(harness.invoke("create_jd_item", {"item": item}))
     ref = created["read_ref"]
-    field = (
-        "scope"
-        if item["kind"] in ("duty", "collaboration")
-        else "text"
-        if item["kind"] == "condition"
-        else "description"
+    field = "text" if item["kind"] == "supplementary_note" else "description"
+    change: dict[str, object] = (
+        {"action": "set_duty_weight", "value": 60}
+        if item["kind"] == "duty"
+        else {"action": "set_field", "field": field, "value": "更新正文"}
     )
     edited = payload(
         harness.invoke(
             "revise_jd_item",
             {
                 "read_ref": ref,
-                "changes": [
-                    {"action": "set_field", "field": field, "value": "更新正文"}
-                ],
+                "changes": [change],
             },
         )
     )
@@ -660,7 +655,7 @@ def test_move_task_with_companion_content_is_one_commit() -> None:
                 },
                 "before_read_ref": harness.ref("task", neighbor),
                 "content_changes": [
-                    {"action": "set_field", "field": "description", "value": "新範圍"},
+                    {"action": "set_competency_level", "value": 4},
                     {"action": "add_detail", "kind": "outcome", "text": "新成果"},
                 ],
             },
@@ -668,7 +663,7 @@ def test_move_task_with_companion_content_is_one_commit() -> None:
     )
     assert output["status"] == "moved"
     moved = next(item for item in harness.store.snapshot().tasks if item.id == task)
-    assert (moved.duty_id, moved.description) == (duty, "新範圍")
+    assert (moved.duty_id, moved.competency_level) == (duty, 4)
     assert [
         item.id for item in harness.store.snapshot().tasks if item.duty_id == duty
     ] == [task, neighbor]
@@ -812,7 +807,7 @@ def test_memory_source_without_fixed_runtime_version_is_rejected() -> None:
 def test_outcome_edit_preserves_frequency_review_until_source_confirmation() -> None:
     harness = Harness()
     root = harness.store.root
-    task = root.add_task(name="盤點", description="每週盤點")
+    task = root.add_task(name="每週盤點")
     citations = []
     for number in (77, 78):
         source = InterviewReference(
@@ -823,9 +818,7 @@ def test_outcome_edit_preserves_frequency_review_until_source_confirmation() -> 
             root.add_citation(target_kind="task", target_id=task, source=source)
         )
     before = capture_citation_support(root)
-    root.update_task(
-        task_id=task, name="盤點", description="每月盤點", competency_level=None
-    )
+    root.update_task(task_id=task, name="每月盤點", competency_level=None)
     apply_citation_review(root, before=before, actor="human")
     assert [item.jd_changed for item in root.citations] == [True, True]
 
@@ -882,54 +875,9 @@ def test_consultant_edit_does_not_mark_retained_citation_changed() -> None:
             "revise_jd_item",
             {
                 "read_ref": harness.ref("duty", duty),
-                "changes": [
-                    {"action": "set_field", "field": "scope", "value": "客戶出貨"}
-                ],
+                "changes": [{"action": "set_duty_weight", "value": 60}],
             },
         )
     )
     assert result["status"] == "updated"
     assert harness.store.snapshot().citations[0].jd_changed is False
-
-
-def test_move_task_updates_source_and_destination_duty_scopes_atomically() -> None:
-    harness = Harness()
-    origin = harness.store.root.add_duty(name="原職責", scope="原範圍")
-    destination = harness.store.root.add_duty(name="新職責", scope="新範圍")
-    task = harness.store.root.add_task(name="任務", duty_id=origin)
-    result = payload(
-        harness.invoke(
-            "move_jd_item",
-            {
-                "read_ref": harness.ref("task", task),
-                "destination": {
-                    "kind": "task_parent",
-                    "parent_read_ref": harness.ref("duty", destination),
-                },
-                "before_read_ref": None,
-                "content_changes": [
-                    {
-                        "action": "set_duty_scope",
-                        "duty_read_ref": harness.ref("duty", origin),
-                        "scope": None,
-                    },
-                    {
-                        "action": "set_duty_scope",
-                        "duty_read_ref": harness.ref("duty", destination),
-                        "scope": "新增任務的範圍",
-                    },
-                    {
-                        "action": "set_field",
-                        "field": "description",
-                        "value": "更正任務正文",
-                    },
-                ],
-            },
-        )
-    )
-    assert result["status"] == "moved"
-    after = harness.store.snapshot()
-    assert after.tasks[0].duty_id == destination
-    assert after.tasks[0].description == "更正任務正文"
-    assert [item.scope for item in after.duties] == [None, "新增任務的範圍"]
-    assert harness.store.commits == 1

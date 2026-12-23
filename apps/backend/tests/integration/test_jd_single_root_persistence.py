@@ -22,7 +22,6 @@ from caliburn.modules.job_description.application.job_descriptions import (
     UpdateJobDescriptionInput,
     update_job_description,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
@@ -54,7 +53,7 @@ def _create(engine: Engine, workspace_id: UUID) -> tuple[UUID, int]:
 
 
 def _populate(root: JobDescription) -> None:
-    duty_id = root.add_duty(name="職責", scope="範圍")
+    duty_id = root.add_duty(name="職責", weight=40)
     knowledge_id = root.add_knowledge(name="知識", description="內容")
     skill_id = root.add_skill(name="技能", description="內容")
     root.add_task(
@@ -65,8 +64,8 @@ def _populate(root: JobDescription) -> None:
         knowledge=(knowledge_id,),
         skills=(skill_id,),
     )
-    root.add_collaboration(collaborator_name="協作對象", scope="範圍")
-    root.add_condition(kind=ConditionKind.WORK_ENVIRONMENT, text="條件")
+    root.add_attitude(name="態度名稱", description="範圍")
+    root.add_supplementary_note(text="條件")
 
 
 def test_decoding_the_same_snapshot_builds_independent_editable_graphs() -> None:
@@ -88,10 +87,8 @@ def test_decoding_the_same_snapshot_builds_independent_editable_graphs() -> None
     original = root.model_dump()
     assert first.model_dump() == second.model_dump() == original
     task_id = first.tasks[0].id
-    first.update_duty(duty_id=first.duties[0].id, name="新職責", scope="新範圍")
-    first.update_task(
-        task_id=task_id, name="新任務", description="新說明", competency_level=4
-    )
+    first.update_duty(duty_id=first.duties[0].id, name="新職責", weight=60)
+    first.update_task(task_id=task_id, name="新任務", competency_level=4)
     first.update_outcome(
         task_id=task_id, outcome_id=first.tasks[0].outcomes[0].id, text="新成果"
     )
@@ -102,12 +99,14 @@ def test_decoding_the_same_snapshot_builds_independent_editable_graphs() -> None
         knowledge_id=first.knowledge[0].id, name="新知識", description="新說明"
     )
     first.update_skill(skill_id=first.skills[0].id, name="新技能", description="新說明")
-    first.update_collaboration(
-        collaboration_id=first.collaborations[0].id,
-        collaborator_name="新對象",
-        scope="新範圍",
+    first.update_attitude(
+        attitude_id=first.attitudes[0].id,
+        name="新對象",
+        description="新範圍",
     )
-    first.update_condition(condition_id=first.conditions[0].id, text="新條件")
+    first.update_supplementary_note(
+        supplementary_note_id=first.supplementary_notes[0].id, text="新條件"
+    )
 
     assert first.model_dump() != original
     assert second.model_dump() == root.model_dump() == original
@@ -140,10 +139,8 @@ def test_mapping_the_same_rows_builds_independent_editable_graphs(
         first, second = rows.to_domain(), rows.to_domain()
         assert first.model_dump() == second.model_dump() == original
         task_id = first.tasks[0].id
-        first.update_duty(duty_id=first.duties[0].id, name="新職責", scope="新範圍")
-        first.update_task(
-            task_id=task_id, name="新任務", description="新說明", competency_level=4
-        )
+        first.update_duty(duty_id=first.duties[0].id, name="新職責", weight=60)
+        first.update_task(task_id=task_id, name="新任務", competency_level=4)
         first.update_outcome(
             task_id=task_id, outcome_id=first.tasks[0].outcomes[0].id, text="新成果"
         )
@@ -158,12 +155,14 @@ def test_mapping_the_same_rows_builds_independent_editable_graphs(
         first.update_skill(
             skill_id=first.skills[0].id, name="新技能", description="新說明"
         )
-        first.update_collaboration(
-            collaboration_id=first.collaborations[0].id,
-            collaborator_name="新對象",
-            scope="新範圍",
+        first.update_attitude(
+            attitude_id=first.attitudes[0].id,
+            name="新對象",
+            description="新範圍",
         )
-        first.update_condition(condition_id=first.conditions[0].id, text="新條件")
+        first.update_supplementary_note(
+            supplementary_note_id=first.supplementary_notes[0].id, text="新條件"
+        )
 
         assert first.model_dump() != original
         assert second.model_dump() == original

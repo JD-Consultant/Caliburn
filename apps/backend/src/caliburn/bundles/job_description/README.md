@@ -11,7 +11,7 @@
 | 全量導覽、單項全文、完整 JD | [reading.py](reading.py)：`read_jd(view=map/item/full)` |
 | 固定 Memory 引用兩端與來源鏈 | [source_changes.py](source_changes.py)：`read_jd_changes(query)` |
 | 建立 Task 與其 O/P、K/S 關聯 | [write_tools.py](write_tools.py)：`create_jd_task` |
-| 建立 Duty、K、S、協作或條件 | [write_tools.py](write_tools.py)：`create_jd_item` |
+| 建立 Duty、K、S、態度或說明與補充事項 | [write_tools.py](write_tools.py)：`create_jd_item` |
 | 修改基本資訊／既有項目 | [write_tools.py](write_tools.py)：`revise_jd_profile`、`revise_jd_item` |
 | 調整順序／分類或刪除 | [write_tools.py](write_tools.py)：`move_jd_item`、`delete_jd_item` |
 | 讀取投影與來源展開 | [projection.py](projection.py)、[citation_reading.py](citation_reading.py) |

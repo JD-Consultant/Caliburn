@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
@@ -70,8 +70,8 @@ def create_populated_workspace(client: TestClient) -> dict[str, Any]:
             "skills": [{"kind": "new", "name": "分析"}],
         },
     )
-    current = add("/collaborations", {"collaborator_name": "主管"})
-    current = add("/conditions", {"kind": "qualification", "text": "相關經驗"})
+    current = add("/attitudes", {"name": "主管"})
+    current = add("/supplementary-notes", {"text": "相關經驗"})
     current = add(":restore", {"target_version": current["version"]})
     return current
 
@@ -215,28 +215,60 @@ def test_delete_lock_timeout_rolls_back_all_rows_and_returns_retryable_conflict(
 
 
 def test_ownership_migration_preserves_existing_data_and_enables_complete_delete(
-    client: TestClient, pg_engine: Engine
+    pg_engine: Engine,
 ) -> None:
-    """完整內容回到舊約束後，升級保留資料並能清除；metadata 與實庫一致。"""
-    # 現行 Host 建立需要完整 schema；本例只回退待驗的資料庫約束，
-    # 不要求現行 App 在尚無 Interview 表的歷史 schema 上建立資料。
-    current = create_populated_workspace(client)
-    backend = Path(__file__).resolve().parents[2]
-    config = Config(str(backend / "alembic.ini"))
+    """舊約束擋下整份刪除；升級保留資料並能清除，最終 metadata 與實庫一致。"""
+    # 0010 不轉換舊內容，因此在歷史 schema 直接建立資料，驗完再升到最新版。
+    config = Config(str(Path(__file__).resolve().parents[2] / "alembic.ini"))
     with pg_engine.begin() as connection:
         config.attributes["connection"] = connection
         command.downgrade(config, "0002_jd_full_snapshots")
-    before = content_rows(pg_engine, tables=ALL_TABLES)
-    url = f"/workspaces/{current['workspace_id']}"
-    assert client.delete(url).status_code == 500
-    assert content_rows(pg_engine, tables=ALL_TABLES) == before
+    ids = {key: uuid4() for key in ("ws", "jd", "duty", "task", "k", "s")}
+    with pg_engine.begin() as connection:
+        for statement in (
+            "INSERT INTO workspaces (id, interviewee_name) VALUES (:ws, '合成受訪者')",
+            "INSERT INTO job_descriptions (id, workspace_id) VALUES (:jd, :ws)",
+            "INSERT INTO duties (id, job_description_id, name, position) "
+            "VALUES (:duty, :jd, '訪談分析', 0)",
+            "INSERT INTO job_tasks (id, job_description_id, duty_id, name, position) "
+            "VALUES (:task, :jd, :duty, '訪談', 0)",
+            "INSERT INTO knowledge (id, job_description_id, name, position) "
+            "VALUES (:k, :jd, '研究方法', 0)",
+            "INSERT INTO skills (id, job_description_id, name, position) "
+            "VALUES (:s, :jd, '分析', 0)",
+            "INSERT INTO task_knowledge "
+            "(task_id, knowledge_id, job_description_id, position) "
+            "VALUES (:task, :k, :jd, 0)",
+            "INSERT INTO task_skills (task_id, skill_id, job_description_id, position) "
+            "VALUES (:task, :s, :jd, 0)",
+        ):
+            connection.execute(text(statement), ids)
+    tables = (
+        "workspaces",
+        "job_descriptions",
+        "duties",
+        "job_tasks",
+        "knowledge",
+        "skills",
+        "task_knowledge",
+        "task_skills",
+    )
+    before = content_rows(pg_engine, tables=tables)
+    delete = text("DELETE FROM workspaces WHERE id=:ws")
+    with pytest.raises(IntegrityError), pg_engine.begin() as connection:
+        connection.execute(delete, ids)
+    assert content_rows(pg_engine, tables=tables) == before
+    with pg_engine.begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "0003_workspace_deletion")
+    assert content_rows(pg_engine, tables=tables) == before
+    with pg_engine.begin() as connection:
+        connection.execute(delete, ids)
+    assert not any(content_rows(pg_engine, tables=tables).values())
     with pg_engine.begin() as connection:
         config.attributes["connection"] = connection
         command.upgrade(config, "head")
         command.check(config)
-    assert content_rows(pg_engine, tables=ALL_TABLES) == before
-    assert client.delete(url).status_code == 204
-    assert not any(content_rows(pg_engine, tables=ALL_TABLES).values())
 
 
 def test_delete_is_independent_of_ownership_trigger_creation_order(

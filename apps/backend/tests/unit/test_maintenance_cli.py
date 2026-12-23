@@ -44,8 +44,8 @@ def test_migrations_are_resolved_from_the_installed_package() -> None:
     config = Config()
     config.set_main_option("script_location", "caliburn:migrations")
     scripts = ScriptDirectory.from_config(config)
-    assert scripts.get_heads() == ["0009_jd_citations"]
-    assert len(list(scripts.walk_revisions())) == 9
+    assert scripts.get_heads() == ["0010_jd_icap_structure"]
+    assert len(list(scripts.walk_revisions())) == 10
 
 
 def test_status_without_settings_returns_safe_failure_json(tmp_path: Path) -> None:

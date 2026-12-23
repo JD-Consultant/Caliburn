@@ -8,7 +8,7 @@ import {
 import {
   validateAddTaskRequest,
   validateUpdateTaskRequest,
-  validateUpdateConditionRequest,
+  validateUpdateSupplementaryNoteRequest,
 } from '../../shared/api/generated/validators';
 import * as api from './content-api';
 
@@ -236,64 +236,49 @@ describe('具名 JD 操作的 HTTP 契約', () => {
       run: () => api.moveSkillReference(workspaceId, jdId, taskId, itemId, move),
     },
     {
-      name: '新增協作',
-      suffix: '/collaborations',
+      name: '新增態度',
+      suffix: '/attitudes',
       method: 'POST',
-      body: { ...write, collaborator_name: '合成對象' },
+      body: named,
       status: 201,
-      run: () =>
-        api.addCollaboration(workspaceId, jdId, {
-          ...write,
-          collaborator_name: '合成對象',
-        }),
+      run: () => api.addAttitude(workspaceId, jdId, named),
     },
     {
-      name: '更新協作',
-      suffix: `/collaborations/${itemId}`,
+      name: '更新態度',
+      suffix: `/attitudes/${itemId}`,
       method: 'PATCH',
-      body: { ...write, scope: '' },
+      body: { ...write, description: '' },
       run: () =>
-        api.updateCollaboration(workspaceId, jdId, itemId, { ...write, scope: '' }),
+        api.updateAttitude(workspaceId, jdId, itemId, { ...write, description: '' }),
     },
     {
-      name: '協作排序',
-      suffix: `/collaborations/${itemId}`,
+      name: '態度排序',
+      suffix: `/attitudes/${itemId}`,
       method: 'PATCH',
       body: { ...write, placement: { before_id: beforeId } },
-      run: () => api.moveCollaboration(workspaceId, jdId, itemId, move),
+      run: () => api.moveAttitude(workspaceId, jdId, itemId, move),
     },
     {
-      name: '新增條件',
-      suffix: '/conditions',
+      name: '新增補充事項',
+      suffix: '/supplementary-notes',
       method: 'POST',
-      body: { ...text, kind: 'qualification' },
+      body: text,
       status: 201,
-      run: () => api.addCondition(workspaceId, jdId, { ...text, kind: 'qualification' }),
+      run: () => api.addSupplementaryNote(workspaceId, jdId, text),
     },
     {
-      name: '更新條件',
-      suffix: `/conditions/${itemId}`,
+      name: '更新補充事項',
+      suffix: `/supplementary-notes/${itemId}`,
       method: 'PATCH',
       body: text,
-      run: () => api.updateCondition(workspaceId, jdId, itemId, text),
+      run: () => api.updateSupplementaryNote(workspaceId, jdId, itemId, text),
     },
     {
-      name: '條件排序',
-      suffix: `/conditions/${itemId}`,
+      name: '補充事項排序',
+      suffix: `/supplementary-notes/${itemId}`,
       method: 'PATCH',
       body: { ...write, placement: { before_id: beforeId } },
-      run: () => api.moveCondition(workspaceId, jdId, itemId, move),
-    },
-    {
-      name: '條件分類',
-      suffix: `/conditions/${itemId}`,
-      method: 'PATCH',
-      body: { ...write, kind: 'work_environment' },
-      run: () =>
-        api.reclassifyCondition(workspaceId, jdId, itemId, {
-          ...write,
-          kind: 'work_environment',
-        }),
+      run: () => api.moveSupplementaryNote(workspaceId, jdId, itemId, move),
     },
   ])(
     '$name 使用正式路徑、方法及完整回覆',
@@ -330,14 +315,14 @@ describe('具名 JD 操作的 HTTP 契約', () => {
       run: () => api.deleteSkill(workspaceId, jdId, itemId, 3),
     },
     {
-      name: '協作',
-      suffix: `/collaborations/${itemId}`,
-      run: () => api.deleteCollaboration(workspaceId, jdId, itemId, 3),
+      name: '態度',
+      suffix: `/attitudes/${itemId}`,
+      run: () => api.deleteAttitude(workspaceId, jdId, itemId, 3),
     },
     {
-      name: '條件',
-      suffix: `/conditions/${itemId}`,
-      run: () => api.deleteCondition(workspaceId, jdId, itemId, 3),
+      name: '補充事項',
+      suffix: `/supplementary-notes/${itemId}`,
+      run: () => api.deleteSupplementaryNote(workspaceId, jdId, itemId, 3),
     },
   ])('刪除 $name 以 query 核版、沒有body且回完整JD', async ({ suffix, run }) => {
     const fetch = vi.fn().mockResolvedValue(Response.json(saved));
@@ -485,7 +470,6 @@ describe('具名 JD 操作的 HTTP 契約', () => {
   it('建立Task保留多筆O/P、新定義、既有引用與空值，一次送出', async () => {
     const body = {
       ...named,
-      description: '',
       duty_id: null,
       competency_level: null,
       outcomes: ['成果甲', '成果乙'],
@@ -504,7 +488,6 @@ describe('具名 JD 操作的 HTTP 契約', () => {
     const body = {
       ...write,
       name: '共同保存的任務',
-      description: null,
       placement: { destination_duty_id: itemId, before_id: null },
       changes: [
         { action: 'add_outcome' as const, text: '新增成果' },
@@ -542,13 +525,12 @@ describe('具名 JD 操作的 HTTP 契約', () => {
     expect(validateUpdateTaskRequest(body)).toBe(false);
   });
 
-  it('生成PATCH驗證器接受本體搭配空changes，以及條件文字分類排序共同修改', () => {
+  it('生成PATCH驗證器接受本體搭配空changes，以及補充事項文字與排序共同修改', () => {
     expect(validateUpdateTaskRequest({ ...write, name: '任務', changes: [] })).toBe(true);
     expect(
-      validateUpdateConditionRequest({
+      validateUpdateSupplementaryNoteRequest({
         ...write,
-        text: '分類後的條件',
-        kind: 'work_environment',
+        text: '修改後的補充事項',
         placement: {},
       }),
     ).toBe(true);

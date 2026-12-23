@@ -52,7 +52,7 @@ docker compose run --rm app python -m caliburn.migrate upgrade head --with-check
 
 **使用輕量安裝包或原始碼時**，取得新版 Compose 與對應設定後，輕量安裝包使用者在有 GHCR 讀取權限的 Docker 環境執行 `docker compose pull`。從原始碼建置時執行 `docker compose build app`。兩種方式接著都要執行上方的遷移指令，再以 `docker compose up -d --wait` 啟動。
 
-遷移命令會升級業務資料表並初始化或升級訪談保存點，即使上一版尚未啟用 AI 也可使用。自訂保存點連線時，先在目標資料庫備妥指定的 schema。遷移只適用本專案支援的資料格式。若更新包含不相容的工具或訪談流程，原有未完成輪次只能用相容的 `resume_version` 接續。[相容版本與恢復](../../apps/backend/src/caliburn/modules/agent/README.md#明示設定)
+遷移命令會升級業務資料表並初始化或升級訪談保存點，即使上一版尚未啟用 AI 也可使用。自訂保存點連線時，先在目標資料庫備妥指定的 schema。遷移只適用本專案支援的資料格式。職務說明書改為 iCAP 結構的 `0010_jd_icap_structure` 不轉換舊內容：資料庫已有職務說明書時，遷移會停止並保留原資料；請改用新的資料庫，或先在舊版刪除既有工作區再升級。若更新包含不相容的工具或訪談流程，原有未完成輪次只能用相容的 `resume_version` 接續。[相容版本與恢復](../../apps/backend/src/caliburn/modules/agent/README.md#明示設定)
 
 ## 查閱 AI 執行原件
 

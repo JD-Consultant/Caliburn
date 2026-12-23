@@ -413,17 +413,6 @@
   gap: 20px;
   margin-top: 14px;
 }
-.jd-editor .jd-condition-group {
-  margin-top: 18px;
-}
-.jd-condition-select {
-  max-width: 130px;
-}
-.jd-editor .jd-condition-select select {
-  min-height: 30px;
-  padding: 3px 6px;
-  font-size: 12px;
-}
 .jd-progressive-form > summary {
   cursor: pointer;
   color: var(--cb-accent);
@@ -536,7 +525,7 @@
   .jd-reference-heading .text-button {
     min-height: 40px;
   }
-  .jd-editor :is(.jd-destination-select, .jd-condition-select) select {
+  .jd-editor .jd-destination-select select {
     min-height: 40px;
   }
 }

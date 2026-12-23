@@ -7,7 +7,6 @@ from caliburn.modules.job_description.application.content import TaskResult
 from caliburn.modules.job_description.application.job_description_results import (
     JobDescriptionResult,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 
 
 def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
@@ -15,8 +14,6 @@ def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
     blocks = ["<h1>職務說明書</h1>"]
     for label, value in (
         ("職稱", snapshot.job_title),
-        ("組織單位", snapshot.organization_unit),
-        ("匯報對象", snapshot.reports_to),
         ("職務目的", snapshot.purpose),
     ):
         if value is not None:
@@ -44,10 +41,13 @@ def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
     }
     if snapshot.duties or snapshot.tasks:
         blocks.append(_heading(2, "主要職責與工作任務"))
+    total = snapshot.duty_weight_total
+    if total is not None and total != 100:
+        blocks.append(_paragraph(f"提醒：職責權重合計 {total}%，不是 100%。"))
     for index, duty in enumerate(snapshot.duties, 1):
         blocks.append(_heading(3, f"職責 {index}：{duty.name}"))
-        if duty.scope is not None:
-            blocks.append(_paragraph(duty.scope))
+        if duty.weight is not None:
+            blocks.append(_paragraph(f"權重：{duty.weight}%"))
         blocks.extend(_tasks(tasks_by_duty[duty.id], knowledge_labels, skill_labels))
     if tasks_by_duty[None]:
         blocks.append(_heading(3, "未分類任務"))
@@ -62,25 +62,19 @@ def project_jd_export_html(snapshot: JobDescriptionResult) -> str:
             blocks.append(_heading(3, labels[item.id]))
             if item.description is not None:
                 blocks.append(_paragraph(item.description))
-    if snapshot.collaborations:
-        blocks.append(_heading(2, "主要協作對象"))
-    for collaboration in snapshot.collaborations:
-        blocks.append(_heading(3, collaboration.collaborator_name))
-        if collaboration.scope is not None:
-            blocks.append(_paragraph(collaboration.scope))
-    if snapshot.conditions:
-        blocks.append(_heading(2, "工作條件與責任邊界"))
-    condition_labels = {
-        ConditionKind.WORK_ENVIRONMENT: "工作環境",
-        ConditionKind.SCHEDULE_TRAVEL: "工時與出差",
-        ConditionKind.SHARED_AUTHORITY: "共通權限界線",
-        ConditionKind.SHARED_COLLABORATION: "共通協作界線",
-        ConditionKind.QUALIFICATION: "必要資格",
-    }
-    for condition in snapshot.conditions:
+    if snapshot.attitudes:
+        blocks.append(_heading(2, "態度"))
+    for attitude in snapshot.attitudes:
+        blocks.append(_heading(3, attitude.name))
+        if attitude.description is not None:
+            blocks.append(_paragraph(attitude.description))
+    if snapshot.supplementary_notes:
+        blocks.append(_heading(2, "說明與補充事項"))
+        blocks.append("<ul>")
         blocks.extend(
-            (_heading(3, condition_labels[condition.kind]), _paragraph(condition.text))
+            f"<li>{escape(x.text)}</li>" for x in snapshot.supplementary_notes
         )
+        blocks.append("</ul>")
     if len(blocks) == 1:
         blocks.append(_paragraph("尚無已保存的職務內容"))
     return "\n".join(blocks)
@@ -102,8 +96,6 @@ def _tasks(
     blocks = []
     for index, task in enumerate(tasks, 1):
         blocks.append(_heading(4, f"任務 {index}：{task.name}"))
-        if task.description is not None:
-            blocks.append(_paragraph(task.description))
         if task.competency_level is not None:
             blocks.append(_paragraph(f"職能級別：{task.competency_level}"))
         for details, label in (

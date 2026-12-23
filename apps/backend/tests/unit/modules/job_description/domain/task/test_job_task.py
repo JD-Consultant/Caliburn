@@ -63,7 +63,6 @@ def test_task_level_changes_independently_of_text_and_baseline(
         jd.update_task(
             task_id=TASK_ID,
             name=task.name.value,
-            description=None,
             competency_level=4,
         )
         is True
@@ -74,7 +73,6 @@ def test_task_level_changes_independently_of_text_and_baseline(
         jd.update_task(
             task_id=TASK_ID,
             name=task.name.value,
-            description=None,
             competency_level=None,
         )
         is True
@@ -171,7 +169,6 @@ def test_local_text_edit_keeps_entities_other_content_and_order(
     jd.update_task(
         task_id=TASK_ID,
         name=task.name.value,
-        description=None,
         competency_level=4,
     )
     before = task.model_dump()

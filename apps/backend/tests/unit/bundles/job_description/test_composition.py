@@ -27,6 +27,45 @@ def request_for(plugins: tuple[AgentPlugin, ...]) -> ResponseCreateParamsBase:
     return initializer.initialize({"turn_input": "讀取目前 JD"})["model_request"]
 
 
+def test_combined_instructions_keep_pause_and_partial_delivery_compatible() -> None:
+    """驗證正式請求攜帶兩個角色的交付條件，不推論模型一定遵循。"""
+    plugins = load_plugins(
+        (
+            BundleConfig("caliburn.bundles.consultant"),
+            BundleConfig("caliburn.bundles.job_description"),
+        )
+    )
+    instructions = str(request_for(plugins)["instructions"])
+    assert "員工要求暫停或結束時，立即停止追問" in instructions
+    assert "先保存基準級別，" not in instructions
+    assert "基準級別尚未確定也可交付初稿" in instructions
+    assert "無法確認時保留未分類任務" in instructions
+    assert "員工選定的職責才算歸屬" not in instructions
+    assert "員工不確定，由主管決定" not in instructions
+
+
+def test_consultant_request_distinguishes_task_scope_from_authority() -> None:
+    plugins = load_plugins((BundleConfig("caliburn.bundles.consultant"),))
+    instructions = str(request_for(plugins)["instructions"])
+    assert "先寫各種解釋共同支持的內容" in instructions
+    assert "每次只比較一項責任是否由本人承擔" in instructions
+    assert "低頻不能抵銷高風險" in instructions
+    assert "先問答案會影響多項任務的共同條件" in instructions
+    assert "若改由本人核決，重新判斷本人交付的結果與級別" in instructions
+    assert "逐一核對共用該說法的任務" in instructions
+    assert "優先釐清可能錯列本人決定權或漏掉高風險交接的缺口" in instructions
+
+
+def test_jd_request_keeps_level_and_reference_decisions_explicit() -> None:
+    instructions = str(request_for(create_bundle({}).plugins)["instructions"])
+    assert "同一結果的操作步驟只算一項" in instructions
+    assert "即使任務數較少也採主要工作的級別" in instructions
+    assert "以最多數為準" not in instructions
+    assert "領先數必須大於未定級任務數" in instructions
+    assert "重開主題有新事實時重新判斷" in instructions
+    assert "修改正文不會解除引用的待核對標記" in instructions
+
+
 def test_replacing_prompt_preserves_tool_declarations_and_lifecycle() -> None:
     original = create_bundle({}).plugins
     replacement = AgentPlugin(name="alternate_jd_prompt", prompt_sections=("替代提示",))

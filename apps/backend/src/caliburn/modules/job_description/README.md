@@ -58,7 +58,7 @@ Entity 繼承 `BaseEntity` 的 `validate_assignment=True`，不啟用 `revalidat
 
 已撤回訪談拒絕新引用；既有引用保留定位，展開只回 `unavailable` 且不回正文，無關內容修改仍可完成。原件遺失、損毀或查詢故障是明確錯誤，不能偽裝成撤回或空內容。Memory 只核固定發布版與該版項目存在，不遞迴重驗訪談現況；理解所引情境從同版快照解析。公開接縫見 [CitationSources](application/citation_sources.py)及其[來源 adapter](infrastructure/persistence/citation_sources.py)。
 
-人工修改支持內容會把受影響既有引用的 `jd_changed` 設為待核對，改回也保留；顧問實際修改該支持內容或逐筆確認才核清。Task 支持內容含文字、級別、O/P 及所連 K/S 定義，基本資訊含基準級別；排序及 Task 歸屬不觸發語意待核對。Application 以可信 `actor` 區分人與顧問，HTTP 預設人工，不以 correlation ID 推定作者。
+人工修改支持內容會將受影響的既有引用設為 `jd_changed=true`，改回也保留。顧問編修正文不改變既有引用的標記。核對狀態以引用為單位，只有明確確認的那一筆才會核清。例如人工修改盤點頻率後，顧問補寫盤點表仍須核對原引用。Task 支持內容含文字、級別、O/P 及所連 K/S 定義，基本資訊含基準級別；排序及 Task 歸屬不觸發語意待核對。Application 以可信 `actor` 區分人與顧問，HTTP 預設人工，不以 correlation ID 推定作者。
 
 Memory 來源變動比較原引用固定版與指定比較版的同 UUID、正文、來源鏈及 `changed_version`。比較版刪除項目會顯示刪除，不改指同名新項目；讀取不清除待核對。`needs_recheck` 是 `jd_changed` 或來源變動；未提供 Memory 比較基準且 JD 尚未標記時回未知 `null`。Memory 逐筆確認必須提供已選定的發布版，將同一 citation UUID 改指該版同一 item UUID 並核清；直接訪談確認不接受 Memory 版號。
 

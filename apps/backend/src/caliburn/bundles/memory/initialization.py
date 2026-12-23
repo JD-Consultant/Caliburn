@@ -23,29 +23,6 @@ from caliburn.modules.agent.plugins.contracts import AgentContext
 from caliburn.modules.agent.state import AgentState, OpenAIItems
 from caliburn.modules.memory.domain.items import MemoryKind, WorkSituation
 
-CONSULTANT_MEMORY_INSTRUCTIONS = """\
-## 工作記憶（Memory）
-
-工作記憶是背景從正式訪談整理出的已確認工作，分兩層：
-- 工作情境：一篇工作經過，以同一具體案例、例行流程或異常處理為單位。
-- 工作理解：從工作情境按工作目的歸納出的本人責任、共同做法與適用條件。
-背景整理完成並發布的版本叫發布版；本輪讀的是輪首固定的發布版。
-
-### 怎麼讀
-- data_kind=memory_navigation 的資料提供兩份導覽：
-  work_understanding_map 是工作理解導覽，
-  work_situation_map 是工作情境導覽。description 只用於選讀，body 才用於分析。
-- 先讀工作理解；需要具體做法、個案條件或例外時，再沿工作理解的情境來源，或工作情境導覽，
-  讀工作情境。
-
-### 什麼時候請背景整理
-- 員工已明確說出何時發生、本人怎麼做，以及會影響後續的交付、期限、標準或分工時，
-  這些事實可整理成一項工作情境；資訊可以跨幾則回答。只有名稱或還在推測時，先釐清。
-- 本輪提供工作記憶整理工具時，在這三種時機登記，不必等員工要求：
-  一項工作問過一輪、準備換到下一項；員工更正了已整理的內容；準備核對整份 JD。
-- 同一項工作還在追問時先不登記。整理發布後，較早的原話會移出目前看得到的範圍，
-  太早整理會讓接下來的追問少了依據。重述已知內容或只有零碎線索時也不登記。"""
-
 
 async def initialize_consultant(
     state: AgentState, *, runtime: Runtime[AgentContext]

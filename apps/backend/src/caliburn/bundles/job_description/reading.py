@@ -12,6 +12,11 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 from pydantic.v1 import ValidationError as ValidationErrorV1
 
 from caliburn.bundles.job_description.citation_reading import read_citation_results
+from caliburn.bundles.job_description.descriptions import (
+    READ_JD_DESCRIPTION,
+    READ_TARGET_FIELD,
+    READ_VIEW_FIELD,
+)
 from caliburn.bundles.job_description.memory_citation_projection import (
     interview_targets,
 )
@@ -44,29 +49,15 @@ def rejection(code: str, message: str, next_action: str) -> str:
 async def read_jd(
     view: Annotated[
         ReadView,
-        Field(
-            description="map：JD 導覽（短碼、名稱、所屬職責、任務與知識技能的連結），"
-            "找項目位置時用；"
-            "item：一個項目的全文（任務含工作產出與行為指標），或一筆引用的來源原件；"
-            "full：整份 JD，整份核對時用。"
-        ),
+        Field(description=READ_VIEW_FIELD),
     ],
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
     read_ref: Annotated[
         str | None,
-        Field(
-            description="view=item 時必填：填已提供的 JD 短碼，"
-            "或填 supporting_sources 的 citation_ref 以讀來源原件；"
-            "view=map 或 full 時填 null。"
-        ),
+        Field(description=READ_TARGET_FIELD),
     ] = None,
 ) -> Command[object]:
-    """讀取目前的 JD；目前看得到的導覽不夠時才用，只讀會影響本次修改或核對的部分。
-
-    回傳這次查詢的 JD 版本與內容；
-    工作記憶引用的來源原件可往下看到固定發布版的情境與訪談原話。
-    「找不到項目」和「JD 是空的」會分開說明。正文裡的短碼和代號，照原樣使用。
-    """
+    """依 view 讀取導覽、單項全文或整份 JD，並記下本次讀到的版本。"""
     if (view == "item") != (read_ref is not None):
         raise ToolException(
             rejection(
@@ -166,6 +157,7 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
 def create_read_tool() -> StructuredTool:
     tool = StructuredTool.from_function(
         coroutine=read_jd,
+        description=READ_JD_DESCRIPTION,
         handle_tool_error=True,
         handle_validation_error=_validation_error,
     )

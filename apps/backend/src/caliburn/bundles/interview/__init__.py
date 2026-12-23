@@ -7,6 +7,9 @@ from pydantic import BaseModel, ConfigDict, Field
 from caliburn.bundles.interview.cancellation import cancel_turn_interview
 from caliburn.bundles.interview.context import preload_interview_context
 from caliburn.bundles.interview.discovery import discover_interview_sources
+from caliburn.bundles.interview.method_instructions import (
+    INTERVIEW_METHOD_INSTRUCTIONS,
+)
 from caliburn.bundles.interview.read_tool import create_read_interview_tool
 from caliburn.bundles.interview.recording import record_final_message, record_input
 from caliburn.bundles.interview.services import (
@@ -44,6 +47,10 @@ def create_bundle(config: Mapping[str, object]) -> AgentBundle:
                 on_turn_start=(
                     PluginStep("preload_context", preload_interview_context),
                 ),
+            ),
+            AgentPlugin(
+                name="interview_method",
+                prompt_sections=(INTERVIEW_METHOD_INSTRUCTIONS,),
             ),
             AgentPlugin(
                 name="interview_source_prompt",

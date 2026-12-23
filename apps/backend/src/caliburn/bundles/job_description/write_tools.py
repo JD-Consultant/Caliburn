@@ -16,6 +16,25 @@ from pydantic.v1 import ValidationError as ValidationErrorV1
 
 from caliburn.bundles.job_description import write_inputs as wire
 from caliburn.bundles.job_description import writing
+from caliburn.bundles.job_description.descriptions import (
+    COMPETENCY_LEVEL_FIELD,
+    CREATE_JD_ITEM_DESCRIPTION,
+    CREATE_JD_TASK_DESCRIPTION,
+    DELETE_JD_ITEM_DESCRIPTION,
+    DESTINATION_FIELD,
+    MOVE_BEFORE_FIELD,
+    MOVE_CONTENT_FIELD,
+    MOVE_JD_ITEM_DESCRIPTION,
+    OUTCOMES_FIELD,
+    PARENT_DUTY_FIELD,
+    REQUIREMENTS_FIELD,
+    REVISE_JD_ITEM_DESCRIPTION,
+    REVISE_JD_PROFILE_DESCRIPTION,
+    SOURCES_FIELD,
+    TASK_KNOWLEDGE_FIELD,
+    TASK_NAME_FIELD,
+    TASK_SKILLS_FIELD,
+)
 from caliburn.bundles.job_description.projection import reference_targets
 from caliburn.bundles.job_description.services import (
     JD_MEMORY_QUERIES,
@@ -311,65 +330,52 @@ async def _execute(
 
 
 async def create_jd_task(
-    name: Annotated[wire.Text, Field(description="可辨認此項工作的簡明名稱。")],
+    name: Annotated[wire.Text, Field(description=TASK_NAME_FIELD)],
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
     parent_read_ref: Annotated[
-        wire.ReadRef | None, Field(description="所屬職責的已讀短碼；null 表示未分類。")
+        wire.ReadRef | None, Field(description=PARENT_DUTY_FIELD)
     ] = None,
     competency_level: Annotated[
         wire.Level | None,
-        Field(description="這項任務的職能級別 1 到 6；依據不足填 null。"),
+        Field(description=COMPETENCY_LEVEL_FIELD),
     ] = None,
     outcomes: Annotated[
         tuple[wire.OutcomeDetail, ...],
         Field(
             max_length=64,
-            description="這項任務的工作產出，一筆一項（定義見 JD 指引）；"
-            "沒有可交付物時填 []。",
+            description=OUTCOMES_FIELD,
         ),
     ] = (),
     requirements: Annotated[
         tuple[wire.RequirementDetail, ...],
         Field(
             max_length=64,
-            description="這項任務的行為指標，一筆一條（定義見 JD 指引）；"
-            "不把單次做法升為固定標準。與工作產出分列、不逐項配對；無已知標準填 []。",
+            description=REQUIREMENTS_FIELD,
         ),
     ] = (),
     required_knowledge: Annotated[
         tuple[wire.Capability, ...],
         Field(
             max_length=64,
-            description="這項任務需要的知識：kind=existing 沿用已讀定義，"
-            "kind=new 新建；無已知項目填 []。",
+            description=TASK_KNOWLEDGE_FIELD,
         ),
     ] = (),
     required_skills: Annotated[
         tuple[wire.Capability, ...],
         Field(
             max_length=64,
-            description="這項任務需要的技能：kind=existing 沿用已讀定義，"
-            "kind=new 新建；無已知項目填 []。",
+            description=TASK_SKILLS_FIELD,
         ),
     ] = (),
     supporting_sources: Annotated[
         tuple[wire.Source, ...],
         Field(
             max_length=64,
-            description="支持本任務內容的來源（範圍見 JD 指引的「引用」）；"
-            "無來源填 []。",
+            description=SOURCES_FIELD,
         ),
     ] = (),
 ) -> Command[object]:
-    """建立一個任務，並可同時帶入它的工作產出、行為指標，以及連結既有或新建的知識、技能。
-    任一項失敗，整次都不寫入。
-
-    何時用：已確認由本人負責的工作，JD 還沒有對應任務時。已知的欄位一次帶入，
-    不分次補；只知道工作名稱時，先用員工的說法建立，其他欄位填 null 或 []。
-    何時不用：已有對應任務時，改用 revise_jd_item 補寫。
-    成功回傳 created、任務的 read_ref，以及新建的工作產出、行為指標、知識、
-    技能的 created_refs。
-    """
+    """一次寫入任務與同次提供的明細、能力和來源；任一項失敗整次不寫。"""
     kinds: list[ResourceKind] = ["task"]
     kinds.extend("outcome" for _ in outcomes)
     kinds.extend("requirement" for _ in requirements)
@@ -409,16 +415,7 @@ async def create_jd_task(
 async def create_jd_item(
     item: wire.NewItem, runtime: ToolRuntime[AgentContext, JobDescriptionToolState]
 ) -> Command[object]:
-    """建立一個職責、知識、技能、態度或說明與補充事項；
-    成功回傳 created 與新項目的 read_ref。
-
-    kind=duty 建立職責；kind=knowledge 或 skill 建立知識或技能；
-    kind=attitude 寫入「態度」；kind=supplementary_note 寫入「說明與補充事項」。
-    新建的知識或技能若有任務要用，
-    之後再對該任務建立連結（revise_jd_item 的 set_capability）。
-    要建立任務，請用 create_jd_task，不要用本工具。
-    來源只能用已讀而且有效的訪談，或本輪固定的已發布工作記憶。
-    """
+    """依 kind 建立職責、能力、態度或說明與補充事項。"""
     return await _execute(
         runtime,
         effect="created",
@@ -432,16 +429,7 @@ async def revise_jd_profile(
     changes: wire.ProfileChanges,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> Command[object]:
-    """一次修改基本資料（職稱、工作描述）和基準級別。沒列出的欄位保持不變。
-
-    set_field 設定文字；clear_field 清空；基準級別填 1 到 6，或填 null 表示清空。
-    同一個欄位在同一次只能改一次。全部成立才寫入，否則整次不寫；
-    成功回傳 updated 或 unchanged。
-    add_source、remove_source、confirm_reference_alignment 處理的是「整組基本資料」
-    的引用。
-    確認引用前，須先核對目前內容是否仍被來源支持；來源是工作記憶時，確認後會保留原來的引用物件，
-    並改為對齊本輪固定的發布版。
-    """
+    """修改基本資料與基準級別；全部成立才寫入。"""
     return await _execute(
         runtime,
         effect="updated",
@@ -456,24 +444,7 @@ async def revise_jd_item(
     changes: wire.ItemChanges,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> Command[object]:
-    """一次修改同一個項目。changes 裡有任何一項不成立，整次都不寫入；
-    沒列出的內容保持不變。
-
-    任務：可同次修改名稱、職能級別、工作產出與行為指標，或調整它連結的知識與技能。
-    - create_capability 會新建一項知識或技能，並自動連結到這項任務，不必再連結。
-    - 既有的知識或技能：set_capability 連結或解除連結；reorder_capability 調整順序
-      （before_read_ref=null 表示排到最後；排序的參照項目須是同一任務、
-      同類的知識或技能）。
-    - 知識或技能本身的文字，要選該知識或技能的短碼來改。
-    其他項目（職責、知識、技能、態度、說明與補充事項）只接受自己有的欄位：
-    職責可用 set_duty_weight 改權重。
-    同一個欄位或同一筆明細，在同一次不能重複修改，也不能互相矛盾；
-    先 link 再 reorder 同一項是允許的。
-    add_source、remove_source、confirm_reference_alignment 只處理這個項目自己的引用。
-    改文字、排序或移動，都會保留既有引用；確認引用前，須先核對目前內容。
-    成功回傳 updated 或 unchanged；新建項目的 created_refs，
-    依 changes 中新增動作的順序排列。
-    """
+    """修改同一項目；created_refs 依新增動作的順序回傳。"""
     kinds = [
         change.kind
         for change in changes
@@ -493,25 +464,17 @@ async def revise_jd_item(
 
 async def move_jd_item(
     read_ref: wire.ReadRef,
-    destination: wire.Destination,
-    before_read_ref: wire.ReadRef | None,
+    destination: Annotated[wire.Destination, Field(description=DESTINATION_FIELD)],
+    before_read_ref: Annotated[
+        wire.ReadRef | None, Field(description=MOVE_BEFORE_FIELD)
+    ],
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
     content_changes: Annotated[
-        tuple[wire.MovementChange, ...], Field(max_length=64)
+        tuple[wire.MovementChange, ...],
+        Field(max_length=64, description=MOVE_CONTENT_FIELD),
     ] = (),
 ) -> Command[object]:
-    """調整項目的順序，或把任務移到另一個職責（或「未分類」）；項目的短碼與內容保持不變。
-
-    - before_read_ref：要排在它前面的項目短碼，必須是目的地同一組裡的項目；
-      null 表示排到最後。
-      要排成第一項時，填目的地目前第一項的短碼。
-    - destination：current_container 表示留在原來的所屬；task_parent 只用於任務，
-      parent_read_ref 填新職責的短碼，null 表示移到「未分類」。
-    - 任務換職責時，可同次修改任務的文字或職能級別，
-      並新增或修改它的工作產出與行為指標（content_changes）。
-      只排序時，content_changes 填 []。
-    全部成立才寫入。成功回傳 moved 或 unchanged；移到未分類時，附 detached_task_count。
-    """
+    """調整順序或所屬職責，保留短碼、內容與引用。"""
     kinds = [
         change.kind for change in content_changes if isinstance(change, wire.AddDetail)
     ]
@@ -534,16 +497,7 @@ async def move_jd_item(
 async def delete_jd_item(
     read_ref: wire.ReadRef, runtime: ToolRuntime[AgentContext, JobDescriptionToolState]
 ) -> Command[object]:
-    """刪除一個職責、任務、知識、技能、態度或說明與補充事項。
-
-    - 刪除職責：它的任務會移到「未分類」。
-    - 刪除任務：連同它的工作產出、行為指標和來源引用一併刪除；知識與技能仍保留。
-    - 刪除知識或技能：會解除它與所有任務的連結。只想解除某一任務的連結，
-      用 revise_jd_item 的 set_capability（relationship=unlink）。
-    - 工作產出和行為指標不能直接刪除：改用所屬任務的 revise_jd_item，
-      action=remove_detail。
-    成功回傳 deleted；有任務被移出或有連結被解除時，另回傳筆數。
-    """
+    """刪除一個項目，並回報受影響的任務或連結數。"""
     return await _execute(
         runtime,
         effect="deleted",
@@ -604,16 +558,17 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
 
 def create_write_tools() -> tuple[StructuredTool, ...]:
     result = []
-    for handler in (
-        create_jd_task,
-        create_jd_item,
-        revise_jd_profile,
-        revise_jd_item,
-        move_jd_item,
-        delete_jd_item,
+    for handler, description in (
+        (create_jd_task, CREATE_JD_TASK_DESCRIPTION),
+        (create_jd_item, CREATE_JD_ITEM_DESCRIPTION),
+        (revise_jd_profile, REVISE_JD_PROFILE_DESCRIPTION),
+        (revise_jd_item, REVISE_JD_ITEM_DESCRIPTION),
+        (move_jd_item, MOVE_JD_ITEM_DESCRIPTION),
+        (delete_jd_item, DELETE_JD_ITEM_DESCRIPTION),
     ):
         tool = StructuredTool.from_function(
             coroutine=handler,
+            description=description,
             handle_tool_error=True,
             handle_validation_error=_validation_error,
         )

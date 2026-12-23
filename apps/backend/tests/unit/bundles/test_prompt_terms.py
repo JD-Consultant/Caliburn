@@ -15,9 +15,12 @@ BUNDLES = Path(__file__).resolve().parents[3] / "src" / "caliburn" / "bundles"
 # 顧問 Agent 依 agent.example.json 的插件順序收到這些段落。
 CONSULTANT_SECTIONS = (
     ("consultant/instructions.py", "CONSULTANT_INSTRUCTIONS"),
+    ("interview/method_instructions.py", "INTERVIEW_METHOD_INSTRUCTIONS"),
     ("interview/source_prompt.py", "INTERVIEW_SOURCE_PROMPT"),
-    ("memory/initialization.py", "CONSULTANT_MEMORY_INSTRUCTIONS"),
+    ("memory/consultant_instructions.py", "CONSULTANT_MEMORY_INSTRUCTIONS"),
     ("job_reference/instructions.py", "OCCUPATION_REFERENCE_INSTRUCTIONS"),
+    ("job_description/instructions.py", "JD_TOOL_INSTRUCTIONS"),
+    ("job_description/instructions.py", "JD_CHANGE_INSTRUCTIONS"),
     ("job_description/instructions.py", "JD_INSTRUCTIONS"),
     ("plan/planning_instructions.py", "INTERVIEW_PLAN_INSTRUCTIONS"),
 )
@@ -46,17 +49,18 @@ RETIRED_TERMS = {
 
 # iCAP 欄位定義在整份顧問提示裡只寫一次（放在 JD 指引）。
 ICAP_DEFINITIONS = (
-    "用 1 到 3 句話說明這個職位的主要工作內容和重要成果。",
-    "為了同一個業務目的、一起完成的一組任務。",
-    "一件有明確起點和終點的工作，做完後別人能使用結果，或某個狀況得以維持。",
-    "做這項任務時最主要的關鍵產出，包含過程中的與最終的",
-    "用以評估是否成功完成工作任務的標準",
-    "需具體描述在何種任務情境下，有哪些應有的行為或產出",
-    "執行這項任務所需瞭解、可應用於該領域的原則與事實。",
-    "動腦的方法（比對、分析、判斷）",
-    "完成「那一項任務」需要的能力層次，分 1 到 6 級",
-    "擔任「整個職位」需要的能力層次，整個職位只有一個。",
-    "整個職位共通、放不進前面欄位的內容",
+    "這個職位最主要做什麼、交出什麼重要成果？",
+    "這群工作是為了哪一個共同目的？",
+    "全部職責合計 100，這一項占多少？",
+    "這件工作做完，會有什麼結果？",
+    "做這項任務需要哪一級能力？",
+    "做這項任務，這個職位做出哪一份文件、表單、報表或紀錄？",
+    "旁人看什麼，就能判斷有沒有做到？",
+    "要懂哪個原則、規定或事實？",
+    "要會做什麼？",
+    "做整個職位需要哪一級能力？",
+    "需要哪一種持續的做事傾向？",
+    "還有哪些已經確認、前面都放不下的條件？",
 )
 
 # 短於此長度的片段多是標題或欄位名，不算重複敘述。
@@ -126,4 +130,4 @@ def test_consultant_prompt_has_no_repeated_sentences() -> None:
 def test_every_system_prompt_starts_with_a_heading() -> None:
     """組裝時各段提示詞以空行相接；沒有標題的段落會被讀成前一段的內容。"""
     for relative, name in CONSULTANT_SECTIONS + ANALYST_SECTIONS:
-        assert _constant(relative, name).startswith("## "), name
+        assert _constant(relative, name).startswith("# "), name

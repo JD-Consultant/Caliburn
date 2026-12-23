@@ -7,7 +7,7 @@
 ```json
 {
   "module": "caliburn.bundles.interview",
-  "plugins": ["interview", "interview_context", "interview_source_prompt", "interview_read", "interview_navigation"],
+  "plugins": ["interview", "interview_context", "interview_method", "interview_source_prompt", "interview_read", "interview_navigation"],
   "config": {"max_output_characters": 24000}
 }
 ```
@@ -18,6 +18,7 @@
 |---|---|---|
 | `interview` | 保存輪首輸入與輪末 final，取消時撤回 | `INTERVIEW_UOW_FACTORY`、`MODEL_REFERENCES` |
 | `interview_context` | 獨立預載既有原話 | `INTERVIEW_QUERIES`、`MODEL_REFERENCES` |
+| `interview_method` | [訪談方法](method_instructions.py)：先問哪件事、怎麼問、何時追問與何時結束 | 無 |
 | `interview_source_prompt` | 原話、發話者與題答語意，不含完整顧問策略 | 無 |
 | `interview_read` | `read_interview` 工具 | `INTERVIEW_QUERIES`、`MODEL_REFERENCES` |
 | `interview_navigation` | 輪首提供可讀來源首末 ref | `INTERVIEW_QUERIES`、`MODEL_REFERENCES` |
@@ -86,7 +87,7 @@ DB 或資料損壞仍沿 Runtime 失敗，不冒充空集合或模型參數錯�
 
 | 窗口用途 | 原 Bundle 選取 | adapter config |
 |---|---|---|
-| 完整訪談 | `interview`、`interview_source_prompt`、`interview_read` | `{}`，三種投影預設開啟 |
+| 完整訪談 | `interview`、`interview_method`、`interview_source_prompt`、`interview_read` | `{}`，三種投影預設開啟 |
 | 不預載歷史 | 同上 | `{"preload": false}` |
 | 只保存本輪 | `interview` | `{"preload": false, "include_navigation": false}` |
 | 只讀既有來源 | `interview_source_prompt`、`interview_read` | `{"preload": false, "include_input_reference": false}` |

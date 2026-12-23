@@ -4,6 +4,16 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from caliburn.bundles.memory.descriptions import (
+    BODY_DESCRIPTION,
+    INTERVIEW_REFERENCES_DESCRIPTION,
+    SITUATION_REFERENCES_DESCRIPTION,
+    SITUATION_TITLE_DESCRIPTION,
+    SUMMARY_DESCRIPTION,
+    TARGET_TITLE_DESCRIPTION,
+    UNDERSTANDING_TITLE_DESCRIPTION,
+)
+
 type Text = Annotated[str, StringConstraints(min_length=1)]
 type MessageReference = Annotated[
     str,
@@ -15,7 +25,7 @@ type SituationReferences = Annotated[
     list[Text],
     Field(
         min_length=1,
-        description="情境來源導覽的 target_title 字串清單，不傳整個導覽物件。",
+        description=SITUATION_REFERENCES_DESCRIPTION,
     ),
 ]
 
@@ -25,38 +35,26 @@ class EmptyArguments(BaseModel):
 
 
 class TargetArguments(EmptyArguments):
-    target_title: Text = Field(description="目前導覽上的精確標題，保留大小寫與空白。")
+    target_title: Text = Field(description=TARGET_TITLE_DESCRIPTION)
 
 
 class CreateContent(EmptyArguments):
     title: Text
-    description: Text
-    body: Text = Field(
-        description="完整 Markdown 正文；保留已知適用條件、限制及精確數值。"
-    )
+    description: Text = Field(description=SUMMARY_DESCRIPTION)
+    body: Text = Field(description=BODY_DESCRIPTION)
 
 
 class CreateSituation(CreateContent):
-    title: Text = Field(
-        description="供選讀的篇名。用已知的動作與對象命名；只知道一項時就用那一項，勿猜分工。"
-    )
-    description: Text = Field(
-        description="與篇名一起顯示。用已交代的情況或進度區分相近篇目，保留原有的分工與確定程度。"
-    )
-    body: Text = Field(
-        description="把與本篇有關的問答整理成可單獨讀懂的經過，保留全部細節、分工與仍待釐清之處。"
-        "另一項工作請另建或更新其篇目；正文的小標不會出現在導覽。數值連同計量對象、單位與適用範圍一起寫。"
-    )
+    title: Text = Field(description=SITUATION_TITLE_DESCRIPTION)
     interview_references: list[MessageReference] = Field(
-        description="支持本篇的原話 ref。簡答須合讀前問時，列兩則。無來源傳 []。"
+        description=INTERVIEW_REFERENCES_DESCRIPTION
     )
 
 
 class CreateUnderstanding(CreateContent):
+    title: Text = Field(description=UNDERSTANDING_TITLE_DESCRIPTION)
     work_situation_references: list[Text] = Field(
-        description=(
-            "支持本項理解的情境完整標題；取來源導覽的 target_title 字串，不傳整個物件。"
-        )
+        description=SITUATION_REFERENCES_DESCRIPTION
     )
 
 

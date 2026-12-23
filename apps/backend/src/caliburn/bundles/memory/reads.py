@@ -1,6 +1,7 @@
 """角色依當前工作稿或固定發布版查讀，不從工具參數接受範圍。"""
 
 import asyncio
+from collections.abc import Mapping
 from typing import Any, Literal, cast
 
 from langchain_core.messages import ToolMessage
@@ -14,6 +15,11 @@ from caliburn.bundles.interview.read_tool import (
 )
 from caliburn.bundles.interview.references import message_refs
 from caliburn.bundles.interview.services import MODEL_REFERENCES
+from caliburn.bundles.memory.descriptions import (
+    REQUEST_CONSOLIDATION_DESCRIPTION,
+    SITUATION_TOOL_DESCRIPTIONS,
+    UNDERSTANDING_TOOL_DESCRIPTIONS,
+)
 from caliburn.bundles.memory.projections import (
     item_view,
     map_items,
@@ -71,7 +77,7 @@ def _visible(
 
 def create_read_tools(role: Role, *, limit: int) -> tuple[StructuredTool, ...]:
     def layer_tools(
-        kind: MemoryKind, label: str
+        kind: MemoryKind, descriptions: Mapping[str, str]
     ) -> tuple[StructuredTool, StructuredTool]:
         async def read_map(
             arguments: EmptyArguments, runtime: ToolRuntime[AgentContext, Any]
@@ -97,20 +103,13 @@ def create_read_tools(role: Role, *, limit: int) -> tuple[StructuredTool, ...]:
         return (
             memory_tool(
                 f"read_work_{kind}_map",
-                f"取得{label}完整導覽；已有足夠導覽可定位時就沿用。"
-                "每項標題與描述只供選取，正文需另讀；空導覽不表示員工沒有相關工作。",
+                descriptions["map"],
                 EmptyArguments,
                 read_map,
             ),
             memory_tool(
                 f"read_work_{kind}",
-                f"取得一項{label}完整正文與來源；已有足夠且仍有效的正文就沿用。"
-                + (
-                    "訪談引用只供定位。"
-                    if kind == "situation"
-                    else "來源只含情境導覽；按需另讀情境正文，"
-                    "已有充分正文就停止展開來源鏈。"
-                ),
+                descriptions["read"],
                 TargetArguments,
                 read_object,
             ),
@@ -156,10 +155,14 @@ def create_read_tools(role: Role, *, limit: int) -> tuple[StructuredTool, ...]:
         reader=None if role == "consultant" else read_analysis_sources,
         max_output_characters=limit,
     )
-    tools = layer_tools("situation", "工作情境")
+    tools = layer_tools("situation", SITUATION_TOOL_DESCRIPTIONS)
     if role == "situation":
         return (*tools, interview_tool)
-    return (*tools, *layer_tools("understanding", "工作理解"), interview_tool)
+    return (
+        *tools,
+        *layer_tools("understanding", UNDERSTANDING_TOOL_DESCRIPTIONS),
+        interview_tool,
+    )
 
 
 async def _request_consolidation(
@@ -184,9 +187,7 @@ async def _request_consolidation(
 def create_request_tool() -> StructuredTool:
     return memory_tool(
         "request_memory_consolidation",
-        "傳 {} 登記本輪工作記憶整理，同一輪只需呼叫一次。"
-        "本輪成功完成後，系統才納入本輪問答並啟動背景整理；"
-        "回傳成功只表示已登記，不表示已整理完成。",
+        REQUEST_CONSOLIDATION_DESCRIPTION,
         EmptyArguments,
         _request_consolidation,
     )

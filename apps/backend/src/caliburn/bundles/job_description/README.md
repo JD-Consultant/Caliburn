@@ -84,9 +84,9 @@
 | Plugin | 責任 | 必要 Plugin | 服務依賴 |
 |---|---|---|---|
 | `job_description` | 輪前範圍、已見／完成版、State、取消 | 無 | `JD_QUERIES`、`JD_UOW_FACTORY`、`JD_PREVIOUS_COMPLETED` |
-| `job_description_tools` | 2 讀取及 6 編修工具 | `job_description` | `JD_QUERIES`、`JD_UOW_FACTORY`、`JD_REFERENCES`、`JD_MEMORY_QUERIES`、`JD_CITATION_SOURCES` |
+| `job_description_tools` | 2 讀取及 6 編修工具，附工具順序與變更後核對的[提示](instructions.py) | `job_description` | `JD_QUERIES`、`JD_UOW_FACTORY`、`JD_REFERENCES`、`JD_MEMORY_QUERIES`、`JD_CITATION_SOURCES` |
 | `job_description_changes` | 人工淨差異注入 | `job_description` | `JD_HISTORY_QUERIES`、`JD_REFERENCES`、`JD_MEMORY_QUERIES`、`JD_CITATION_SOURCES` |
-| `job_description_prompt` | [JD 使用指引](instructions.py) | `job_description_tools` | 無 |
+| `job_description_prompt` | [JD 欄位定義、寫法與整份核對](instructions.py) | `job_description_tools` | 無 |
 | `job_description_context` | 窗口 JD 導覽及同版號 | `job_description` | `JD_QUERIES`、`JD_REFERENCES`、`JD_MEMORY_QUERIES`、`JD_CITATION_SOURCES` |
 
 例如沿用工具但改用另一個 Prompt Bundle，可選：

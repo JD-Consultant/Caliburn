@@ -5,7 +5,11 @@ from collections.abc import Mapping
 from caliburn.bundles.job_description.cancellation import cancel_turn_jd
 from caliburn.bundles.job_description.context import create_context_plugin
 from caliburn.bundles.job_description.initialization import initialize_turn_jd
-from caliburn.bundles.job_description.instructions import JD_INSTRUCTIONS
+from caliburn.bundles.job_description.instructions import (
+    JD_CHANGE_INSTRUCTIONS,
+    JD_INSTRUCTIONS,
+    JD_TOOL_INSTRUCTIONS,
+)
 from caliburn.bundles.job_description.reading import create_read_tool
 from caliburn.bundles.job_description.services import (
     JD_CITATION_SOURCES,
@@ -48,6 +52,7 @@ def create_bundle(config: Mapping[str, object]) -> AgentBundle:
             AgentPlugin(
                 name="job_description_tools",
                 required_plugins=("job_description",),
+                prompt_sections=(JD_TOOL_INSTRUCTIONS, JD_CHANGE_INSTRUCTIONS),
                 tools=(
                     create_read_tool(),
                     create_source_changes_tool(),

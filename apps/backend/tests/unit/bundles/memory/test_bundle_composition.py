@@ -46,10 +46,9 @@ def test_consultant_registration_guidance_matches_selected_tools(
 
     instructions = request["instructions"]
     assert instructions is not None
-    assert "本輪提供工作記憶整理工具" in instructions
     assert "request_memory_consolidation" not in instructions
-    assert "員工更正了已整理的內容" in instructions
-    assert "同一項工作還在追問時先不登記" in instructions
+    assert "員工更正了已經整理過的內容" in instructions
+    assert "同一件工作還在追問時，先不登記" in instructions
     registration_tools = [
         tool
         for tool in request["tools"]
@@ -58,5 +57,5 @@ def test_consultant_registration_guidance_matches_selected_tools(
     assert len(registration_tools) == int(can_register)
     for tool in registration_tools:
         assert tool["description"] is not None
-        assert "傳 {} 登記" in tool["description"]
-        assert "只需呼叫一次" in tool["description"]
+        assert "登記這一輪結束後整理記憶" in tool["description"]
+        assert "一輪登記一次就夠" in tool["description"]

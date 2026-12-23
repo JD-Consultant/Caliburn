@@ -56,6 +56,23 @@ def test_consultant_request_distinguishes_task_scope_from_authority() -> None:
     assert "優先釐清可能錯列本人決定權或漏掉高風險交接的缺口" in instructions
 
 
+def test_interview_covers_every_work_item_and_keeps_answered_unknowns() -> None:
+    """盤點、逐項問過一輪與已問過的未知須同時出現在正式請求。"""
+    plugins = load_plugins(
+        (
+            BundleConfig("caliburn.bundles.consultant"),
+            BundleConfig("caliburn.bundles.plan", plugins=("plan_prompt",)),
+        )
+    )
+    instructions = str(request_for(plugins)["instructions"])
+    assert "直到員工明確表示沒有了或想不到了，才轉入階段三" in instructions
+    assert "一項工作問過一輪就換下一項" in instructions
+    assert "一點答不出，不代表整項工作問完" in instructions
+    assert "目前只知道名稱的工作，也先用員工的說法建立任務" in instructions
+    assert "改寫或濃縮工作計畫時照樣保留" in instructions
+    assert "已給員工補充其他範圍的機會" not in instructions
+
+
 def test_jd_request_keeps_level_and_reference_decisions_explicit() -> None:
     instructions = str(request_for(create_bundle({}).plugins)["instructions"])
     assert "同一結果的操作步驟只算一項" in instructions

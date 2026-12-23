@@ -213,8 +213,8 @@ def test_limit_repair_can_read_exact_original_selection(
 def test_single_message_over_limit_needs_application_action() -> None:
     result = asyncio.run(invoke({"kind": "messages", "refs": ["message_90"]}, limit=1))
     assert result["code"] == "read_limit_exceeded"
-    assert "應用" in result["next_action"]
-    assert "不要重試" in result["next_action"]
+    assert "太長" in result["next_action"]
+    assert "不要用同樣的參數重試" in result["next_action"]
     assert "messages" not in result
 
 
@@ -270,7 +270,7 @@ def test_recursive_suggestions_need_only_three_ordered_leaves(
         result = asyncio.run(invoke(dict(query), sources=sources, refs=refs, limit=500))
         if result.get("code") == "read_limit_exceeded":
             if query["start_ref"] == query["end_ref"]:
-                assert "應用調整讀取容量" in result["next_action"]
+                assert "不要用同樣的參數重試" in result["next_action"]
                 oversized.append(query["start_ref"])
                 seen.append(query["start_ref"])
             else:

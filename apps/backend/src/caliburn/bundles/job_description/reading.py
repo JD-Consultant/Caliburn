@@ -62,8 +62,8 @@ async def read_jd(
         raise ToolException(
             rejection(
                 "invalid_arguments",
-                "view 與 read_ref 不匹配。",
-                "item 必須提供短碼 read_ref；map/full 的 read_ref 填 null。",
+                "view 和 read_ref 對不起來。",
+                ("view 是 item 時，read_ref 填短碼；view 是 map 或 full 時，填 null。"),
             )
         )
     queries = runtime.context.services.require(JD_QUERIES)
@@ -76,8 +76,8 @@ async def read_jd(
         raise ToolException(
             rejection(
                 "jd_not_found",
-                "此職務檔案尚無 JD。",
-                "請先在職務檔案中建立 JD，再讀取。",
+                "目前還沒有 JD 可以讀。",
+                "先繼續訪談，並告訴員工 JD 目前還不能寫入。",
             )
         )
     target = None
@@ -92,8 +92,8 @@ async def read_jd(
                 raise ToolException(
                     rejection(
                         "target_not_found",
-                        "指定項目不存在於目前 JD。",
-                        "以 read_jd map 取得目前可用項目。",
+                        "目前的 JD 沒有這個項目。",
+                        "用 read_jd（view 填 map）看現有的項目，再選短碼。",
                     )
                 )
         citation_results = await asyncio.to_thread(
@@ -120,8 +120,8 @@ async def read_jd(
         raise ToolException(
             rejection(
                 "target_not_found",
-                "指定短碼在此職務檔案不可用。",
-                "以 read_jd map 取得短碼，不要填 UUID 或猜名稱。",
+                "找不到這個短碼。",
+                "用 read_jd（view 填 map）取得短碼，照原樣填。",
             )
         ) from error
     projected = project_jd(
@@ -149,8 +149,8 @@ async def read_jd(
 def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
     return rejection(
         "invalid_arguments",
-        "讀取參數不符合格式。",
-        "view 使用 map/item/full；item 的 read_ref 填短碼，map/full 填 null。",
+        "參數格式不對。",
+        ("view 填 map、item 或 full；是 item 時，read_ref 填短碼，其他時候填 null。"),
     )
 
 

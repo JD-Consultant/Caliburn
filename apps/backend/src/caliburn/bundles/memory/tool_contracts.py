@@ -5,8 +5,15 @@ from typing import Annotated, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from caliburn.bundles.memory.descriptions import (
+    ADD_REFERENCES_DESCRIPTION,
     BODY_DESCRIPTION,
+    BODY_DIFF_DESCRIPTION,
+    CHANGE_FIELD_DESCRIPTION,
+    CHANGE_TEXT_DESCRIPTION,
+    CHANGES_DESCRIPTION,
     INTERVIEW_REFERENCES_DESCRIPTION,
+    MESSAGE_REFERENCE_DESCRIPTION,
+    REMOVE_REFERENCES_DESCRIPTION,
     SITUATION_REFERENCES_DESCRIPTION,
     SITUATION_TITLE_DESCRIPTION,
     SUMMARY_DESCRIPTION,
@@ -18,7 +25,7 @@ type Text = Annotated[str, StringConstraints(min_length=1)]
 type MessageReference = Annotated[
     str,
     StringConstraints(min_length=1),
-    Field(description="材料提供的 message_* ref；不可猜號、改前綴或傳 UUID。"),
+    Field(description=MESSAGE_REFERENCE_DESCRIPTION),
 ]
 type InterviewReferences = Annotated[list[MessageReference], Field(min_length=1)]
 type SituationReferences = Annotated[
@@ -59,32 +66,23 @@ class CreateUnderstanding(CreateContent):
 
 
 class ChangeText(EmptyArguments):
-    field: Literal["title", "description"]
-    value: Text
+    field: Literal["title", "description"] = Field(description=CHANGE_FIELD_DESCRIPTION)
+    value: Text = Field(description=CHANGE_TEXT_DESCRIPTION)
 
 
 class ChangeBody(EmptyArguments):
     field: Literal["body"]
-    diff: Text = Field(
-        description=(
-            "正文 V4A。每段以獨立一行 @@ 起始。正文行首以 + 新增、- 刪除、"
-            "一個空白保留；以實際換行為界，保留完整原行及唯一上下文。"
-            "每段至少有一行 + 或 -。*** End of File 限定該段定位至正文結尾，"
-            "不是通用結束標記。"
-            "不含檔名、行號或 Markdown 圍欄。@@ 及 *** End of File 不帶前綴。"
-            "例如：\n@@\n-目前完整行\n+新的完整行"
-        )
-    )
+    diff: Text = Field(description=BODY_DIFF_DESCRIPTION)
 
 
 class AddInterviewReferences(EmptyArguments):
     field: Literal["interview_references"]
-    add: InterviewReferences
+    add: InterviewReferences = Field(description=ADD_REFERENCES_DESCRIPTION)
 
 
 class RemoveInterviewReferences(EmptyArguments):
     field: Literal["interview_references"]
-    remove: InterviewReferences
+    remove: InterviewReferences = Field(description=REMOVE_REFERENCES_DESCRIPTION)
 
 
 class ChangeInterviewReferences(AddInterviewReferences, RemoveInterviewReferences):
@@ -93,12 +91,12 @@ class ChangeInterviewReferences(AddInterviewReferences, RemoveInterviewReference
 
 class AddSituationReferences(EmptyArguments):
     field: Literal["work_situation_references"]
-    add: SituationReferences
+    add: SituationReferences = Field(description=ADD_REFERENCES_DESCRIPTION)
 
 
 class RemoveSituationReferences(EmptyArguments):
     field: Literal["work_situation_references"]
-    remove: SituationReferences
+    remove: SituationReferences = Field(description=REMOVE_REFERENCES_DESCRIPTION)
 
 
 class ChangeSituationReferences(AddSituationReferences, RemoveSituationReferences):
@@ -129,7 +127,10 @@ def _require_distinct_fields(
 
 
 class UpdateSituation(TargetArguments):
-    changes: Annotated[list[SituationChange], Field(min_length=1, max_length=4)]
+    changes: Annotated[
+        list[SituationChange],
+        Field(min_length=1, max_length=4, description=CHANGES_DESCRIPTION),
+    ]
 
     @model_validator(mode="after")
     def _validate_changes(self) -> Self:
@@ -138,7 +139,10 @@ class UpdateSituation(TargetArguments):
 
 
 class UpdateUnderstanding(TargetArguments):
-    changes: Annotated[list[UnderstandingChange], Field(min_length=1, max_length=4)]
+    changes: Annotated[
+        list[UnderstandingChange],
+        Field(min_length=1, max_length=4, description=CHANGES_DESCRIPTION),
+    ]
 
     @model_validator(mode="after")
     def _validate_changes(self) -> Self:

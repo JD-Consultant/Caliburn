@@ -1,215 +1,116 @@
-"""Qdrant reference adapter and immutable index build; no HTTP or employee state."""
+"""以一個 Qdrant collection 保存固定來源、向量與就緒標記。"""
 
-from __future__ import annotations
-
-import math
+from collections.abc import Iterator, Sequence
 from dataclasses import asdict
+from itertools import batched
 from uuid import NAMESPACE_URL, uuid5
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel
 from qdrant_client import QdrantClient, models
 
 from caliburn.modules.occupation_reference.application.errors import (
     ReferenceIndexError,
     ReferenceNotFoundError,
-    ReferenceProviderError,
 )
 from caliburn.modules.occupation_reference.application.models import (
     Embedder,
     EmbeddingSignature,
 )
-from caliburn.modules.occupation_reference.application.search import Candidate
+from caliburn.modules.occupation_reference.application.search import DenseRoute
 from caliburn.modules.occupation_reference.domain.source import (
     PREPROCESSING,
     ReferenceDocument,
     build_reference,
+    require_one_version_per_code,
 )
 from caliburn.modules.occupation_reference.infrastructure.qdrant.errors import (
     qdrant_errors,
 )
 
 MANIFEST_ID = str(uuid5(NAMESPACE_URL, "caliburn:occupation-references:manifest"))
+_ROUTE_KINDS: dict[DenseRoute, list[str]] = {
+    "document": ["document"],
+    "task": ["task", "overview"],
+}
 
 
-class IndexManifest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    kind: str = "manifest"
-    preprocessing: str
-    provider: str
-    model: str
-    dim: int
-    revision: str
-    document_count: int
-    point_count: int
-
-
-class SourcePayload(BaseModel):
-    kind: str
-    reference_id: str
-    source_sha256: str
+class _StoredSource(BaseModel):
     source_file: str
     source_utf8: str
 
 
-class ChunkPayload(BaseModel):
-    kind: str
-    reference_id: str
-    task_id: str | None = None
-
-
 class QdrantReferenceStore:
     def __init__(
-        self,
-        client: QdrantClient,
-        collection: str,
-        signature: EmbeddingSignature,
+        self, client: QdrantClient, collection: str, signature: EmbeddingSignature
     ) -> None:
-        self.client = client
-        self.collection = collection
-        self.signature = signature
+        self._client = client
+        self._collection = collection
+        self._signature = signature
 
-    def validate_index(self) -> None:
+    def require_ready(self) -> None:
+        """只使用已建完，且由相同模型與前處理產生的索引。"""
         with qdrant_errors():
-            points = self.client.retrieve(
-                self.collection, ids=[MANIFEST_ID], with_vectors=False
-            )
-        if len(points) != 1:
-            raise ReferenceIndexError("reference index has no ready manifest")
-        try:
-            manifest = IndexManifest.model_validate(points[0].payload)
-        except ValidationError as exc:
-            raise ReferenceIndexError("reference manifest is invalid") from exc
-        expected = asdict(self.signature)
-        if (
-            manifest.preprocessing != PREPROCESSING
-            or manifest.kind != "manifest"
-            or any(getattr(manifest, key) != value for key, value in expected.items())
-        ):
+            points = self._client.retrieve(self._collection, ids=[MANIFEST_ID])
+        if not points:
+            raise ReferenceIndexError("reference index is not ready")
+        manifest = points[0].payload or {}
+        if not _index_identity(self._signature).items() <= manifest.items():
             raise ReferenceIndexError("reference index model or preprocessing differs")
 
-    def search(self, dense: list[float], *, route: str, limit: int) -> list[Candidate]:
-        if route not in {"document", "task"}:
-            raise ValueError("unknown reference retrieval route")
-        kinds = ["document"] if route == "document" else ["task", "overview"]
+    def similarities(
+        self, vector: list[float], *, route: DenseRoute
+    ) -> dict[str, float]:
+        """每份公版的相似度，取它最相近的一段。"""
         with qdrant_errors():
-            groups = self.client.query_points_groups(
-                collection_name=self.collection,
-                query=dense,
+            sources = self._client.count(
+                self._collection, count_filter=_kinds(["document"])
+            ).count
+            groups = self._client.query_points_groups(
+                collection_name=self._collection,
+                query=vector,
                 using="dense",
-                query_filter=models.Filter(
-                    must=[
-                        models.FieldCondition(
-                            key="kind",
-                            match=models.MatchAny(any=kinds),
-                        )
-                    ]
-                ),
+                query_filter=_kinds(_ROUTE_KINDS[route]),
                 group_by="reference_id",
-                group_size=3,
-                limit=limit,
-                with_payload=True,
+                group_size=1,
+                limit=sources,
+                with_payload=False,
                 search_params=models.SearchParams(exact=True),
             ).groups
-        candidates = []
-        for group in groups:
-            if not isinstance(group.id, str) or not group.hits:
-                raise ReferenceProviderError("invalid reference search group")
-            if any(not math.isfinite(hit.score) for hit in group.hits):
-                raise ReferenceProviderError("invalid reference search score")
-            try:
-                payloads = [
-                    ChunkPayload.model_validate(hit.payload) for hit in group.hits
-                ]
-            except ValidationError as exc:
-                raise ReferenceProviderError(
-                    "invalid reference search payload"
-                ) from exc
-            if any(p.reference_id != group.id or p.kind not in kinds for p in payloads):
-                raise ReferenceProviderError("reference group identity differs")
-            if any(p.kind == "task" and not p.task_id for p in payloads):
-                raise ReferenceProviderError("reference task identity is missing")
-            candidates.append(
-                Candidate(
-                    group.id,
-                    max(hit.score for hit in group.hits),
-                    tuple(dict.fromkeys(p.task_id for p in payloads if p.task_id)),
-                    any(p.kind == "overview" for p in payloads),
-                )
-            )
-        return sorted(candidates, key=lambda hit: (-hit.cosine, hit.reference_id))
+        return {str(group.id): group.hits[0].score for group in groups}
 
     def read(self, reference_id: str) -> ReferenceDocument:
-        # Invalid/non-UUID external locators are not sent into Qdrant's id parser.
-        from uuid import UUID
-
-        try:
-            UUID(reference_id)
-        except ValueError as exc:
-            raise ReferenceNotFoundError("reference not found") from exc
         with qdrant_errors():
-            records = self.client.retrieve(
-                self.collection, ids=[reference_id], with_vectors=False
-            )
+            records = self._client.retrieve(self._collection, ids=[reference_id])
         if not records:
             raise ReferenceNotFoundError("reference not found")
-        return _stored_document(records[0].payload, reference_id)
+        return _stored_document(records[0])
 
-    def documents(self) -> list[ReferenceDocument]:
-        """Read every stored public source once, for the in-process lexical route."""
-        documents: list[ReferenceDocument] = []
+    def documents(self) -> Iterator[ReferenceDocument]:
+        """逐頁讀出全部固定來源，供建立程序內詞彙索引。"""
         offset = None
         while True:
             with qdrant_errors():
-                records, offset = self.client.scroll(
-                    self.collection,
-                    scroll_filter=models.Filter(
-                        must=[
-                            models.FieldCondition(
-                                key="kind", match=models.MatchValue(value="document")
-                            )
-                        ]
-                    ),
+                records, offset = self._client.scroll(
+                    self._collection,
+                    scroll_filter=_kinds(["document"]),
                     limit=256,
                     offset=offset,
-                    with_payload=True,
-                    with_vectors=False,
                 )
-            documents.extend(
-                _stored_document(record.payload, str(record.id)) for record in records
-            )
+            yield from map(_stored_document, records)
             if offset is None:
-                return documents
-
-
-def _stored_document(payload_value: object, reference_id: str) -> ReferenceDocument:
-    try:
-        payload = SourcePayload.model_validate(payload_value)
-        doc = build_reference(payload.source_utf8, source_file=payload.source_file)
-    except (ValueError, ValidationError) as exc:
-        raise ReferenceIndexError("stored public source is invalid") from exc
-    if (
-        payload.kind != "document"
-        or payload.reference_id != reference_id
-        or doc.reference_id != reference_id
-        or doc.source_sha256 != payload.source_sha256
-    ):
-        raise ReferenceIndexError("stored public source identity differs")
-    return doc
+                return
 
 
 def index_references(
     client: QdrantClient,
     collection: str,
-    documents: list[ReferenceDocument],
+    documents: Sequence[ReferenceDocument],
     embedder: Embedder,
     *,
     batch_size: int = 32,
 ) -> int:
-    """Build only a new collection; failures leave an unready index for inspection."""
-    if not documents or batch_size < 1:
-        raise ValueError("selected public sources and positive batch_size are required")
-    if len({doc.ocs_code for doc in documents}) != len(documents):
-        raise ValueError("select one source per OCS code before indexing")
+    """只建立全新 collection；全部寫入後才標記就緒，回傳向量點數。"""
+    require_one_version_per_code(documents)
     with qdrant_errors():
         if client.collection_exists(collection):
             raise ReferenceIndexError("reference indexing requires a new collection")
@@ -218,100 +119,62 @@ def index_references(
             vectors_config={
                 "dense": models.VectorParams(
                     size=embedder.signature.dim, distance=models.Distance.COSINE
-                ),
+                )
             },
         )
         for field_name in ("kind", "reference_id"):
             client.create_payload_index(
                 collection, field_name, models.PayloadSchemaType.KEYWORD, wait=True
             )
-    pending: list[tuple[str, str, dict[str, object]]] = []
-    written = 0
-
-    def flush() -> None:
-        nonlocal written
-        if not pending:
-            return
-        texts = [text for _, text, _ in pending if text]
-        vectors = embedder.embed_texts(texts) if texts else []
-        if len(vectors) != len(texts) or any(
-            len(vector.dense) != embedder.signature.dim
-            or not all(math.isfinite(value) for value in vector.dense)
-            or not any(vector.dense)
-            for vector in vectors
-        ):
-            raise ReferenceProviderError("invalid source embeddings")
-        vector_iterator = iter(vectors)
-        points = []
-        for point_id, text, payload in pending:
-            if text:
-                points.append(
-                    models.PointStruct(
-                        id=point_id,
-                        vector={"dense": next(vector_iterator).dense},
-                        payload=payload,
-                    )
-                )
-            else:
-                points.append(
-                    models.PointStruct(id=point_id, vector={}, payload=payload)
-                )
+    count = 0
+    for batch in batched(_entries(documents), batch_size, strict=False):
+        vectors = embedder.embed([text for _, text, _ in batch])
+        points = [
+            models.PointStruct(id=point_id, vector={"dense": vector}, payload=payload)
+            for (point_id, _, payload), vector in zip(batch, vectors, strict=True)
+        ]
         with qdrant_errors():
             client.upsert(collection, points=points, wait=True)
-        written += len(points)
-        pending.clear()
-
-    for doc in documents:
-        payload = SourcePayload(
-            kind="document",
-            reference_id=doc.reference_id,
-            source_sha256=doc.source_sha256,
-            source_file=doc.source_file,
-            source_utf8=doc.source_utf8,
-        ).model_dump()
-        pending.append((doc.reference_id, doc.document_text, payload))
-        for chunk in doc.chunks:
-            point_id = str(uuid5(NAMESPACE_URL, f"{doc.reference_id}:{chunk.chunk_id}"))
-            pending.append(
-                (
-                    point_id,
-                    chunk.text,
-                    ChunkPayload(
-                        kind=chunk.kind,
-                        reference_id=doc.reference_id,
-                        task_id=chunk.task_id,
-                    ).model_dump(),
-                )
-            )
-        if len(pending) >= batch_size:
-            # A large source still respects the configured provider batch size.
-            while len(pending) > batch_size:
-                remainder = pending[batch_size:]
-                del pending[batch_size:]
-                flush()
-                pending.extend(remainder)
-            flush()
-    flush()
-    with qdrant_errors():
-        point_count = client.count(collection, exact=True).count
-    if point_count != written:
-        raise ReferenceIndexError("reference point count differs after indexing")
-    manifest = IndexManifest(
-        preprocessing=PREPROCESSING,
-        **asdict(embedder.signature),
-        document_count=len(documents),
-        point_count=written,
+        count += len(points)
+    manifest = models.PointStruct(
+        id=MANIFEST_ID,
+        vector={},
+        payload={"kind": "manifest", **_index_identity(embedder.signature)},
     )
     with qdrant_errors():
-        client.upsert(
-            collection,
-            points=[
-                models.PointStruct(
-                    id=MANIFEST_ID,
-                    vector={},
-                    payload=manifest.model_dump(),
-                )
-            ],
-            wait=True,
+        client.upsert(collection, points=[manifest], wait=True)
+    return count
+
+
+def _entries(
+    documents: Sequence[ReferenceDocument],
+) -> Iterator[tuple[str, str, dict[str, object]]]:
+    """每份公版的全文、概述與各任務；依序為點 ID、向量正文與保存內容。"""
+    for document in documents:
+        source = _StoredSource(
+            source_file=document.source_file, source_utf8=document.source_utf8
         )
-    return written
+        identity = {"reference_id": document.reference_id}
+        yield (
+            document.reference_id,
+            document.document_text,
+            {"kind": "document", **identity, **source.model_dump()},
+        )
+        for chunk in document.chunks:
+            point_id = uuid5(NAMESPACE_URL, f"{document.reference_id}:{chunk.chunk_id}")
+            yield str(point_id), chunk.text, {"kind": chunk.kind, **identity}
+
+
+def _index_identity(signature: EmbeddingSignature) -> dict[str, object]:
+    return {"preprocessing": PREPROCESSING, **asdict(signature)}
+
+
+def _kinds(kinds: list[str]) -> models.Filter:
+    return models.Filter(
+        must=[models.FieldCondition(key="kind", match=models.MatchAny(any=kinds))]
+    )
+
+
+def _stored_document(record: models.Record) -> ReferenceDocument:
+    source = _StoredSource.model_validate(record.payload)
+    return build_reference(source.source_utf8, source_file=source.source_file)

@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import NAMESPACE_URL, uuid5
 
 from ocs_contract.models import OCSDocument, TaskGroup
 
 from caliburn.modules.occupation_reference.domain.cleaning import clean_document
+from caliburn.modules.occupation_reference.domain.errors import (
+    DuplicateReferenceVersionError,
+    InvalidReferenceSourceError,
+)
 
 PREPROCESSING = "ocs_clean_document_v1"
 
@@ -26,7 +31,6 @@ class SearchChunk:
     chunk_id: str
     kind: str
     text: str
-    task_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -44,12 +48,21 @@ class ReferenceDocument:
     def ocs_code(self) -> str:
         return self.source.ocs_profile.ocs_code
 
+    def task(self, task_id: str) -> TaskEntry | None:
+        return next((task for task in self.tasks if task.task_id == task_id), None)
+
+
+def require_one_version_per_code(documents: Sequence[ReferenceDocument]) -> None:
+    """同一職類只收一版，避免搜尋結果被重複來源占滿。"""
+    if len({document.ocs_code for document in documents}) != len(documents):
+        raise DuplicateReferenceVersionError("select one source per OCS code")
+
 
 def build_reference(source_utf8: str, *, source_file: str) -> ReferenceDocument:
     source = OCSDocument.model_validate_json(source_utf8)
     code = source.ocs_profile.ocs_code
     if not code.strip() or code == "Unknown":
-        raise ValueError("a public source must have an OCS code")
+        raise InvalidReferenceSourceError("a public source must have an OCS code")
     digest = hashlib.sha256(source_utf8.encode("utf-8")).hexdigest()
     reference_id = str(uuid5(NAMESPACE_URL, f"caliburn:ocs:{code}:{digest}"))
     cleaned = clean_document(source)
@@ -90,7 +103,7 @@ def build_reference(source_utf8: str, *, source_file: str) -> ReferenceDocument:
                 },
                 ensure_ascii=False,
             )
-            chunks.append(SearchChunk(task_id, "task", text, task_id))
+            chunks.append(SearchChunk(task_id, "task", text))
     return ReferenceDocument(
         reference_id,
         digest,

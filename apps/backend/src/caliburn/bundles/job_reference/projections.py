@@ -1,4 +1,4 @@
-"""模型結果沿模組規則清洗正文，定位原樣保留；HTTP 仍提供原始來源投影。"""
+"""把公版整理成模型看的結果：正文沿模組規則清洗，定位原樣保留。"""
 
 from pydantic import JsonValue
 
@@ -68,12 +68,9 @@ def project_reference(
         "notes": document.source.notes.model_dump(mode="json")
         if document.source.notes
         else {},
-        "catalog_scope": "all_parsed_task_groups",
     }
     return {
         **project_candidate(document, reference_id=reference_id),
-        "source_sha256": document.source_sha256,
-        "source_file": document.source_file,
         **clean_source_fields(content),
     }
 
@@ -111,7 +108,6 @@ def project_task(result: ReferenceTask, *, reference_id: str) -> dict[str, objec
     }
     return {
         "reference_id": reference_id,
-        "source_sha256": result.source_sha256,
         "task_id": entry.task_id,
         "unit_id": entry.unit_id,
         **clean_source_fields(content),

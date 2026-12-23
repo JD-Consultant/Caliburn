@@ -20,7 +20,6 @@ from caliburn.bundles.job_description.services import (
 )
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
-    REFERENCE_RUNNER,
     REFERENCE_SEARCH,
 )
 from caliburn.bundles.plan.services import PLAN_QUERIES, PLAN_UOW_FACTORY
@@ -85,16 +84,8 @@ from caliburn.modules.memory.infrastructure.persistence.unit_of_work import (
 )
 from caliburn.modules.memory.presentation.api.router import build_memory_router
 from caliburn.modules.model_references.persistence import SqlAlchemyModelReferences
-from caliburn.modules.occupation_reference.application.errors import (
-    ReferenceUnavailableError,
-)
-from caliburn.modules.occupation_reference.application.execution import SearchRunner
-from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.bootstrap import open_reference
 from caliburn.modules.occupation_reference.configuration import ReferenceConfiguration
-from caliburn.modules.occupation_reference.presentation.api.router import (
-    build_reference_router,
-)
 from caliburn.modules.plan.infrastructure.persistence.queries import (
     SqlAlchemyPlanQueries,
 )
@@ -136,8 +127,6 @@ def build_app(
     memory_uow_factory = partial(SqlAlchemyMemoryUnitOfWork, session_factory)
 
     agent_service: AgentService | None = None
-    reference_service: ReferenceSearch | None = None
-    reference_runner: SearchRunner | None = None
     workspace_deletion: WorkspaceDeletion | None = None
     completed_jd_turn_reader: CompletedTurnReader | None = None
 
@@ -155,16 +144,6 @@ def build_app(
             raise HTTPException(503, detail={"code": "workspace_deletion_unavailable"})
         await workspace_deletion.delete(workspace_id)
 
-    def get_reference_service() -> ReferenceSearch:
-        if reference_service is None:
-            raise ReferenceUnavailableError("reference resources are not started")
-        return reference_service
-
-    def get_reference_runner() -> SearchRunner:
-        if reference_runner is None:
-            raise ReferenceUnavailableError("reference resources are not started")
-        return reference_runner
-
     def get_agent_service() -> AgentService:
         if agent_service is None:
             raise HTTPException(503, detail={"code": "agent_unavailable"})
@@ -175,18 +154,13 @@ def build_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        nonlocal agent_service, reference_service, reference_runner, workspace_deletion
-        nonlocal completed_jd_turn_reader
+        nonlocal agent_service, workspace_deletion, completed_jd_turn_reader
         try:
             async with AsyncExitStack() as stack:
                 if pdf_renderer is not None:
                     stack.push_async_callback(pdf_renderer.aclose)
                 saver = None
                 memory_host = None
-                reference, runner = await stack.enter_async_context(
-                    open_reference(reference_configuration)
-                )
-                reference_service, reference_runner = reference, runner
                 checkpoint_connection = (
                     agent_configuration.checkpoint_conninfo
                     if agent_configuration is not None
@@ -198,6 +172,9 @@ def build_app(
                     )
                 if agent_configuration is not None:
                     assert saver is not None
+                    references = stack.enter_context(
+                        open_reference(reference_configuration)
+                    )
                     (
                         agent_service,
                         memory_host,
@@ -222,8 +199,7 @@ def build_app(
                             PLAN_QUERIES.bind(plan_queries),
                             PLAN_UOW_FACTORY.bind(plan_uow_factory),
                             REFERENCE_IDS.bind(model_references),
-                            REFERENCE_SEARCH.bind(reference),
-                            REFERENCE_RUNNER.bind(runner),
+                            REFERENCE_SEARCH.bind(references),
                         ),
                     )
                 workspace_deletion = WorkspaceDeletion(
@@ -237,8 +213,6 @@ def build_app(
                     yield
                 finally:
                     agent_service = None
-                    reference_service = None
-                    reference_runner = None
                     workspace_deletion = None
                     completed_jd_turn_reader = None
         finally:
@@ -263,9 +237,6 @@ def build_app(
         router = APIRouter()
 
         router.add_api_route("/health", health, tags=["system"])
-        router.include_router(
-            build_reference_router(get_reference_service, get_reference_runner)
-        )
         router.include_router(build_agent_router(get_agent_service))
         router.include_router(build_question_router(get_question_service))
         router.include_router(build_interview_router(interview_queries))

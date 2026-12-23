@@ -1,13 +1,10 @@
 """以真 PostgreSQL 驗證訪談兩表、範圍外鍵與所有權清除。"""
 
-from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from psycopg import Error as PostgresError
-from sqlalchemy import Engine, inspect, text
+from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
 from caliburn.modules.interview.application.recording import (
@@ -25,40 +22,6 @@ from caliburn.modules.interview.infrastructure.persistence.unit_of_work import (
     SqlAlchemyInterviewUnitOfWork,
 )
 from caliburn.shared.infrastructure.persistence.database import create_session_factory
-
-
-def test_interview_migration_roundtrip_matches_metadata(pg_engine: Engine) -> None:
-    backend = Path(__file__).resolve().parents[2]
-    config = Config(str(backend / "alembic.ini"))
-    with pg_engine.begin() as connection:
-        config.attributes["connection"] = connection
-        schema = inspect(connection)
-        assert {"interview_turns", "interview_messages"} <= set(
-            schema.get_table_names()
-        )
-        assert schema.get_pk_constraint("interview_turns")["constrained_columns"] == [
-            "workspace_id",
-            "turn_id",
-        ]
-        assert {
-            tuple(item["constrained_columns"]): (
-                item["referred_table"],
-                item["options"].get("ondelete"),
-            )
-            for item in schema.get_foreign_keys("interview_messages")
-        } == {
-            ("workspace_id", "turn_id"): ("interview_turns", "CASCADE"),
-            ("reply_to_message_id", "workspace_id", "turn_id"): (
-                "interview_messages",
-                None,
-            ),
-        }
-        command.downgrade(config, "0005_plans")
-        assert not {"interview_turns", "interview_messages"} & set(
-            inspect(connection).get_table_names()
-        )
-        command.upgrade(config, "head")
-        command.check(config)
 
 
 @pytest.mark.parametrize("foreign_workspace", [False, True])

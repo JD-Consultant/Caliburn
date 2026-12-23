@@ -14,9 +14,9 @@
 
 `max_result_characters` 可省略，預設 1,000,000，必須為正整數。完整 JSON 超量回 `read_limit_exceeded`，不截斷目錄或任務。配置只接受這一欄。
 
-後端啟動必須依[公版模組配置](../../modules/occupation_reference/README.md#明示配置與本機模型)設定 `CALIBURN_REBUILD_REFERENCE_CONFIG`，備妥相容索引與本機權重。公版資源隨後端生命週期管理；工具仍由 Bundle 配置獨立啟停。
+後端啟動必須依[公版模組配置](../../modules/occupation_reference/README.md#明示配置與本機模型)設定 `CALIBURN_REBUILD_REFERENCE_CONFIG`，備妥相容索引與本機權重。公版資源在 Agent 啟用時開啟、隨後端關閉；工具由 Bundle 配置獨立啟停。
 
-Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `ReferenceSearch`）、`REFERENCE_RUNNER`（公開 `SearchRunner`）及 `REFERENCE_IDS`（共用 `ModelReferences`）。Bundle 不建立模型、Qdrant client、worker 或短碼儲存。搜尋共用 Host 的有界執行席位；取消仍等待真正推論收束，資源關閉由 Host 負責。一般來源讀取及短碼操作在線程執行，不阻塞事件迴圈；讀取不載入 embedding 模型。
+Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（公版模組的應用層介面 `ReferenceSearch`）及 `REFERENCE_IDS`（共用 `ModelReferences`）。Bundle 直接呼叫應用層，不經 HTTP，也不建立模型、Qdrant client 或短碼儲存。搜尋、來源讀取及短碼操作都在背景執行緒執行，不阻塞其他使用者；讀取不載入 embedding 模型。
 
 `create_bundle` 提供名為 `job_reference` 的單一 Plugin，攜帶提示與兩個工具。搜尋另透過 Host 已綁定的 `INTERVIEW_QUERIES` 取得訪談。讀既有訪談只需要模組查詢服務。若要在搜尋時包含本輪新發話，需啟用 Interview 的保存 Plugin。
 
@@ -31,7 +31,7 @@ Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `Re
 
 模型回傳沿模組同一清洗規則整理正文，接合排版斷行、移除結構編號與重複前綴，保留原文、數字、限制及註號。職業分類 `category` 與工作態度 `attitudes` 可按需讀完整目錄。完整目錄與任務詳情皆含同份來源的 `notes`（先決條件與補充註解）。缺漏內容不補造，未知級別保留 null。
 
-搜尋候選以 `reference_id`、`ocs_code` 與任務／單元座標定位。來源雜湊 `source_sha256` 由完整目錄或任務詳情提供，來源檔名 `source_file` 由完整目錄提供。正文的 name／text 條目沿清洗規則呈現。模組仍保存原始 UTF-8，HTTP 維持其原始來源欄位投影。搜尋分數及檢索政策由模組／HTTP 提供。
+搜尋候選以 `reference_id`、`ocs_code` 與任務／單元座標定位，最相近的在前，不提供分數。正文的 name／text 條目沿清洗規則呈現。
 
 ## 短碼提交與來源回讀
 
@@ -43,16 +43,14 @@ Host 綁定 [services.py](services.py) 的 `REFERENCE_SEARCH`（模組公開 `Re
 
 搜尋批次取得本 Workspace 的公版短碼，提交完成後才將結果交給模型。Workspace 從可信 `ToolRuntime.state` 取得，模型不能指定。讀取先經共用服務解析短碼，再核對種類並呼叫公版模組；不接受 UUID 捷徑。格式不符（含其他種類前綴或 UUID）先回 `invalid_arguments`；格式合法的 `occupation_<n>` 若未知、跨 Workspace 或解析種類不符，才回 `invalid_reference`，提供核對／搜尋指引。
 
-公版模組與 HTTP 仍使用固定來源 UUID，來源全域共用；只有模型別名依 Workspace 保存。同一 Workspace 的相同來源維持同碼，取消不回收；停用 Bundle 不刪別名，Workspace 整份刪除由共用服務的資料表約束清理。文件內 `uN-tN` 任務座標與官方代碼不另外配號；來源失效不能以同名新版替代。
+公版模組使用固定來源 UUID，來源全域共用；只有模型別名依 Workspace 保存。同一 Workspace 的相同來源維持同碼，取消不回收；停用 Bundle 不刪別名，Workspace 整份刪除由共用服務的資料表約束清理。文件內 `uN-tN` 任務座標與官方代碼不另外配號；來源失效不能以同名新版替代。
 
 公版可直接查找及讀取，不提供選用、否認保存或業務取消接點；沒有 Bundle 自有 map、業務 State 或初始化 Hook。工具保留完整目錄與任務群組的查讀方式，模型定位使用共用短碼；模型可見契約由本 Bundle 的 Schema、說明及行為測試維護。
 
 ## 取消、恢復與失敗
 
-「唯讀」指不修改公版來源或員工業務資料；搜尋可能新建共用短碼。別名一旦提交，即使稍後取消或工具輸出超量，也不回收或把序號重新分配。Bundle 不保存選用狀態，也不負責撤回來源；搜尋取消的實際運算收束由公版 worker 處理。
+「唯讀」指不修改公版來源或員工業務資料；搜尋可能新建共用短碼。別名一旦提交，即使稍後取消或工具輸出超量，也不回收或把序號重新分配。Bundle 不保存選用狀態，也不負責撤回來源；取消時已開始的推論會在背景做完，結果不採用。
 
-已知輸入、來源、索引或依賴錯誤回安全的 `status/code/message/next_action`；未知錯誤沿正式失敗路徑傳遞，不能當空候選。工具結果沿 Agent 既有模型請求及 Checkpoint 保存。停用 Bundle 不影響公版 HTTP、來源或索引維護。
+已知輸入、來源、索引或依賴錯誤回安全的 `status/code/message/next_action`；未知錯誤沿正式失敗路徑傳遞，不能當空候選。工具結果沿 Agent 既有模型請求及 Checkpoint 保存。停用 Bundle 不影響公版來源或索引維護。
 
-部署改用無參數搜尋或精簡候選投影時，須在重啟前更新 Agent 配置的 `resume_version`。公版 HTTP 搜尋仍接收 `query`。
-
-只有成功搜尋的空 `references` 表示本次沒有候選。尚無員工內容時回 `no_employee_interview`。訪談合併後超過 12,000 字元時回 `reference_query_invalid`，模型可繼續訪談。字元範圍內仍受現有檢索模型的 token 容量限制。其他拒絕與工具輸出容量規則見 [errors.py](errors.py)。恢復沿用已保存的工具結果與既有短碼，未保存完成的呼叫沿 Agent 的重做規則處理。
+只有成功搜尋的空 `references` 表示本次沒有候選。尚無員工內容時回 `no_employee_interview`。訪談再長都會完整送去搜尋，長文字由 Occupation Reference 分段計算。其他拒絕與工具輸出容量規則見 [errors.py](errors.py)。恢復沿用已保存的工具結果與既有短碼，未保存完成的呼叫沿 Agent 的重做規則處理。

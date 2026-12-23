@@ -16,6 +16,7 @@ from caliburn.modules.job_description.domain.errors import (
     AttitudeNotFoundError,
     CitationNotFoundError,
     CitationTargetNotFoundError,
+    DuplicateCitationError,
     DuplicateIdentityError,
     DutyNotFoundError,
     InvalidCitationError,
@@ -148,7 +149,7 @@ class JobDescription(BaseAggregateRoot[UUID]):
                 raise InvalidCitationError("引用來源必須屬於此 Workspace")
             relation = (citation.target_kind, citation.target_id, citation.source)
             if citation.id in citation_ids or relation in citation_relations:
-                raise InvalidCitationError("引用身分或來源關係不可重複")
+                raise DuplicateCitationError("引用身分或來源關係不可重複")
             citation_ids.add(citation.id)
             citation_relations.add(relation)
         return self
@@ -247,7 +248,7 @@ class JobDescription(BaseAggregateRoot[UUID]):
             == (updated.target_kind, updated.target_id, updated.source)
             for other in self.citations
         ):
-            raise InvalidCitationError("核對後引用與既有來源重複")
+            raise DuplicateCitationError("核對後引用與既有來源重複")
         object.__setattr__(
             self,
             "citations",
@@ -878,23 +879,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
         object.__setattr__(self, "baseline_competency_level", validated_level)
 
         return True
-
-    @validate_call(config=ConfigDict(strict=True))
-    def set_job_title(self, *, job_title: str | None) -> None:
-        object.__setattr__(self, "job_title", job_title)
-
-    @validate_call(config=ConfigDict(strict=True))
-    def set_purpose(self, *, purpose: str | None) -> None:
-        object.__setattr__(self, "purpose", purpose)
-
-    @validate_call(config=ConfigDict(strict=True))
-    def set_baseline_competency_level(self, *, competency_level: int | None) -> None:
-        validated_level = (
-            CompetencyLevel(value=competency_level)
-            if competency_level is not None
-            else None
-        )
-        object.__setattr__(self, "baseline_competency_level", validated_level)
 
 
 def _require_new_id(identity: UUID, existing: Container[UUID]) -> None:

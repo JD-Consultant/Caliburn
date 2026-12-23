@@ -42,6 +42,7 @@ from caliburn.modules.workspace.infrastructure.persistence.unit_of_work import (
     SqlAlchemyWorkspaceUnitOfWork,
 )
 from caliburn.shared.infrastructure.persistence.database import create_session_factory
+from tests.integration.content_support import edit_purpose
 
 
 def _create(engine: Engine, workspace_id: UUID) -> tuple[UUID, int]:
@@ -389,7 +390,7 @@ def test_flushed_edit_and_restores_rollback_content_version_and_snapshot(
         current = uow.job_descriptions.get_for_update(
             workspace_id=jd_workspace_id, job_description_id=root.id
         )
-        current.job_description.set_purpose(purpose="已保存的後續編修")
+        edit_purpose(current.job_description, "已保存的後續編修")
         latest = uow.job_descriptions.save(current.job_description)
         uow.commit()
     before = _stored_rows(pg_engine)
@@ -441,7 +442,7 @@ def test_real_constraint_failure_after_snapshot_flush_restores_every_row(
             loaded = uow.job_descriptions.get_for_update(
                 workspace_id=jd_workspace_id, job_description_id=root.id
             )
-            loaded.job_description.set_purpose(purpose="將回滾")
+            edit_purpose(loaded.job_description, "將回滾")
             uow.job_descriptions.save(loaded.job_description)
             session.execute(text("INSERT INTO duties SELECT * FROM duties LIMIT 1"))
     assert _stored_rows(pg_engine) == before
@@ -489,7 +490,7 @@ def test_same_root_waits_before_loading_and_other_root_is_independent(
             loaded = first.job_descriptions.get_for_update(
                 workspace_id=jd_workspace_id, job_description_id=jd_id
             )
-            loaded.job_description.set_purpose(purpose="第一個提交")
+            edit_purpose(loaded.job_description, "第一個提交")
             assert first.job_descriptions.save(loaded.job_description) == 2
             future = pool.submit(waiting_writer)
             waiting_pid = pids.get(timeout=3)
@@ -519,7 +520,7 @@ def test_same_root_waits_before_loading_and_other_root_is_independent(
                 independent = other.job_descriptions.get_for_update(
                     workspace_id=other_workspace, job_description_id=other_id
                 )
-                independent.job_description.set_purpose(purpose="獨立提交")
+                edit_purpose(independent.job_description, "獨立提交")
                 other.job_descriptions.save(independent.job_description)
                 other.commit()
             first.commit()
@@ -609,7 +610,7 @@ def test_uow_rejects_a_second_save_including_noop(
             )
             root = loaded.job_description
             if first_operation == "edit":
-                root.set_purpose(purpose="第一筆保存")
+                edit_purpose(root, "第一筆保存")
             first = uow.job_descriptions.save(root)
         with pytest.raises(RuntimeError, match="一次"):
             uow.job_descriptions.save(root)

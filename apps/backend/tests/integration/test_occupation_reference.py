@@ -1,4 +1,4 @@
-"""Isolated real-Qdrant publication, search and failure behavior through HTTP."""
+"""Isolated real-Qdrant publication, search and failure behavior."""
 
 import os
 from collections.abc import Iterator
@@ -7,14 +7,13 @@ from urllib.parse import urlparse
 from uuid import uuid4
 
 import pytest
-from fastapi.testclient import TestClient
 from qdrant_client import QdrantClient
 
 from caliburn.modules.occupation_reference.application.errors import (
     ReferenceIndexError,
+    ReferenceNotFoundError,
     ReferenceProviderError,
 )
-from caliburn.modules.occupation_reference.application.models import Embedding
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
@@ -25,7 +24,6 @@ from tests.unit.modules.occupation_reference.source_support import (
     FixedLexical,
     source_document,
 )
-from tests.unit.modules.occupation_reference.test_http_queries import reference_app
 
 
 @pytest.fixture
@@ -67,25 +65,16 @@ def test_real_server_search_reads_and_immutable_publication(
         embedder,
         FixedLexical(),
     )
-    with TestClient(reference_app(service)) as http:
-        response = http.post("/occupation-references:search", json={"query": "網頁"})
-        assert response.status_code == 200, response.text
-        result = response.json()
-        assert result["retrieval_policy"]["candidate_count"] == 1
-        reference = result["references"][0]["reference"]
-        assert reference["reference_id"] == document.reference_id
-        assert len(reference["units"][0]["tasks"]) == 3
-        base = f"/occupation-references/{document.reference_id}"
-        assert http.get(base).json() == reference
-        assert len(http.get(base + "/tasks/u1-t1").json()["competency_blocks"]) == 2
-        assert http.get(base + "/tasks/u1-t3").status_code == 200
-        assert http.get(base + "/tasks/u1-t4").status_code == 404
+    assert service.search("網頁") == [document]
+    assert service.read_task(document.reference_id, "u1-t1").entry == document.tasks[0]
+    with pytest.raises(ReferenceNotFoundError):
+        service.read_task(document.reference_id, "u1-t4")
     with pytest.raises(ReferenceIndexError, match="new collection"):
         index_references(client, collection, [document], embedder)
     assert service.read(document.reference_id) == document
     wrong_model = replace(embedder.signature, revision="other-weights")
     with pytest.raises(ReferenceIndexError):
-        QdrantReferenceStore(client, collection, wrong_model).validate_index()
+        QdrantReferenceStore(client, collection, wrong_model).require_ready()
 
 
 def test_failed_real_server_build_remains_unpublished(
@@ -94,10 +83,10 @@ def test_failed_real_server_build_remains_unpublished(
     client, collection = database
 
     class FailingEmbedder(FixedEmbedder):
-        def embed_texts(self, texts: list[str]) -> list[Embedding]:
+        def embed(self, texts: list[str]) -> list[list[float]]:
             if self.batch_sizes:
                 raise ReferenceProviderError("injected model failure")
-            return super().embed_texts(texts)
+            return super().embed(texts)
 
     embedder = FailingEmbedder()
     with pytest.raises(ReferenceProviderError):
@@ -110,10 +99,8 @@ def test_failed_real_server_build_remains_unpublished(
         embedder,
         FixedLexical(),
     )
-    with TestClient(reference_app(service)) as http:
-        response = http.post("/occupation-references:search", json={"query": "網頁"})
-        assert response.status_code == 409
-        assert response.json()["detail"]["code"] == "reference_index_incompatible"
+    with pytest.raises(ReferenceIndexError):
+        service.search("網頁")
 
 
 def test_missing_real_collection_is_an_index_error(
@@ -126,5 +113,5 @@ def test_missing_real_collection_is_an_index_error(
         embedder,
         FixedLexical(),
     )
-    with TestClient(reference_app(service)) as http:
-        assert http.get(f"/occupation-references/{uuid4()}").status_code == 409
+    with pytest.raises(ReferenceIndexError):
+        service.read(str(uuid4()))

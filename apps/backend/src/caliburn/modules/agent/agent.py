@@ -18,7 +18,6 @@ from caliburn.modules.agent.completed_turns import previous_turn_snapshots
 from caliburn.modules.agent.infrastructure.openai.call_model import (
     ModelResponseError,
     classify_model_response,
-    has_legacy_tool_final,
     validate_response,
 )
 from caliburn.modules.agent.interrupts import ResumePoint
@@ -361,7 +360,7 @@ def _prepare_new_turn_input(
             )
         if has_pending_work(snapshot):
             raise AgentExecutionError("Cannot start a new turn while work is pending")
-    new_turn: AgentInput = {
+    return {
         "workspace_id": workspace_id,
         "turn_id": turn_id,
         "turn_input": input,
@@ -371,9 +370,6 @@ def _prepare_new_turn_input(
         "cancel_status": None,
         "turn_completed": False,
     }
-    if snapshot.values.get("tool_batch_status") is not None:
-        new_turn["tool_batch_status"] = None
-    return new_turn
 
 
 def _prepare_resume_input(
@@ -435,15 +431,7 @@ def completed_turn_id(snapshot: StateSnapshot) -> UUID | None:
     except ModelResponseError, ValueError:
         return None
     route = classify_model_response(cast(AgentState, snapshot.values))
-    if route == "finish":
-        return turn_id
-    if (
-        route == "tools"
-        and snapshot.values.get("tool_batch_status") == "succeeded"
-        and has_legacy_tool_final(response)
-    ):
-        return turn_id
-    return None
+    return turn_id if route == "finish" else None
 
 
 def has_pending_work(snapshot: StateSnapshot) -> bool:

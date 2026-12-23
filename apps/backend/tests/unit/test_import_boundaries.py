@@ -41,10 +41,9 @@ BACKEND_ROOT = Path(__file__).resolve().parents[2]
         ),
         pytest.param(
             "bundles/job_reference/tools.py",
-            "\nfrom caliburn.modules.occupation_reference.presentation.api "
-            "import projection\n",
+            "\nfrom caliburn.modules.occupation_reference.presentation import cli\n",
             "Job Reference Bundle uses public reference and plugin contracts BROKEN",
-            id="reference_bundle_http_projection",
+            id="reference_bundle_cli",
         ),
         pytest.param(
             "modules/occupation_reference/application/search.py",

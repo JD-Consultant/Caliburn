@@ -70,21 +70,6 @@ def classify_model_response(
     return "continue" if messages[-1].phase == "commentary" else "finish"
 
 
-def has_legacy_tool_final(response: Response) -> bool:
-    """舊版混合回覆只採用最後一則明確且唯一的最終訊息。"""
-    messages = [item for item in response.output if item.type == "message"]
-    if not messages:
-        return False
-    last = messages[-1]
-    return (
-        last.phase == "final_answer"
-        and last.role == "assistant"
-        and last.status == "completed"
-        and _has_content(last)
-        and all(item.phase == "commentary" for item in messages[:-1])
-    )
-
-
 logger = logging.getLogger(__name__)
 
 

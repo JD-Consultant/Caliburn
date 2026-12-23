@@ -28,7 +28,7 @@ Caliburn 的正式 Python 後端，與 [Web 前端](../frontend/README.md)共同
 - [模型定位](src/caliburn/modules/model_references/README.md)：各 Bundle 共用 Workspace 持久短碼；正式業務關聯仍為 UUID。
 - [Context Bundle](src/caliburn/bundles/context/README.md)：兩個獨立插件提供輪前換窗及原生壓縮；各能力 Plugin 透過固定服務集合提供窗口回呼，A／B1／B2 可使用原生壓縮。
 - [Agent](src/caliburn/modules/agent/README.md)：LangGraph 循環、原生 SDK／工具、官方 PostgreSQL Checkpoint 與逐工具恢復。
-- [Occupation Reference](src/caliburn/modules/occupation_reference/README.md)：公版 PDF 轉換、固定來源索引、本機模型搜尋及獨立 HTTP 回讀。
+- [Occupation Reference](src/caliburn/modules/occupation_reference/README.md)：公版 PDF 轉換、固定來源索引及本機模型搜尋，供 Agent 與維護 CLI 使用。
 - [Job Reference Bundle](src/caliburn/bundles/job_reference/README.md)：提供公版搜尋、來源／任務讀取兩個工具；直接查找，不另存選用狀態。
 - [Shared](src/caliburn/shared/README.md)：共用基底與技術機制。
 - [Host 應用程式](src/caliburn/host/app.py)組裝 HTTP 路由、能力模組與共用資源，並管理程序生命週期。
@@ -87,7 +87,7 @@ Agent 預設停用。要啟用時，將非秘密設定 [agent.example.json](agen
 
 目前包含 Workspace CRUD、JD 內容資源 CRUD／整份查詢／歷史／Diff／恢復、Plan 目前內容、Interview 原話查讀，以及 Agent 輪次受理、查讀、SSE、人工回答、故障恢復與整輪取消。Swagger 依業務能力分組；JD 的四個局部查詢、Plan 寫入及 Interview 保存／撤回只保留 Application。
 
-Occupation Reference 常設於 Host，提供三個獨立 HTTP 入口與 PDF／索引維護 CLI；`CALIBURN_REBUILD_REFERENCE_CONFIG` 明示配置，本機搜尋套件使用 `local-models` extra。啟動不載入權重、不建立索引；Agent 是否取得公版工具仍由 `job_reference` Plugin 選取決定。設定及限制見[公版模組](src/caliburn/modules/occupation_reference/README.md)。
+Occupation Reference 只供內部使用：Agent 直接呼叫應用層，管理者使用 PDF／索引維護 CLI，不提供 HTTP。`CALIBURN_REBUILD_REFERENCE_CONFIG` 明示配置，本機搜尋套件使用 `local-models` extra。啟動不載入權重、不建立索引；Agent 是否取得公版工具仍由 `job_reference` Plugin 選取決定。設定及限制見[公版模組](src/caliburn/modules/occupation_reference/README.md)。
 
 Memory 另提供目前及指定發布版的 Map、單項正文與來源查讀；Agent 停用仍可讀取。選取 `memory_consolidation` 及其必要 Plugin 後，Host 沿公開 coordinator factory 接入顧問完成後的整理通知與重啟恢復；替代 Bundle 可提供同一契約，不依模組名稱啟用。來源與固定引用沿 [Memory 模組](src/caliburn/modules/memory/README.md)，角色組裝、失敗及接續規則沿 [Memory Bundle](src/caliburn/bundles/memory/README.md)。
 

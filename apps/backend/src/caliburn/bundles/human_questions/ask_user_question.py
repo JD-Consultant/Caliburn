@@ -253,7 +253,10 @@ async def ask_user_question(
     ).model_dump_json(exclude_none=True)
 
 
+_UNSTORABLE = "文字有無法保存的特殊字元，拿掉後再送出。"
 _REPAIRS = {
+    "value_error": _UNSTORABLE,
+    "string_unicode": _UNSTORABLE,
     "duplicate_option_label": "同題 label 不可重複，請合併重複選項或改名。",
     "string_too_short": "文字不可為空，請補上內容。",
     "too_short": "請提供至少一題。",
@@ -297,11 +300,11 @@ def _question_validation_error(error: ValidationError | ValidationErrorV1) -> st
         if code == "duplicate_option_label":
             index = issue["ctx"]["index"]
             location += f"[{index}].label"
-        repair = _REPAIRS.get(code, "請依此欄位的格式修正後重新呼叫。")
+        repair = _REPAIRS.get(code, "格式不對，請照欄位說明填。")
         repairs.append(f"{location or 'questions'}：{repair}")
     if len(errors) > 5:
         repairs.append("另有欄位錯誤，請修正以上位置後重試。")
-    return "questions 無效：\n" + "\n".join(repairs)
+    return "questions 還不能送給員工，請改這幾處：\n" + "\n".join(repairs)
 
 
 def create_question_tool() -> StructuredTool:

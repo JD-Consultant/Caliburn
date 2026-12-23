@@ -196,26 +196,16 @@ def test_known_compaction_usage_does_not_fill_unknown_model_usage() -> None:
     assert turn["compactions"][0]["usage"]["total_tokens"] == 128020
 
 
-def test_mixed_step_text_becomes_turn_output_only_after_completion() -> None:
+def test_text_beside_tool_calls_is_not_the_turn_output() -> None:
     payload = response_payload([call(), message(text="已完成")])
     response = Response.model_validate({**payload, "usage": None})
     step = snapshot(1, response=response)
     pending = step._replace(next=("execute_tool",))
     waiting = pending._replace(interrupts=(Interrupt(value="請回答", id="question"),))
-    result = {"type": "function_call_output", "call_id": "call_alpha", "output": "ok"}
-    completed = step._replace(
-        values={
-            **step.values,
-            "turn_completed": True,
-            "tool_batch_status": "succeeded",
-            "model_request": {"input": [*response.output, result]},
-        }
-    )
     for current, running, expected_status in (
         (pending, True, "running"),
         (waiting, False, "waiting_for_input"),
         (pending, False, "interrupted"),
-        (completed, False, "completed"),
     ):
         turn = turn_view(
             workspace_id=WORKSPACE,
@@ -225,9 +215,7 @@ def test_mixed_step_text_becomes_turn_output_only_after_completion() -> None:
             running=running,
         )
         assert turn.status == expected_status
-        assert turn.output == ("已完成" if expected_status == "completed" else None)
+        assert turn.output is None
         (recorded_step,) = step_views([current], TURN)
         assert recorded_step.messages == ["已完成"]
-        assert recorded_step.tool_calls[0].status == (
-            "recorded" if expected_status == "completed" else "not_recorded"
-        )
+        assert recorded_step.tool_calls[0].status == "not_recorded"

@@ -49,7 +49,6 @@ from caliburn.shared.domain.text_editing.body_edits import (
     apply_body_diff,
     describe_body_change,
 )
-from caliburn.shared.domain.text_editing.errors import TextEditError
 
 _LIMITS = EditLimits(
     max_body_characters=2_000_000,
@@ -100,14 +99,14 @@ class _Sources:
         if additions & removals:
             raise ToolRejection(
                 "invalid_arguments",
-                "不能同時新增及移除同一來源。",
-                "只提交需要的單一方向。",
+                "同一個來源不能又增加又移除。",
+                "只留下增加或移除其中一個。",
             )
         if removals - prior:
             raise ToolRejection(
                 "reference_not_found",
-                "至少一個來源並非目前引用。",
-                "先讀取項目目前來源，再移除確切關係。",
+                "要移除的來源裡，有的本來就不在這一篇。",
+                "先讀這一篇現在有哪些來源，再照原樣填要移除的。",
             )
         effects: dict[str, object] = {}
         if added := additions - prior:
@@ -156,7 +155,7 @@ def _prepare(
                 raise ToolRejection(
                     "invalid_arguments",
                     f"interview_references 的 {ref} 不是訪談訊息。",
-                    "使用材料提供的 message_* ref，不要改前綴或傳 UUID。",
+                    "填看得到的訊息編號，照原樣填，例如 message_12。",
                 )
             source_keys[ref] = referenced.resource_id
     else:
@@ -170,7 +169,11 @@ def _prepare(
     effect: WriteEffect
     if isinstance(arguments, (CreateSituation, CreateUnderstanding)):
         if len(arguments.body) > _LIMITS.max_body_characters:
-            raise TextEditError("patch_limit_exceeded", "Initial body exceeds limit")
+            raise ToolRejection(
+                "patch_limit_exceeded",
+                "新的正文太長。",
+                "合併重複的說法，事實和條件都留著；還是太長，就照不同的事分成兩篇。",
+            )
         effect = "created"
         content = MemoryContent(
             title=arguments.title,

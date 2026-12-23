@@ -6,10 +6,11 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Literal, NotRequired, TypedDict
 
+from ...domain.content_rules import content_problems
 from .errors import ValidationError
 from .parsers import PDFPlumberParser
+from .source_coverage import check_source_coverage
 from .transformers.ocs_transformer import transform_document
-from .validators import OCSSchemaValidator
 from .writers.json_writer import write_document, write_text_atomically
 
 
@@ -70,12 +71,9 @@ def convert_file(
         candidate = transform_document(source)
         result["stage"] = "validate"
         # Typed schema and necessary content/relationship checks always apply.
-        validator = OCSSchemaValidator()
-        valid, errors = validator.validate(candidate)
-        source_valid, source_errors = validator.validate_source(source, candidate)
-        errors.extend(source_errors)
-        valid = valid and source_valid
-        if not valid:
+        errors = content_problems(candidate)
+        errors.extend(check_source_coverage(source, candidate)[1])
+        if errors:
             raise ValidationError("; ".join(errors))
         result["stage"] = "write"
         write_document(candidate, output_path)

@@ -16,6 +16,7 @@
 | 調整順序／分類或刪除 | [write_tools.py](write_tools.py)：`move_jd_item`、`delete_jd_item` |
 | 讀取投影與來源展開 | [projection.py](projection.py)、[citation_reading.py](citation_reading.py) |
 | 意圖轉換 | [writing.py](writing.py) |
+| 內容遭拒時給模型的原因與改法 | [content_rejections.py](content_rejections.py) |
 
 工具不接收 Workspace、JD UUID、Turn 或版本。範圍來自可信 `ToolRuntime`，既有項目透過共用 [model_references](../../modules/model_references/README.md) 的持久短碼定位，再核對種類、JD 歸屬及當前存在性。短碼不改寫正文。來源訊息短碼供訪談讀取，不能當成 JD 項目；Memory 新引用使用本輪固定發布版的精確標題，不造另一套 Memory 短碼。
 

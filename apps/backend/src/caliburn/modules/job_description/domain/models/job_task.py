@@ -13,9 +13,9 @@ from pydantic import (
 )
 
 from caliburn.modules.job_description.domain.errors import (
+    CapabilityNotLinkedError,
     DuplicateIdentityError,
     InvalidTaskOrderError,
-    InvalidTaskReferenceError,
     TaskOutcomeNotFoundError,
     TaskRequirementNotFoundError,
 )
@@ -222,7 +222,7 @@ class JobTask(BaseEntity[UUID]):
         self, *, knowledge_id: UUID, before_id: UUID | None
     ) -> bool:
         if knowledge_id not in self.knowledge_ids:
-            raise InvalidTaskReferenceError("指定知識不是此任務的有效引用")
+            raise CapabilityNotLinkedError("指定知識不是此任務的有效引用")
         ordered = _move_before(self.knowledge_ids, knowledge_id, before_id)
         if ordered == self.knowledge_ids:
             return False
@@ -231,7 +231,7 @@ class JobTask(BaseEntity[UUID]):
 
     def _move_skill_reference(self, *, skill_id: UUID, before_id: UUID | None) -> bool:
         if skill_id not in self.skill_ids:
-            raise InvalidTaskReferenceError("指定技能不是此任務的有效引用")
+            raise CapabilityNotLinkedError("指定技能不是此任務的有效引用")
         ordered = _move_before(self.skill_ids, skill_id, before_id)
         if ordered == self.skill_ids:
             return False

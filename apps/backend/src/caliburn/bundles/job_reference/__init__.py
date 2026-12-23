@@ -10,7 +10,6 @@ from caliburn.bundles.job_reference.instructions import (
 )
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
-    REFERENCE_RUNNER,
     REFERENCE_SEARCH,
 )
 from caliburn.bundles.job_reference.tools import create_reference_tools
@@ -35,7 +34,6 @@ def create_bundle(config: Mapping[str, object]) -> AgentBundle:
                 required_services=(
                     INTERVIEW_QUERIES,
                     REFERENCE_SEARCH,
-                    REFERENCE_RUNNER,
                     REFERENCE_IDS,
                 ),
             ),

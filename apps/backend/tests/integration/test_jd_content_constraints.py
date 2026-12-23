@@ -1,11 +1,8 @@
-"""有資料的正式 migration 升降版與內容關係約束，獨立於保存用例。"""
+"""JD 內容關係的資料庫約束，獨立於保存用例。"""
 
-from pathlib import Path
 from uuid import UUID
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
@@ -17,55 +14,9 @@ from caliburn.modules.job_description.infrastructure.persistence.errors import (
 )
 from tests.integration.content_scenarios import (
     D1,
-    JD,
     T1,
 )
 from tests.integration.content_support import content_rows, seed_root
-
-
-@pytest.mark.parametrize("table", ["duties", "job_tasks", "knowledge", "skills"])
-def test_name_length_migration_preserves_data_and_updates_the_limit(
-    pg_engine: Engine, jd_workspace_id: UUID, table: str
-) -> None:
-    """舊限制拒絕255；升級保留資料，允許255並拒絕256字元；換結構前有資料就停止。"""
-    backend = Path(__file__).resolve().parents[2]
-    config = Config(str(backend / "alembic.ini"))
-    with pg_engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.downgrade(config, "0003_workspace_deletion")
-    with pg_engine.begin() as connection:
-        connection.execute(
-            text("INSERT INTO job_descriptions (id, workspace_id) VALUES (:jd, :ws)"),
-            {"jd": JD, "ws": jd_workspace_id},
-        )
-        connection.execute(
-            text(
-                f"INSERT INTO {table} (id, job_description_id, name, position) "
-                "VALUES (:id, :jd, '原名稱', 0)"
-            ),
-            {"id": T1, "jd": JD},
-        )
-    before = content_rows(pg_engine, tables=(table,))
-    statement = text(f"UPDATE {table} SET name=:name")
-    name = "😀" * 255
-    with pytest.raises(IntegrityError), pg_engine.begin() as connection:
-        connection.execute(statement, {"name": name})
-    with pg_engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.upgrade(config, "0009_jd_citations")
-    assert content_rows(pg_engine, tables=(table,)) == before
-    with pg_engine.begin() as connection:
-        connection.execute(statement, {"name": name})
-    after = content_rows(pg_engine, tables=(table,))
-    with pytest.raises(IntegrityError), pg_engine.begin() as connection:
-        connection.execute(statement, {"name": name + "界"})
-    with (
-        pytest.raises(RuntimeError, match="資料庫已有職務說明書"),
-        pg_engine.begin() as connection,
-    ):
-        config.attributes["connection"] = connection
-        command.upgrade(config, "head")
-    assert content_rows(pg_engine, tables=(table,)) == after
 
 
 @pytest.mark.parametrize(

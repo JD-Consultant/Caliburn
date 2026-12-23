@@ -609,22 +609,6 @@ details > summary:hover {
   }
 }
 
-/* The way back to the newest message, floating just above whatever the dock currently holds. */
-.composer-dock > .jump-latest {
-  position: absolute;
-  inset-block-end: calc(100% + 12px);
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  inline-size: 36px;
-  block-size: 36px;
-  border: 1px solid var(--cb-border);
-  background: var(--cb-surface);
-  color: var(--cb-text);
-  box-shadow: var(--cb-shadow-md);
-}
-.composer-dock > .jump-latest:hover {
-  background: var(--cb-canvas);
-}
 .composer-dock {
   position: sticky;
   inset-block-end: 0;

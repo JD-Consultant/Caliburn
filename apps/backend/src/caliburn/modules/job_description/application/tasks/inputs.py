@@ -7,7 +7,7 @@ from pydantic import PositiveInt, model_validator
 
 from caliburn.modules.job_description.application.citation_inputs import CitationChange
 from caliburn.modules.job_description.application.errors import (
-    InvalidJobDescriptionInputError,
+    ConflictingTaskChangesError,
 )
 from caliburn.modules.job_description.application.history_types import CorrelationId
 from caliburn.modules.job_description.application.input_text import StorableText
@@ -204,7 +204,5 @@ class UpdateTaskInput(BaseDTO):
                 or (operation == "unlink" and previous.intersection({"link", "move"}))
                 or (operation in {"link", "move"} and "unlink" in previous)
             ):
-                raise InvalidJobDescriptionInputError(
-                    "同一目標的修改不可重複或互相矛盾"
-                )
+                raise ConflictingTaskChangesError("同一目標的修改不可重複或互相矛盾")
             previous.add(operation)

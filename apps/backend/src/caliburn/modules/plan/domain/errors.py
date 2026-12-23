@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from caliburn.shared.domain.text_editing.errors import TextEditReason
+
 type BodyEditErrorCode = Literal[
     "invalid_patch",
     "patch_context_not_found",
@@ -23,14 +25,18 @@ class BodyEditError(ValueError):
     def __init__(
         self,
         code: BodyEditErrorCode,
-        message: str,
+        reason: TextEditReason,
         *,
         hunk_number: int | None = None,
+        source_line_number: int | None = None,
         candidates: tuple[BodyMatch, ...] = (),
     ) -> None:
-        super().__init__(message)
+        super().__init__(reason)
         self.code = code
+        self.reason: TextEditReason = reason
         self.hunk_number = hunk_number
+        # 段內第幾行原文；新增行不算。
+        self.source_line_number = source_line_number
         self.candidates = candidates
 
 

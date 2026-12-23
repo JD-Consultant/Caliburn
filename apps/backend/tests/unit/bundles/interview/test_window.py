@@ -193,7 +193,7 @@ def test_input_callback_preserves_native_input_and_projects_only_enabled_metadat
                 "data_kind": "interview_navigation",
                 "first_ref": "message_41",
                 "last_ref": "message_2",
-                "scope": "目前有效訪談，含本輪已保存原話；空集合兩端為 null。",
+                "scope": "目前可以讀的訪談範圍，包含這一輪；兩個都是 null 表示沒有。",
             }
         )
     assert projected == expected

@@ -58,7 +58,7 @@ pnpm check
 
 ## 公版能力
 
-公版解析、索引、搜尋及回讀由 `occupation_reference` 管理，HTTP 與 Agent 工具共用能力。`packages/ocs-contract`、`packages/indexer-contract` 是正式依賴。來源、權重及索引不隨 Git 或 wheel 交付，維護命令沿[公版操作](docs/operations/rag.md)。
+公版解析、索引、搜尋及回讀由 `occupation_reference` 管理；Agent 直接呼叫它的應用層，管理者使用維護 CLI，沒有 HTTP 入口。`packages/ocs-contract` 是正式依賴。來源、權重及索引不隨 Git 或 wheel 交付，維護命令沿[公版操作](docs/operations/rag.md)。
 
 ## 變更範圍與審查
 

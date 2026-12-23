@@ -164,34 +164,6 @@ def test_describe_changes_uses_stable_ids_and_preserves_stamp_only_changes() -> 
         describe_changes(baseline, WorkMemory.create(workspace_id=uuid4()))
 
 
-def test_reset_restores_baseline_stamps_and_rejects_wrong_head() -> None:
-    memory = WorkMemory.create(workspace_id=uuid4())
-    item_id = memory.create_situation(content=content("情境"))
-    first = publish(memory, uuid4())
-    baseline = publish(memory, uuid4())
-    assert not memory.reset_to_published(baseline)
-    assert memory.version == baseline.version
-    memory.revise_situation(
-        item_id=item_id, content=content("情境", "失敗稿"), interview_message_ids=()
-    )
-    revised_version = memory.version
-    before = memory.model_dump()
-    for invalid in (
-        None,
-        first,
-        publish(WorkMemory.create(workspace_id=uuid4()), uuid4()),
-    ):
-        with pytest.raises(InvalidMemorySnapshotError):
-            memory.reset_to_published(invalid)
-        assert memory.model_dump() == before
-
-    assert memory.reset_to_published(baseline)
-    assert memory.version == revised_version + 1
-    assert describe_changes(baseline, memory) == ()
-    assert memory.get_situation(item_id=item_id).changed_version == 1
-    assert memory.published_version == baseline.version
-
-
 def test_analysis_begin_and_discard_restore_baseline_once() -> None:
     memory = WorkMemory.create(workspace_id=uuid4())
     item_id = memory.create_situation(content=content("情境"))

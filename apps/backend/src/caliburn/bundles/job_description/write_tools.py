@@ -16,6 +16,10 @@ from pydantic.v1 import ValidationError as ValidationErrorV1
 
 from caliburn.bundles.job_description import write_inputs as wire
 from caliburn.bundles.job_description import writing
+from caliburn.bundles.job_description.content_rejections import (
+    CONTENT_REJECTIONS,
+    describe_content_rejection,
+)
 from caliburn.bundles.job_description.descriptions import (
     COMPETENCY_LEVEL_FIELD,
     CREATE_JD_ITEM_DESCRIPTION,
@@ -25,6 +29,7 @@ from caliburn.bundles.job_description.descriptions import (
     MOVE_BEFORE_FIELD,
     MOVE_CONTENT_FIELD,
     MOVE_JD_ITEM_DESCRIPTION,
+    NEW_ITEM_FIELD,
     OUTCOMES_FIELD,
     PARENT_DUTY_FIELD,
     REQUIREMENTS_FIELD,
@@ -81,31 +86,6 @@ def _rejection(code: str, message: str, next_action: str) -> str:
     )
 
 
-_INVALID_INPUT = (
-    domain.InvalidCitationError,
-    application.InvalidJobDescriptionInputError,
-    domain.InvalidTextError,
-    domain.InvalidCompetencyLevelError,
-    domain.InvalidNameError,
-    domain.InvalidTaskOrderError,
-    domain.InvalidDefinitionOrderError,
-    domain.InvalidJobDescriptionRecordOrderError,
-)
-_INVALID_TARGET = (
-    application.InvalidTaskReferenceError,
-    application.JobDescriptionNotFoundError,
-    application.TaskNotFoundError,
-    application.DutyNotFoundError,
-    application.KnowledgeNotFoundError,
-    application.SkillNotFoundError,
-    domain.InvalidTaskReferenceError,
-    domain.TaskOutcomeNotFoundError,
-    domain.TaskRequirementNotFoundError,
-    domain.AttitudeNotFoundError,
-    domain.SupplementaryNoteNotFoundError,
-)
-
-
 async def _execute(
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
     *,
@@ -121,8 +101,8 @@ async def _execute(
         raise ToolException(
             _rejection(
                 "source_not_available",
-                "尚未提供可供修改的 JD。",
-                "先呼叫 read_jd 讀取目前 JD。",
+                "這一輪還沒讀到 JD，不能修改。",
+                "先用 read_jd 讀取，再修改。",
             )
         )
     workspace_id = runtime.state["workspace_id"]
@@ -195,8 +175,8 @@ async def _execute(
         raise ToolException(
             _rejection(
                 "target_stale",
-                "JD 已變動或本次並行修改遭拒絕。",
-                "呼叫 read_jd 重新讀取，再依目前內容決定修改。",
+                "JD 在你讀過之後變了，這次沒有寫入。",
+                "用 read_jd 重讀，再照現在的內容決定怎麼改。",
             )
         ) from error
     except (
@@ -206,25 +186,30 @@ async def _execute(
         raise ToolException(
             _rejection(
                 "name_conflict",
-                "同種類已有相同名稱。",
-                "讀取 JD 核對既有項目；修改既有項目或選擇正確名稱。",
+                "同一種項目已經有這個名稱。",
+                (
+                    "看 JD 導覽找出那一項：是同一件事，就修改或連結它；是不同"
+                    "的事，換一個分得出來的名稱。"
+                ),
             )
         ) from error
     except application.InvalidCitationSourceError as error:
         raise ToolException(
             _rejection(
                 "source_not_available",
-                "來源不在本輪可引用的有效範圍。",
-                "核對已讀訪談短碼或本輪固定 Memory 的完整標題；"
-                "不要改用未讀或無關來源。",
+                "這個來源現在不能引用。",
+                (
+                    "核對訊息編號，或工作記憶的完整標題；還是不行，就換另一個"
+                    "直接支持這筆內容、而且讀過的來源。"
+                ),
             )
         ) from error
     except application.CitationNotFoundError as error:
         raise ToolException(
             _rejection(
                 "target_not_found",
-                "引用不屬於此目標。",
-                "讀取此目標的引用並使用提供的 citation_ref。",
+                "這筆引用不是這個項目的。",
+                ("用 read_jd 讀這個項目，從它的 supporting_sources 選引用編號。"),
             )
         ) from error
     except ModelReferenceError as error:
@@ -232,15 +217,17 @@ async def _execute(
         if locations is None:
             raise
         next_action = (
-            "核對已讀訪談或本輪原話提供的 ref，原樣填入 message_ref；"
-            "沒有可用來源時先釐清，不猜碼或引用無關材料。"
+            (
+                "從看得到的訪談訊息找編號，照原樣填入 message_ref；找不到"
+                "支持的原話，就先問員工。"
+            )
             if any(location.endswith(".message_ref") for location in locations)
-            else "呼叫 read_jd map 取得目前 JD 短碼，再核對目標與所屬範圍。"
+            else "用 read_jd（view 填 map）取得現在的短碼，再照原樣填。"
         )
         raise ToolException(
             _rejection(
                 "target_not_found",
-                f"{'、'.join(locations)} 的短碼 {error.reference} 在此職務檔案不可用。",
+                f"{'、'.join(locations)}：找不到短碼 {error.reference}。",
                 next_action,
             )
         ) from error
@@ -251,49 +238,27 @@ async def _execute(
         raise ToolException(
             _rejection(
                 "target_not_found",
-                f"短碼 {error.reference} 種類不適用此操作；"
-                f"此碼出現於 {'、'.join(locations)}。",
-                "呼叫 read_jd map，使用其中種類為 "
-                f"{'、'.join(error.allowed_kinds)} 的短碼。",
-            )
-        ) from error
-    except _INVALID_TARGET as error:
-        raise ToolException(
-            _rejection(
-                "target_not_found",
-                "指定短碼、種類或所屬範圍不適用此操作。",
-                "讀取 JD 並使用其中的目標及同集合定位；不要猜碼或使用 UUID。",
+                f"{'、'.join(locations)}：短碼 {error.reference} 的種類不對。",
+                f"這裡要填 {'、'.join(error.allowed_kinds)} 的短碼；"
+                "用 read_jd（view 填 map）找出來，照原樣填。",
             )
         ) from error
     except writing.RevisionFieldError as error:
         if error.reason == "unsupported_field":
-            message = f"{error.location}：欄位 {error.field} 不適用此目標。"
+            message = f"{error.location}：這個項目沒有 {error.field} 欄位。"
             next_action = (
-                f"此目標的欄位為 {'、'.join(error.allowed_fields)}；"
-                "set_field 設定文字，clear_field 只清空工具允許的可空欄位。"
+                f"這個項目能改的欄位是 {'、'.join(error.allowed_fields)}；"
+                "改文字用 set_field；clear_field 只能清空態度的說明。"
             )
         else:
-            message = f"{error.location}：欄位 {error.field} 重複修改。"
-            next_action = "同一欄位只能修改一次；保留一個設定或清空動作後再送出。"
+            message = f"{error.location}：{error.field} 在同一次改了兩遍。"
+            next_action = "同一次只能改這個欄位一次；留下要的那個修改，再送出。"
         raise ToolException(
             _rejection("invalid_arguments", message, next_action)
         ) from error
-    except domain.InvalidNameError as error:
-        raise ToolException(
-            _rejection(
-                "invalid_arguments",
-                "條目名稱不符合長度規則。",
-                "名稱去除頭尾空白後須有內容，且不可超過 255 字元；縮短名稱後再送出。",
-            )
-        ) from error
-    except _INVALID_INPUT as error:
-        raise ToolException(
-            _rejection(
-                "invalid_arguments",
-                "本次修改不符合欄位、排序或組合規則。",
-                "核對適用欄位、必要文字及同集合錨點；同欄或同一目標不可重複或矛盾修改。",
-            )
-        ) from error
+    except CONTENT_REJECTIONS as error:
+        code, message, next_action = describe_content_rejection(error)
+        raise ToolException(_rejection(code, message, next_action)) from error
 
     # 映射與業務是不同交易。此處失敗必須向外傳遞；重入可重用已保存 Task 結果。
     targets = tuple(
@@ -413,7 +378,8 @@ async def create_jd_task(
 
 
 async def create_jd_item(
-    item: wire.NewItem, runtime: ToolRuntime[AgentContext, JobDescriptionToolState]
+    item: Annotated[wire.NewItem, Field(description=NEW_ITEM_FIELD)],
+    runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> Command[object]:
     """依 kind 建立職責、能力、態度或說明與補充事項。"""
     return await _execute(
@@ -520,6 +486,7 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
         and detail["loc"]
         and detail["loc"][-1] in ("action", "kind")
     }
+    problems: list[str] = []
     for detail in details:
         location = tuple(detail["loc"])
         if detail["type"] != "value_error" or any(
@@ -532,13 +499,16 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
                 path += f"[{part}]"
             elif part.isidentifier() and part[:1].islower():
                 path += ("." if path else "") + part
-        if path:
-            return _rejection(
-                "invalid_arguments",
-                f"{path}：{detail['msg'].removeprefix('Value error, ')}",
-                "修正指出的欄位後再送出；其餘內容保持原意。",
-            )
-    message = "工具參數不符合格式。"
+        problem = f"{path}：{detail['msg'].removeprefix('Value error, ')}"
+        if path and problem not in problems:
+            problems.append(problem)
+    if problems:
+        return _rejection(
+            "invalid_arguments",
+            "；".join(problems) + "。",
+            "只改列出的欄位再送出，其他內容不變。",
+        )
+    message = "參數格式不對。"
     if details and details[0]["type"] not in ("extra_forbidden", "value_error.extra"):
         location = details[0]["loc"]
         if location and isinstance(location[0], str):
@@ -547,12 +517,11 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
                 if not isinstance(part, int):
                     break
                 path += f"[{part}]"
-            message = f"{path} 不符合工具參數格式。"
+            message = f"{path} 的格式不對。"
     return _rejection(
         "invalid_arguments",
         message,
-        "依工具欄位傳入明確種類與內容；"
-        "定位使用 JD 短碼，不填 UUID、職務檔案代號或版本。",
+        ("照欄位說明填：先選 kind 或 action，再填它需要的欄位；項目用 JD 的短碼。"),
     )
 
 

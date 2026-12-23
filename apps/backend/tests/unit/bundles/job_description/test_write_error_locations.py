@@ -15,7 +15,7 @@ from tests.unit.bundles.job_description.test_write_tools import Harness, payload
         (
             [{"action": "set_field", "field": "text", "value": "PRIVATE"}],
             "changes[0].field",
-            "不適用",
+            "沒有",
         ),
         (
             [
@@ -23,7 +23,7 @@ from tests.unit.bundles.job_description.test_write_tools import Harness, payload
                 {"action": "clear_field", "field": "description"},
             ],
             "changes[1].field",
-            "重複",
+            "改了兩遍",
         ),
     ],
 )
@@ -42,7 +42,7 @@ def test_revision_field_rejection_is_located_and_repairable(
     )
     assert rejected["code"] == "invalid_arguments"
     assert location in rejected["message"] and reason in rejected["message"]
-    if reason == "不適用":
+    if reason == "沒有":
         assert "name" in rejected["next_action"]
         assert "description" in rejected["next_action"]
     assert "PRIVATE" not in json.dumps(rejected)

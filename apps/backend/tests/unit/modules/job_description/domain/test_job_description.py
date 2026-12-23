@@ -1,7 +1,6 @@
 """驗證 JD 根的局部修改、身分與失敗效果。"""
 
 from collections.abc import Callable
-from typing import cast
 from uuid import UUID
 
 import pytest
@@ -99,14 +98,6 @@ def test_late_invalid_detail_preserves_all_existing_fields(invalid_field: str) -
     assert jd.model_dump() == before
 
 
-PROFILE_SETTERS: tuple[
-    tuple[str, Callable[[JobDescription, str | None], object]], ...
-] = (
-    ("job_title", lambda jd, value: jd.set_job_title(job_title=value)),
-    ("purpose", lambda jd, value: jd.set_purpose(purpose=value)),
-)
-
-
 def test_empty_job_description_requires_workspace_ownership() -> None:
     """空 JD 可以尚未填寫內容，但必須明示 Workspace 歸屬。"""
     with pytest.raises(ValidationError):
@@ -118,74 +109,6 @@ def test_empty_job_description_requires_workspace_ownership() -> None:
     assert jd.workspace_id == WORKSPACE_ID
     assert (jd.job_title, jd.purpose) == (None, None)
     assert jd.baseline_competency_level is None
-
-
-@pytest.mark.parametrize(("field", "set_profile"), PROFILE_SETTERS)
-def test_profile_edit_updates_the_same_instance(
-    field: str, set_profile: Callable[[JobDescription, str | None], object]
-) -> None:
-    """各基本欄位原地設定及清空，保留其他內容與身分。"""
-    jd = JobDescription(
-        id=JD_ID,
-        workspace_id=WORKSPACE_ID,
-        job_title="分析師",
-        purpose="改善工作",
-        baseline_competency_level=CompetencyLevel(value=3),
-    )
-    reference = jd
-    before = jd.model_dump()
-    original_hash = hash(jd)
-
-    assert set_profile(jd, " 原文\n ") is None
-    assert reference.model_dump() == before | {field: " 原文\n "}
-    assert set_profile(jd, None) is None
-    assert reference.model_dump() == before | {field: None}
-    assert hash(jd) == original_hash
-
-
-@pytest.mark.parametrize(("field", "set_profile"), PROFILE_SETTERS)
-def test_invalid_profile_type_preserves_existing_content(
-    field: str, set_profile: Callable[[JobDescription, str | None], object]
-) -> None:
-    """錯誤文字型別不會覆寫已有的基本資料或其他欄位。"""
-    jd = JobDescription.model_validate(
-        {"id": JD_ID, "workspace_id": WORKSPACE_ID, field: "既有內容"}
-    )
-    before = jd.model_dump()
-
-    with pytest.raises(ValidationError):
-        set_profile(jd, cast(str, 123))
-
-    assert jd.model_dump() == before
-
-
-def test_baseline_is_set_and_cleared_without_changing_profile() -> None:
-    """基準級別原地設定及清空，不改寫基本資料。"""
-    jd = JobDescription(id=JD_ID, workspace_id=WORKSPACE_ID, purpose="建立 JD")
-    set_level: Callable[..., object] = jd.set_baseline_competency_level
-    reference = jd
-
-    assert set_level(competency_level=6) is None
-    assert reference.baseline_competency_level == CompetencyLevel(value=6)
-    assert set_level(competency_level=None) is None
-    assert reference.baseline_competency_level is None
-    assert reference.purpose == "建立 JD"
-
-
-@pytest.mark.parametrize("value", [True, "4", 4.0])
-def test_invalid_baseline_type_preserves_existing_level(value: object) -> None:
-    """不轉換布林、字串或浮點數；拒絕後原領域值不變。"""
-    jd = JobDescription(
-        id=JD_ID,
-        workspace_id=WORKSPACE_ID,
-        baseline_competency_level=CompetencyLevel(value=3),
-    )
-    before = jd.model_dump()
-
-    with pytest.raises(ValidationError):
-        jd.set_baseline_competency_level(competency_level=cast(int, value))
-
-    assert jd.model_dump() == before
 
 
 @pytest.mark.parametrize("value", [0, 7])

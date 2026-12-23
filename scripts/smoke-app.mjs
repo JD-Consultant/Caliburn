@@ -32,7 +32,7 @@ assert.equal((await request("/api/nonexistent")).status, 404);
 assert.equal((await request("/assets/missing.js")).status, 404);
 const contract = await request("/api/openapi.json");
 assert.equal(contract.status, 200);
-assert.ok((await contract.json()).paths["/occupation-references:search"]);
+assert.ok((await contract.json()).paths["/workspaces"]);
 
 const created = await request("/api/workspaces", {
   method: "POST",

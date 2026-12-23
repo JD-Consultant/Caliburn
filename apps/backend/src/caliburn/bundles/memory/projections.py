@@ -27,8 +27,8 @@ class ToolRejection(ValueError):
 def source_unavailable() -> ToolRejection:
     return ToolRejection(
         "source_not_available",
-        "至少一個來源無法在固定範圍完整取得。",
-        "核對 message_* 引用或情境標題；範圍與保存問題由 App 處理。",
+        "至少有一個來源讀不到。",
+        ("核對訊息編號或情境標題，照原樣填；還是讀不到的來源，不要引用。"),
     )
 
 
@@ -40,8 +40,8 @@ def select_item(
             return item
     raise ToolRejection(
         "target_not_found",
-        "目前可見導覽中沒有這個精確標題。",
-        "重讀相應導覽，再選 target_title。",
+        "導覽裡沒有這個標題。",
+        "重讀同一層的導覽，照導覽的標題原樣填入 target_title。",
     )
 
 
@@ -139,7 +139,8 @@ def handoff_changes(
             else "modified",
             "target_title": item.content.title,
             "affected_understanding_titles": sorted(affected),
-            "diff": difference or "曾修改後改回，目前淨文字與來源相同，仍需判斷。",
+            "diff": difference
+            or ("改過又改回來，現在的文字和來源跟原本相同；仍要檢查用到它的工作理解。"),
         }
         if (
             before is not None

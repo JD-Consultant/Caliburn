@@ -14,7 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from caliburn.migrate import migration_config
-from caliburn.modules.occupation_reference.bootstrap import open_reference_resources
+from caliburn.modules.occupation_reference.bootstrap import require_ready_index
 from caliburn.modules.occupation_reference.configuration import (
     load_reference_configuration,
 )
@@ -78,8 +78,7 @@ def reference_status(config_path: str | None) -> ResourceStatus:
     except OSError, ValidationError:
         return {"status": "invalid_configuration"}
     try:
-        with open_reference_resources(configuration) as resources:
-            resources.search.store.validate_index()
+        require_ready_index(configuration)
         return {"status": "ready"}
     except Exception:
         return {"status": "unavailable"}

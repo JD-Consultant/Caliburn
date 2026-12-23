@@ -44,12 +44,20 @@ class InvalidTaskReferenceError(Exception):
     """Task 的分類或引用不存在、種類錯誤，或不屬指定 JD。"""
 
 
+class CapabilityNotLinkedError(InvalidTaskReferenceError):
+    """要排序的 Knowledge 或 Skill 沒有連到此 Task。"""
+
+
 class JobDescriptionNameConflictError(Exception):
     """同 JD 同種類已有相同 Domain 名稱比較鍵。"""
 
 
 class InvalidJobDescriptionInputError(Exception):
     """輸入文字無法表示為 PostgreSQL UTF-8 Text，未靜默改寫。"""
+
+
+class ConflictingTaskChangesError(InvalidJobDescriptionInputError):
+    """同一次修改對同一目標重複或互相矛盾。"""
 
 
 class JobDescriptionConcurrencyError(Exception):

@@ -43,16 +43,16 @@ def apply_body_diff(
     """Return revised body; never perform filesystem or persistence operations."""
     _require_storable_text(body)
     if len(body) > limits.max_body_characters:
-        raise TextEditError("patch_limit_exceeded", "Body exceeds the edit limit")
+        raise TextEditError("patch_limit_exceeded", "body_too_long")
     if len(diff) > limits.max_patch_characters:
-        raise TextEditError("patch_limit_exceeded", "Patch exceeds the edit limit")
+        raise TextEditError("patch_limit_exceeded", "patch_too_long")
     _require_storable_text(diff)
     try:
         hunks = parse_body_diff(diff)
     except V4ASyntaxError as error:
-        raise TextEditError("invalid_patch", str(error)) from error
+        raise TextEditError("invalid_patch", error.reason) from error
     if len(hunks) > limits.max_hunks:
-        raise TextEditError("patch_limit_exceeded", "Patch exceeds the hunk limit")
+        raise TextEditError("patch_limit_exceeded", "too_many_hunks")
     # Only LF/CRLF are line separators. Other Unicode separators are source text.
     raw_lines = split_body_lines(body)
     lines = tuple(_line_content(line) for line in raw_lines)
@@ -64,7 +64,7 @@ def apply_body_diff(
     if scan_characters > limits.max_scan_characters:
         raise TextEditError(
             "patch_limit_exceeded",
-            "Complete ambiguity scan exceeds the limit",
+            "scan_too_large",
         )
     edits: list[_LineEdit] = []
     cursor = 0
@@ -100,9 +100,7 @@ def apply_body_diff(
     result.extend(raw_lines[cursor:])
     revised = "".join(result)
     if len(revised) > limits.max_body_characters:
-        raise TextEditError(
-            "patch_limit_exceeded", "Revised body exceeds the configured edit limit"
-        )
+        raise TextEditError("patch_limit_exceeded", "revised_body_too_long")
     return revised
 
 

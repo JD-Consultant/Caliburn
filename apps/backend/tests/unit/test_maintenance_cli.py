@@ -22,7 +22,6 @@ from caliburn.modules.occupation_reference.infrastructure.models.local import (
 )
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     MANIFEST_ID,
-    IndexManifest,
 )
 from caliburn.status import database_status, reference_status
 
@@ -44,8 +43,7 @@ def test_migrations_are_resolved_from_the_installed_package() -> None:
     config = Config()
     config.set_main_option("script_location", "caliburn:migrations")
     scripts = ScriptDirectory.from_config(config)
-    assert scripts.get_heads() == ["0010_jd_icap_structure"]
-    assert len(list(scripts.walk_revisions())) == 10
+    assert scripts.get_heads() == ["0001_initial_schema"]
 
 
 def test_status_without_settings_returns_safe_failure_json(tmp_path: Path) -> None:
@@ -113,12 +111,10 @@ def test_reference_status_validates_existing_index_without_model_sdks(
             models.PointStruct(
                 id=MANIFEST_ID,
                 vector={},
-                payload=IndexManifest(
-                    preprocessing=PREPROCESSING,
+                payload={
+                    "preprocessing": PREPROCESSING,
                     **asdict(embedding_signature()),
-                    document_count=1,
-                    point_count=1,
-                ).model_dump(),
+                },
             )
         ],
     )

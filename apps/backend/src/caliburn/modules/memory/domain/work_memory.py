@@ -188,19 +188,6 @@ class WorkMemory(BaseAggregateRoot[UUID]):
         object.__setattr__(self, "failure", None)
         return snapshot
 
-    def reset_to_published(self, snapshot: MemorySnapshot | None) -> bool:
-        """還原目前發布基準的完整項目與 stamp。"""
-        items = self._published_items(snapshot)
-        published_by_id = {item.id: item for item in items}
-        if len(self.items) == len(items) and all(
-            item.id in published_by_id
-            and same_memory_item(item, published_by_id[item.id])
-            for item in self.items
-        ):
-            return False
-        self._save_items(items, self._next_version())
-        return True
-
     def begin_analysis(
         self,
         *,

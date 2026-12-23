@@ -17,7 +17,7 @@ apps/frontend/
   src/app/             路由、主題與跨功能畫面組裝
   src/features/        Workspace、訪談、Memory、JD
   src/shared/          HTTP／SSE、生成契約與共用 UI
-packages/              公版文件及查讀契約
+packages/              公版文件契約
 ```
 
 Application 協調用例與交易，Domain 維護不變量，Infrastructure 實作儲存與外部 I/O，Presentation 轉換傳輸資料。按實際責任建檔，不強制每個模組有四個空目錄；也不將每個模組拆成部署服務。

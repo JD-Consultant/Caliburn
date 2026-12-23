@@ -78,8 +78,6 @@ import type {
   MoveRequirementChange,
   MoveSkillReferenceChange,
   NewDefinitionRequest,
-  OccupationReference,
-  OccupationReferenceHit,
   PlacementRequest,
   PlanResponse,
   PublishedVersion,
@@ -87,17 +85,6 @@ import type {
   QuestionExchange,
   QuestionOption,
   ReasoningSummaryDeltaEvent,
-  ReferenceCompetencyBlock,
-  ReferenceEvidence,
-  ReferenceIndicator,
-  ReferenceNamedContent,
-  ReferenceRetrievalPolicy,
-  ReferenceSearchRequest,
-  ReferenceSearchResponse,
-  ReferenceTaskDetail,
-  ReferenceTaskName,
-  ReferenceTaskSummary,
-  ReferenceUnit,
   RemoveCitationRequest,
   RenameWorkspaceRequest,
   RestoreJobDescriptionRequest,
@@ -223,8 +210,6 @@ export declare const validateMoveOutcomeChange: ValidateFunction<MoveOutcomeChan
 export declare const validateMoveRequirementChange: ValidateFunction<MoveRequirementChange>;
 export declare const validateMoveSkillReferenceChange: ValidateFunction<MoveSkillReferenceChange>;
 export declare const validateNewDefinitionRequest: ValidateFunction<NewDefinitionRequest>;
-export declare const validateOccupationReference: ValidateFunction<OccupationReference>;
-export declare const validateOccupationReferenceHit: ValidateFunction<OccupationReferenceHit>;
 export declare const validatePlacementRequest: ValidateFunction<PlacementRequest>;
 export declare const validatePlanResponse: ValidateFunction<PlanResponse>;
 export declare const validatePublishedVersion: ValidateFunction<PublishedVersion>;
@@ -232,17 +217,6 @@ export declare const validateQuestion: ValidateFunction<Question>;
 export declare const validateQuestionExchange: ValidateFunction<QuestionExchange>;
 export declare const validateQuestionOption: ValidateFunction<QuestionOption>;
 export declare const validateReasoningSummaryDeltaEvent: ValidateFunction<ReasoningSummaryDeltaEvent>;
-export declare const validateReferenceCompetencyBlock: ValidateFunction<ReferenceCompetencyBlock>;
-export declare const validateReferenceEvidence: ValidateFunction<ReferenceEvidence>;
-export declare const validateReferenceIndicator: ValidateFunction<ReferenceIndicator>;
-export declare const validateReferenceNamedContent: ValidateFunction<ReferenceNamedContent>;
-export declare const validateReferenceRetrievalPolicy: ValidateFunction<ReferenceRetrievalPolicy>;
-export declare const validateReferenceSearchRequest: ValidateFunction<ReferenceSearchRequest>;
-export declare const validateReferenceSearchResponse: ValidateFunction<ReferenceSearchResponse>;
-export declare const validateReferenceTaskDetail: ValidateFunction<ReferenceTaskDetail>;
-export declare const validateReferenceTaskName: ValidateFunction<ReferenceTaskName>;
-export declare const validateReferenceTaskSummary: ValidateFunction<ReferenceTaskSummary>;
-export declare const validateReferenceUnit: ValidateFunction<ReferenceUnit>;
 export declare const validateRemoveCitationRequest: ValidateFunction<RemoveCitationRequest>;
 export declare const validateRenameWorkspaceRequest: ValidateFunction<RenameWorkspaceRequest>;
 export declare const validateRestoreJobDescriptionRequest: ValidateFunction<RestoreJobDescriptionRequest>;

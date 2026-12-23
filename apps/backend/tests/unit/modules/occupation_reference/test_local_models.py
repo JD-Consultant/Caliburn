@@ -2,7 +2,6 @@
 
 import sys
 import threading
-import weakref
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from typing import Any
@@ -10,7 +9,6 @@ from typing import Any
 import pytest
 
 from caliburn.modules.occupation_reference.application.errors import (
-    ReferenceProviderError,
     ReferenceUnavailableError,
 )
 from caliburn.modules.occupation_reference.infrastructure.models.local import (
@@ -28,80 +26,19 @@ def test_signature_identifies_actual_precision_without_loading_sdk() -> None:
     assert "transformers" not in set(sys.modules) - imported
 
 
-def test_empty_embedding_and_close_do_not_load_models() -> None:
-    imported = set(sys.modules)
-    models = LocalModels()
-    assert models.embed_texts([]) == []
-    models.close()
-    models.close()
-    with pytest.raises(ReferenceUnavailableError, match="closed"):
-        models.embed_texts([])
-    assert "torch" not in set(sys.modules) - imported
-    assert "transformers" not in set(sys.modules) - imported
-
-
-def test_failed_cuda_cache_cleanup_still_releases_the_model(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    torch = pytest.importorskip("torch")
-    transformers = pytest.importorskip("transformers")
-    owned: list[weakref.ReferenceType[Encoder]] = []
-    cleanups: list[str] = []
-
-    class Tokenizer:
-        def __call__(self, texts: list[str], **options: object) -> dict[str, Any]:
-            return {}
-
-    class Encoder:
-        def to(self, device: str) -> Encoder:
-            return self
-
-        def eval(self) -> Encoder:
-            return self
-
-        def __call__(self, **inputs: Any) -> SimpleNamespace:
-            # Only cleanup simulates CUDA; the fake model stays on CPU.
-            return SimpleNamespace(last_hidden_state=torch.ones((1, 1, 1024)))
-
-    def encoder_factory(*args: object, **options: object) -> Encoder:
-        encoder = Encoder()
-        owned.append(weakref.ref(encoder))
-        return encoder
-
-    def empty_cache() -> None:
-        cleanups.append("attempt")
-        if len(cleanups) == 1:
-            raise RuntimeError("CUDA cleanup failed")
-
-    monkeypatch.setattr(torch.cuda, "empty_cache", empty_cache)
-    monkeypatch.setattr(
-        transformers.AutoTokenizer,
-        "from_pretrained",
-        lambda *args, **kwargs: Tokenizer(),
-    )
-    monkeypatch.setattr(transformers.AutoModel, "from_pretrained", encoder_factory)
-    models = LocalModels(device="cuda")
-    try:
-        assert len(models.embed_query("query").dense) == 1024
-        with pytest.raises(RuntimeError, match="CUDA cleanup failed"):
-            models.close()
-        assert len(owned) == 1
-        assert all(model() is None for model in owned)
-        models.close()
-    finally:
-        models.close()
-
-
-def test_embedding_uses_normalized_cls_in_input_order_and_8192_limit(
+def test_embedding_uses_normalized_cls_and_keeps_every_window_of_a_long_query(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     torch = pytest.importorskip("torch")
     transformers = pytest.importorskip("transformers")
 
     class Tokenizer:
-        def __call__(self, texts: list[str], **options: object) -> dict[str, Any]:
+        def __call__(self, texts: Any, **options: object) -> dict[str, Any]:
             assert options["max_length"] == 8192
             assert options["truncation"] is True
+            if options.get("return_overflowing_tokens"):
+                assert options["stride"] == 819
+                return {"input_ids": [[3, 3, 3], [2]]}
             assert options["padding"] is True
             assert options["return_tensors"] == "pt"
             return {"input_ids": torch.tensor([[len(text)] for text in texts])}
@@ -115,7 +52,7 @@ def test_embedding_uses_normalized_cls_in_input_order_and_8192_limit(
 
         def __call__(self, **inputs: Any) -> SimpleNamespace:
             assert not torch.is_grad_enabled()
-            rows = inputs["input_ids"].flatten().tolist()
+            rows = inputs["input_ids"][:, 0].tolist()
             states = torch.zeros((len(rows), 2, 1024))
             for index, length in enumerate(rows):
                 pair = [3.0, 4.0] if length == 3 else [4.0, 3.0]
@@ -141,12 +78,15 @@ def test_embedding_uses_normalized_cls_in_input_order_and_8192_limit(
     monkeypatch.setattr(transformers.AutoModel, "from_pretrained", encoder_factory)
     models = LocalModels(batch_size=1)
     try:
-        embeddings = models.embed_texts(["abc", "de"])
+        embeddings = models.embed(["abc", "de"])
         assert len(embeddings) == 2
-        assert len(embeddings[0].dense) == 1024
-        assert embeddings[0].dense[:3] == pytest.approx([0.6, 0.8, 0.0])
-        assert embeddings[1].dense[:3] == pytest.approx([0.8, 0.6, 0.0])
-        assert models.embed_query("abc") == embeddings[0]
+        assert len(embeddings[0]) == 1024
+        assert embeddings[0][:3] == pytest.approx([0.6, 0.8, 0.0])
+        assert embeddings[1][:3] == pytest.approx([0.8, 0.6, 0.0])
+        assert models.embed(["abc"]) == [embeddings[0]]
+        first, second = models.embed_query("long")
+        assert (first.vector, first.weight) == (embeddings[0], 0.75)
+        assert (second.vector, second.weight) == (embeddings[1], 0.25)
     finally:
         models.close()
 
@@ -164,11 +104,11 @@ def test_missing_snapshot_is_unavailable_and_owner_stays_closable(
     models = LocalModels()
     try:
         with pytest.raises(ReferenceUnavailableError, match="could not be loaded"):
-            models.embed_query("query")
+            models.embed(["query"])
     finally:
         models.close()
     with pytest.raises(ReferenceUnavailableError, match="closed"):
-        models.embed_query("query")
+        models.embed(["query"])
 
 
 def test_close_waits_for_physical_inference_before_rejecting_new_work(
@@ -213,7 +153,7 @@ def test_close_waits_for_physical_inference_before_rejecting_new_work(
         closed.set()
 
     with ThreadPoolExecutor(max_workers=2) as threads:
-        inference = threads.submit(models.embed_query, "query")
+        inference = threads.submit(models.embed, ["query"])
         shutdown = None
         try:
             assert started.wait(3)
@@ -227,43 +167,4 @@ def test_close_waits_for_physical_inference_before_rejecting_new_work(
                 shutdown.result(timeout=3)
             models.close()
     with pytest.raises(ReferenceUnavailableError, match="closed"):
-        models.embed_query("query")
-
-
-@pytest.mark.parametrize("failure_stage", ["tokenizer", "model"])
-def test_embedding_operational_value_error_is_a_provider_failure(
-    monkeypatch: pytest.MonkeyPatch, failure_stage: str
-) -> None:
-    torch = pytest.importorskip("torch")
-    transformers = pytest.importorskip("transformers")
-
-    class Tokenizer:
-        def __call__(self, texts: list[str], **options: object) -> dict[str, Any]:
-            if failure_stage == "tokenizer":
-                raise ValueError("tokenizer computation failed")
-            return {"input_ids": torch.tensor([[1]])}
-
-    class Encoder:
-        def to(self, device: str) -> Encoder:
-            return self
-
-        def eval(self) -> Encoder:
-            return self
-
-        def __call__(self, **inputs: Any) -> SimpleNamespace:
-            raise ValueError("model computation failed")
-
-    monkeypatch.setattr(
-        transformers.AutoTokenizer,
-        "from_pretrained",
-        lambda *args, **kwargs: Tokenizer(),
-    )
-    monkeypatch.setattr(
-        transformers.AutoModel, "from_pretrained", lambda *args, **kwargs: Encoder()
-    )
-    models = LocalModels()
-    try:
-        with pytest.raises(ReferenceProviderError):
-            models.embed_query("valid query")
-    finally:
-        models.close()
+        models.embed(["query"])

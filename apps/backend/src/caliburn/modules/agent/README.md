@@ -42,6 +42,8 @@ Workspace 存在檢查由 Host 注入。Host 把明確不存在轉為 Agent 自�
 
 SSE 的具名事件與 payload 由同一 `TurnEvent` 型別產生正式 OpenAPI `components.schemas.TurnEvent` 及串流 `itemSchema`。傳輸仍是 SSE `event` 加 JSON `data`；前端可從正式 Schema 生成驗證器，驗證解碼後的 `{event, data}`，不另定事件或狀態常數。狀態 payload 復用 `TurnView`，取消狀態沿 Core `CancelStatus`。
 
+准入鎖以 Workspace 為單位：同一 Workspace 的受理、取消、恢復與訂閱起點依序裁決，不同 Workspace 互不等待對方的准入。鎖只涵蓋准入，不涵蓋整輪執行；無人使用時自動回收。容量屬於整個 AgentService，檢查與登記在同一個同步步驟完成；關閉時先停止准入，等已通過檢查的准入離開鎖，再等待全部在途工作。官方 `AsyncPostgresSaver` 的單次讀寫仍共用它自己的鎖，因此不同 Workspace 的保存點讀寫會短暫排隊。這些都是單程序的記憶體鎖，不提供多 worker 保證。
+
 每個 AgentService 同時至多執行 `max_active_turns` 輪，跨 Workspace 合計，預設 8。新建與恢復共用此容量；滿載回 503 `agent_unavailable`，不排隊，也不建立新工作。同 ID 原要求的重送仍先去重並回原狀態；工作收尾後釋放名額。這是本機單 worker 的技術容量選擇，不是費用預算或負載保證。
 
 查讀只投影保存值，不執行模型。初始 input-only 保存窗口可能尚無本輪正文，因此 input/output/usage 為 null，不回填上輪資料。`recorded` 只表示工具結果已保存；`not_recorded` 不表示工具未執行。`TurnView.usage` 逐模型步加總已保存 Response，重複快照不重算，任一步缺用量則總量未知；`StepView.usage` 是該步模型回覆用量，兩者皆不含壓縮。工具副作用發生而保存失敗時，明確恢復仍可能重複該效果。
@@ -181,7 +183,6 @@ Thread 是同 Agent＋Workspace 的保存範圍；Turn 是一次新輸入到完�
 | `turn_input` | 原始本輪輸入；先隨新輸入耐久保存，`__start__` 後套入 State；整輪不清除、不隨壓縮改寫 |
 | `model_request` | 唯一當輪 SDK 工作請求；插件選材料，Core 追加完整模型 output 與工具結果 |
 | `model_response` | 最近完整 SDK Response；新輸入帶 None，`__start__` 後套入 State，每步開始再清除 |
-| `tool_batch_status` | 舊版保存點的相容欄位，供查讀舊版已完成的輪次。若舊輪已排入輪末處理，恢復時接續原排程，以免重複寫入顧問答覆。新輪一律在工具執行後再請求模型。 |
 | `compaction_response` | 最近被父 State 採用的完整 SDK CompactedResponse；新輪清空，由 Context 壓縮更新，不覆寫模型回應 |
 | `model_step` | 新輸入帶 0，`__start__` 後套入 State；begin_model_step 配置 1 起的邏輯步號 |
 | `turn_completed` | 新輸入 False；全部正常輪尾工作成功後才 True；不替代原生排程或取消狀態 |

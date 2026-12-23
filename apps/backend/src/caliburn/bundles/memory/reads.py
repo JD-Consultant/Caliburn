@@ -176,7 +176,12 @@ async def _request_consolidation(
                 ToolMessage(
                     tool_call_id=runtime.tool_call_id,
                     content=encode(
-                        {"message": "本輪已登記整理，後續正式問答也會納入。"}
+                        {
+                            "message": (
+                                "已登記，這一輪結束後會整理；這一輪後面的問答也會一起整理"
+                                "。"
+                            )
+                        }
                     ),
                 )
             ],

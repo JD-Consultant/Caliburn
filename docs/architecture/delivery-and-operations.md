@@ -10,9 +10,9 @@ Docker Compose 啟動 PostgreSQL 與 Qdrant，應用在首次啟動時初始化�
 
 ## 2. 設定與資源
 
-程序環境保存秘密與連線，Agent JSON 保存非秘密模型設定及 Bundle／Plugin 選取。公版配置屬能力模組，不以 Agent 是否啟用為條件。模型權重及來源事先備妥，讀取時不自動下載。
+程序環境保存秘密與連線，Agent JSON 保存非秘密模型設定及 Bundle／Plugin 選取。公版配置屬能力模組，與 Agent 設定分開。模型權重及來源事先備妥，讀取時不自動下載。
 
-Host 管 client、pool、背景工作、PDF renderer 與公版 worker 的生命週期。關閉先停止准入並等待自有工作收尾，再釋放資源；強制結束可能只保留最後保存點，不等於取消完成。完整流程沿 [Agent](../../apps/backend/src/caliburn/modules/agent/README.md)及[公版模組](../../apps/backend/src/caliburn/modules/occupation_reference/README.md)。
+Host 管 client、pool、背景工作、PDF renderer 與公版模型的生命週期。關閉先停止准入並等待自有工作收尾，再釋放資源；強制結束可能只保留最後保存點，不等於取消完成。完整流程沿 [Agent](../../apps/backend/src/caliburn/modules/agent/README.md)及[公版模組](../../apps/backend/src/caliburn/modules/occupation_reference/README.md)。
 
 ## 3. Web 與正式資料
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from caliburn.modules.occupation_reference.cli import main
+from caliburn.modules.occupation_reference.presentation.cli import main
 
 FIXTURES = Path(__file__).parent / "pdf/fixtures"
 

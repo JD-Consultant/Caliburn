@@ -12,7 +12,7 @@ sequenceDiagram
   participant Agent as Agent 工具執行
   participant Bundle as Job Reference Bundle
   participant Interview as 訪談模組
-  participant Public as 公版模組<br/>SearchRunner / ReferenceSearch
+  participant Public as 公版模組應用層<br/>ReferenceSearch
   participant Refs as Model References
   participant PG as PostgreSQL<br/>共用短碼儲存
 
@@ -21,8 +21,8 @@ sequenceDiagram
   Bundle->>Interview: list_messages(可信 Workspace)
   Interview-->>Bundle: 已保存的有效訪談
   Bundle->>Bundle: employee_statements(messages)<br/>依序取員工原話與實際作答
-  Bundle->>Public: 由 SearchRunner worker 執行<br/>ReferenceSearch.search_work_descriptions(descriptions)
-  Public-->>Bundle: 最多五份固定來源 UUID、目錄及檢索證據
+  Bundle->>Public: search(query)<br/>在背景執行緒執行
+  Public-->>Bundle: 最多五份固定來源，最相近的在前
   Bundle->>Refs: get_or_create_refs(Workspace, occupation targets)
   Refs->>PG: 取得或新增同 Workspace 的來源別名並提交
   PG-->>Refs: 提交完成
@@ -38,6 +38,6 @@ sequenceDiagram
   Refs-->>Bundle: ReferenceTarget
   Bundle->>Bundle: 核對種類為 occupation
   Bundle->>Public: read_task(來源 UUID, task_id)
-  Note right of Public: 核 manifest、原件身分及任務位置<br/>不執行 embedding 或詞彙檢索
+  Note right of Public: 核對 manifest 及任務位置<br/>不執行 embedding 或詞彙檢索
   Public-->>Bundle: 固定來源中的完整任務群組
   Bundle-->>Agent: JSON 任務物件，保留全部區塊與 O/P/K/S

@@ -26,13 +26,21 @@ def test_actual_chromium_preserves_chinese_content_across_pages(
     pytest.importorskip("playwright")
     executable = os.environ.get("CALIBURN_TEST_PDF_CHROMIUM")
     snapshot = document()
-    task = snapshot.tasks[0].model_copy(
+    first_task = snapshot.tasks[0]
+    task = first_task.model_copy(
         update={
-            "description": "\n".join(
-                f"步驟 {index}：依需求確認設備狀態，記錄異常與判斷，與維修組協調修正。"
-                for index in range(paragraph_count)
+            "requirements": (
+                first_task.requirements[0].model_copy(
+                    update={
+                        "text": "\n".join(
+                            f"步驟 {index}：依需求確認設備狀態，"
+                            "記錄異常與判斷，與維修組協調修正。"
+                            for index in range(paragraph_count)
+                        )
+                        + "\n最後內容：全部工作與界線均已保留。"
+                    }
+                ),
             )
-            + "\n最後內容：全部工作與界線均已保留。"
         }
     )
     snapshot = snapshot.model_copy(
@@ -60,7 +68,7 @@ def test_actual_chromium_preserves_chinese_content_across_pages(
         assert "全部工作與界線均已保留" in text
         assert "基準職能級別" in text
         assert "故障診斷" in text
-        assert "qualification" in text
+        assert "說明與補充事項" in text
         assert "citation" not in text
         if paragraph_count > 1:
             assert len(parsed.pages) >= 3

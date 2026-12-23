@@ -67,7 +67,7 @@ _INVALID_INPUT = (
     application.InvalidJobDescriptionInputError,
     domain.InvalidTextError,
     domain.InvalidCompetencyLevelError,
-    domain.InvalidCollaborationNameError,
+    domain.InvalidNameError,
     domain.InvalidTaskOrderError,
     domain.InvalidDefinitionOrderError,
     domain.InvalidJobDescriptionRecordOrderError,
@@ -82,8 +82,8 @@ _INVALID_TARGET = (
     domain.InvalidTaskReferenceError,
     domain.TaskOutcomeNotFoundError,
     domain.TaskRequirementNotFoundError,
-    domain.CollaborationNotFoundError,
-    domain.JobConditionNotFoundError,
+    domain.AttitudeNotFoundError,
+    domain.SupplementaryNoteNotFoundError,
 )
 
 
@@ -316,10 +316,6 @@ async def create_jd_task(
     parent_read_ref: Annotated[
         wire.ReadRef | None, Field(description="所屬職責的已讀短碼；null 表示未分類。")
     ] = None,
-    description: Annotated[
-        wire.Text | None,
-        Field(description="任務說明（寫法見 JD 指引的「任務」）；不需補述時填 null。"),
-    ] = None,
     competency_level: Annotated[
         wire.Level | None,
         Field(description="這項任務的職能級別 1 到 6；依據不足填 null。"),
@@ -399,7 +395,6 @@ async def create_jd_task(
         operation=lambda context: writing.create_task(
             context,
             name=name,
-            description=description,
             parent_read_ref=parent_read_ref,
             competency_level=competency_level,
             outcomes=outcomes,
@@ -414,10 +409,11 @@ async def create_jd_task(
 async def create_jd_item(
     item: wire.NewItem, runtime: ToolRuntime[AgentContext, JobDescriptionToolState]
 ) -> Command[object]:
-    """建立一個職責、知識、技能、協作或工作條件；成功回傳 created 與新項目的 read_ref。
+    """建立一個職責、知識、技能、態度或說明與補充事項；
+    成功回傳 created 與新項目的 read_ref。
 
     kind=duty 建立職責；kind=knowledge 或 skill 建立知識或技能；
-    kind=collaboration 寫入「協作」；kind=condition 寫入「工作條件」。
+    kind=attitude 寫入「態度」；kind=supplementary_note 寫入「說明與補充事項」。
     新建的知識或技能若有任務要用，
     之後再對該任務建立連結（revise_jd_item 的 set_capability）。
     要建立任務，請用 create_jd_task，不要用本工具。
@@ -436,7 +432,7 @@ async def revise_jd_profile(
     changes: wire.ProfileChanges,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> Command[object]:
-    """一次修改基本資料（職稱、單位、直屬主管、職務目的）和基準級別。沒列出的欄位保持不變。
+    """一次修改基本資料（職稱、職務目的）和基準級別。沒列出的欄位保持不變。
 
     set_field 設定文字；clear_field 清空；基準級別填 1 到 6，或填 null 表示清空。
     同一個欄位在同一次只能改一次。全部成立才寫入，否則整次不寫；
@@ -463,13 +459,14 @@ async def revise_jd_item(
     """一次修改同一個項目。changes 裡有任何一項不成立，整次都不寫入；
     沒列出的內容保持不變。
 
-    任務：可同次修改名稱、說明、職能級別、工作產出與行為指標，或調整它連結的知識與技能。
+    任務：可同次修改名稱、職能級別、工作產出與行為指標，或調整它連結的知識與技能。
     - create_capability 會新建一項知識或技能，並自動連結到這項任務，不必再連結。
     - 既有的知識或技能：set_capability 連結或解除連結；reorder_capability 調整順序
       （before_read_ref=null 表示排到最後；排序的參照項目須是同一任務、
       同類的知識或技能）。
     - 知識或技能本身的文字，要選該知識或技能的短碼來改。
-    其他項目（職責、協作、工作條件、知識、技能）只接受自己有的欄位；工作條件可以改種類。
+    其他項目（職責、知識、技能、態度、說明與補充事項）只接受自己有的欄位：
+    職責可用 set_duty_weight 改權重。
     同一個欄位或同一筆明細，在同一次不能重複修改，也不能互相矛盾；
     先 link 再 reorder 同一項是允許的。
     add_source、remove_source、confirm_reference_alignment 只處理這個項目自己的引用。
@@ -512,8 +509,7 @@ async def move_jd_item(
       parent_read_ref 填新職責的短碼，null 表示移到「未分類」。
     - 任務換職責時，可同次修改任務的文字或職能級別，
       並新增或修改它的工作產出與行為指標（content_changes）。
-    - set_duty_scope 可同次設定原職責或目的職責的範圍，scope=null 表示清空；只排序時，
-      content_changes 填 []。
+      只排序時，content_changes 填 []。
     全部成立才寫入。成功回傳 moved 或 unchanged；移到未分類時，附 detached_task_count。
     """
     kinds = [
@@ -538,7 +534,7 @@ async def move_jd_item(
 async def delete_jd_item(
     read_ref: wire.ReadRef, runtime: ToolRuntime[AgentContext, JobDescriptionToolState]
 ) -> Command[object]:
-    """刪除一個職責、任務、知識、技能、協作或工作條件。
+    """刪除一個職責、任務、知識、技能、態度或說明與補充事項。
 
     - 刪除職責：它的任務會移到「未分類」。
     - 刪除任務：連同它的工作產出、行為指標和來源引用一併刪除；知識與技能仍保留。

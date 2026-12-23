@@ -3,14 +3,14 @@ import { ChevronDown } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { JobDescriptionResponse } from '../../shared/api/generated/types.gen';
 import { TaskList } from './TaskList';
-import { conditionLabels } from './labels';
+import { dutyWeightSummary } from './labels';
 import './job-description.css';
 
 const sections = [
   { key: 'basic', label: '基本資料' },
   { key: 'duties', label: '職責與任務' },
-  { key: 'competencies', label: '知識與技能' },
-  { key: 'conditions', label: '協作與條件' },
+  { key: 'competencies', label: '知識、技能與態度' },
+  { key: 'notes', label: '說明與補充事項' },
 ] as const;
 
 export function JobDescriptionDocument({
@@ -35,8 +35,6 @@ export function JobDescriptionDocument({
   const unclassifiedTasks = jobDescription.tasks.filter((task) => task.duty_id === null);
   const basicFields = [
     { label: '職務名稱', value: jobDescription.job_title },
-    { label: '組織單位', value: jobDescription.organization_unit },
-    { label: '直屬主管', value: jobDescription.reports_to },
     {
       label: '基準職能級別',
       value:
@@ -106,13 +104,15 @@ export function JobDescriptionDocument({
             <p className="jd-section-count">
               {jobDescription.duties.length} 項職責 <span aria-hidden="true">·</span>{' '}
               {jobDescription.tasks.length} 項任務
+              {jobDescription.duty_weight_total !== null &&
+                ` · ${dutyWeightSummary(jobDescription.duty_weight_total)}`}
             </p>
           </div>
           {jobDescription.duties.length === 0 && jobDescription.tasks.length === 0 && (
             <p className="jd-empty">尚未建立職責與任務。</p>
           )}
           {jobDescription.duties.map((duty) => (
-            <DutySection key={duty.id} name={duty.name} scope={duty.scope}>
+            <DutySection key={duty.id} name={duty.name} weight={duty.weight}>
               <TaskList
                 tasks={jobDescription.tasks.filter((task) => task.duty_id === duty.id)}
                 knowledgeNames={knowledgeNames}
@@ -133,7 +133,7 @@ export function JobDescriptionDocument({
 
         <section className="jd-section" aria-labelledby={headingId('competencies')}>
           <h2 id={headingId('competencies')} tabIndex={-1}>
-            知識與技能
+            知識、技能與態度
           </h2>
           <div className="jd-catalogs">
             <CompetencyCatalog
@@ -146,49 +146,27 @@ export function JobDescriptionDocument({
               items={jobDescription.skills}
               emptyText="尚未填寫技能。"
             />
+            <CompetencyCatalog
+              title="態度 A"
+              items={jobDescription.attitudes}
+              emptyText="尚未填寫態度。"
+            />
           </div>
         </section>
 
-        <section className="jd-section" aria-labelledby={headingId('conditions')}>
-          <h2 id={headingId('conditions')} tabIndex={-1}>
-            協作與條件
+        <section className="jd-section" aria-labelledby={headingId('notes')}>
+          <h2 id={headingId('notes')} tabIndex={-1}>
+            說明與補充事項
           </h2>
-          <div className="jd-condition-group">
-            <h3>協作對象</h3>
-            {jobDescription.collaborations.length === 0 ? (
-              <p className="jd-empty">尚未填寫協作對象。</p>
-            ) : (
-              <dl className="jd-collaborations">
-                {jobDescription.collaborations.map((collaboration) => (
-                  <div key={collaboration.id}>
-                    <dt>{collaboration.collaborator_name}</dt>
-                    <dd className={collaboration.scope !== null ? '' : 'jd-empty'}>
-                      {collaboration.scope !== null
-                        ? collaboration.scope
-                        : '尚未填寫協作範圍。'}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
-          <div className="jd-condition-group">
-            <h3>共通條件</h3>
-            {jobDescription.conditions.length === 0 ? (
-              <p className="jd-empty">尚未填寫共通條件。</p>
-            ) : (
-              <ol className="jd-conditions" aria-label="共通條件">
-                {jobDescription.conditions.map((condition) => (
-                  <li key={condition.id}>
-                    <span className="jd-condition-kind">
-                      {conditionLabels[condition.kind]}
-                    </span>
-                    <p>{condition.text}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
+          {jobDescription.supplementary_notes.length === 0 ? (
+            <p className="jd-empty">尚未填寫說明與補充事項。</p>
+          ) : (
+            <ol className="jd-notes" aria-label="說明與補充事項">
+              {jobDescription.supplementary_notes.map((note) => (
+                <li key={note.id}>{note.text}</li>
+              ))}
+            </ol>
+          )}
         </section>
       </article>
     </div>
@@ -197,11 +175,11 @@ export function JobDescriptionDocument({
 
 function DutySection({
   name,
-  scope,
+  weight,
   children,
 }: {
   name: string;
-  scope?: string | null;
+  weight?: number | null;
   children: ReactNode;
 }) {
   const [expanded, setExpanded] = useState(true);
@@ -224,9 +202,9 @@ function DutySection({
           <span>{name}</span>
         </button>
       </h3>
-      {scope !== undefined && (
-        <p className={scope !== null ? 'jd-duty-scope' : 'jd-duty-scope jd-empty'}>
-          {scope !== null ? scope : '尚未填寫職責範圍。'}
+      {weight !== undefined && (
+        <p className={weight !== null ? 'jd-duty-weight' : 'jd-duty-weight jd-empty'}>
+          {weight !== null ? `權重 ${String(weight)}%` : '尚未填寫權重。'}
         </p>
       )}
       <div id={tasksId} role="region" aria-labelledby={titleId} hidden={!expanded}>

@@ -276,7 +276,7 @@ def test_missing_workspace_root_and_saved_version_are_distinct(
 
 
 @pytest.mark.parametrize("version", [0, -1, True, 9_007_199_254_740_992])
-def test_invalid_version_preconditions_do_not_change_the_plan(
+def test_invalid_version_presupplementary_notes_do_not_change_the_plan(
     pg_engine: Engine, jd_workspace_id: UUID, version: int
 ) -> None:
     sessions = create_session_factory(pg_engine)

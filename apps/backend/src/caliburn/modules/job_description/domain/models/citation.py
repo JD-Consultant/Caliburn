@@ -13,8 +13,8 @@ type CitationTargetKind = Literal[
     "task",
     "knowledge",
     "skill",
-    "collaboration",
-    "condition",
+    "attitude",
+    "supplementary_note",
 ]
 
 

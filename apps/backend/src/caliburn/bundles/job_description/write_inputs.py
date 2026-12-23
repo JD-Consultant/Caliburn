@@ -20,14 +20,14 @@ def _mathematical_integer(value: object) -> int:
         return value
     if type(value) is float and value.is_integer():
         return int(value)
-    raise ValueError("級別須為 JSON 數學整數，不接受布林或字串")
+    raise ValueError("級別與權重須為 JSON 數學整數，不接受布林或字串")
 
 
 type ReadRef = Annotated[
     str,
     Field(
         strict=True,
-        pattern=r"^(duty|task|outcome|requirement|knowledge|skill|collaboration|condition)_[1-9][0-9]*$",
+        pattern=r"^(duty|task|outcome|requirement|knowledge|skill|attitude|supplementary_note)_[1-9][0-9]*$",
         description="JD 項目的短碼，例如 task_3；照 JD 導覽、read_jd 或前次工具結果"
         "提供的原樣填，不自行編號，也不用 UUID。",
     ),
@@ -38,19 +38,8 @@ type Text = Annotated[
 type Level = Annotated[
     int, Field(strict=True, ge=1, le=6), BeforeValidator(_mathematical_integer)
 ]
-type ConditionKind = Annotated[
-    Literal[
-        "work_environment",
-        "schedule_travel",
-        "shared_authority",
-        "shared_collaboration",
-        "qualification",
-    ],
-    Field(
-        description="work_environment 工作環境；schedule_travel 工時／出差；"
-        "shared_authority 共通權限；shared_collaboration 共通協作；"
-        "qualification 必要資格（各種類的意思見 JD 指引的「工作條件」）。"
-    ),
+type Weight = Annotated[
+    int, Field(strict=True, ge=0, le=100), BeforeValidator(_mathematical_integer)
 ]
 
 
@@ -174,9 +163,9 @@ type Capability = ExistingCapability | NewCapability
 class DutyItem(SourceInput):
     kind: Literal["duty"]
     name: Annotated[Text, Field(description="職責名稱（寫法見 JD 指引的「職責」）。")]
-    scope: Annotated[
-        Text | None,
-        Field(description="職責範圍；名稱已說清時填 null。"),
+    weight: Annotated[
+        Weight | None,
+        Field(description="職責權重，0 到 100 的整數百分比；員工沒說填 null。"),
     ] = None
 
 
@@ -192,37 +181,38 @@ class CapabilityItem(SourceInput):
     ] = None
 
 
-class CollaborationItem(SourceInput):
-    kind: Literal["collaboration"]
-    collaborator_name: Annotated[
+class AttitudeItem(SourceInput):
+    kind: Literal["attitude"]
+    name: Annotated[
         Text,
-        Field(description="協作對象：角色、單位或對象的名稱。"),
+        Field(description="態度名稱；優先照用 JD 指引列出的官方項目名稱。"),
     ]
-    scope: Annotated[
+    description: Annotated[
         Text | None,
-        Field(description="協作內容（寫法見 JD 指引的「協作」）；不需補述時填 null。"),
+        Field(description="這種態度在本職位的具體表現；不需補述時填 null。"),
     ] = None
 
 
-class ConditionItem(SourceInput):
-    kind: Literal["condition"]
-    condition_kind: ConditionKind
+class SupplementaryNoteItem(SourceInput):
+    kind: Literal["supplementary_note"]
     text: Annotated[
         Text,
-        Field(description="條件內容與適用範圍（寫法見 JD 指引的「工作條件」）。"),
+        Field(
+            description="一筆只寫一件事，例如「須具備堆高機操作證」；有適用條件就一併寫出。"
+        ),
     ]
 
 
-type NewItem = DutyItem | CapabilityItem | CollaborationItem | ConditionItem
+type NewItem = DutyItem | CapabilityItem | AttitudeItem | SupplementaryNoteItem
 
 
 class SetField(WriteInput):
     action: Literal["set_field"]
     field: Annotated[
-        Literal["name", "description", "scope", "collaborator_name", "text"],
+        Literal["name", "description", "text"],
         Field(
-            description="依項目種類選：職責用 name、scope；任務、知識、技能用 name、"
-            "description；協作用 collaborator_name、scope；工作條件用 text。"
+            description="依項目種類選：職責、任務用 name；知識、技能、態度用 name、"
+            "description；工作產出、行為指標、說明與補充事項用 text。"
         ),
     ]
     value: Annotated[
@@ -233,11 +223,8 @@ class SetField(WriteInput):
 class ClearField(WriteInput):
     action: Literal["clear_field"]
     field: Annotated[
-        Literal["description", "scope"],
-        Field(
-            description="清空說明或範圍：任務、知識、技能用 description；"
-            "職責、協作用 scope。"
-        ),
+        Literal["description"],
+        Field(description="清空知識、技能或態度的說明。"),
     ]
 
 
@@ -252,9 +239,12 @@ class SetCompetencyLevel(WriteInput):
     ]
 
 
-class SetConditionKind(WriteInput):
-    action: Literal["set_condition_kind"]
-    value: ConditionKind
+class SetDutyWeight(WriteInput):
+    action: Literal["set_duty_weight"]
+    value: Annotated[
+        Weight | None,
+        Field(description="職責權重，0 到 100 的整數百分比；null 清空。只用於職責。"),
+    ]
 
 
 class AddDetail(WriteInput):
@@ -323,7 +313,7 @@ type ItemChange = (
     SetField
     | ClearField
     | SetCompetencyLevel
-    | SetConditionKind
+    | SetDutyWeight
     | AddDetail
     | ReviseDetail
     | RemoveDetail
@@ -340,11 +330,8 @@ type ItemChanges = Annotated[list[ItemChange], Field(min_length=1, max_length=64
 class SetProfileField(WriteInput):
     action: Literal["set_field"]
     field: Annotated[
-        Literal["job_title", "organization_unit", "reports_to", "purpose"],
-        Field(
-            description="job_title 職稱；organization_unit 單位；reports_to 直屬主管；"
-            "purpose 職務目的（各欄寫法見 JD 指引的「基本資料」與「職務目的」）。"
-        ),
+        Literal["job_title", "purpose"],
+        Field(description="job_title 職稱；purpose 職務目的（寫法見 JD 指引）。"),
     ]
     value: Annotated[Text, Field(description="這個欄位的完整新內容，會取代原文。")]
 
@@ -352,7 +339,7 @@ class SetProfileField(WriteInput):
 class ClearProfileField(WriteInput):
     action: Literal["clear_field"]
     field: Annotated[
-        Literal["job_title", "organization_unit", "reports_to", "purpose"],
+        Literal["job_title", "purpose"],
         Field(description="要清空的基本資料欄位；名稱同 set_field。"),
     ]
 
@@ -391,14 +378,6 @@ class TaskParent(WriteInput):
 type Destination = CurrentContainer | TaskParent
 
 
-class SetDutyScope(WriteInput):
-    action: Literal["set_duty_scope"]
-    duty_read_ref: ReadRef
-    scope: Annotated[
-        Text | None, Field(description="職責涵蓋的工作範圍與責任界線；null 清空。")
-    ]
-
-
 type MovementChange = (
-    SetField | ClearField | SetCompetencyLevel | AddDetail | ReviseDetail | SetDutyScope
+    SetField | ClearField | SetCompetencyLevel | AddDetail | ReviseDetail
 )

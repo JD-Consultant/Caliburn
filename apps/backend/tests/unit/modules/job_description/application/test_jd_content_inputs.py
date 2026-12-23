@@ -76,17 +76,6 @@ TEXT_CASES: tuple[tuple[str, Callable[[str], object]], ...] = (
             uow_factory=unexpected_transaction,
         ),
     ),
-    (
-        "duty-scope",
-        lambda value: add_duty(
-            workspace_id=UUID(int=2),
-            expected_version=1,
-            job_description_id=JOB_DESCRIPTION_ID,
-            name="職責",
-            scope=value,
-            uow_factory=unexpected_transaction,
-        ),
-    ),
 )
 
 
@@ -97,7 +86,7 @@ TEXT_CASES: tuple[tuple[str, Callable[[str], object]], ...] = (
 def test_unrepresentable_text_is_rejected_before_opening_a_transaction(
     create: Callable[[str], object], value: str
 ) -> None:
-    """三入口的名稱與補充文字共用可表示性檢查，不取得任何 UoW。"""
+    """各入口的名稱與補充文字共用可表示性檢查，不取得任何 UoW。"""
     with pytest.raises(InvalidJobDescriptionInputError):
         create(value)
 
@@ -126,6 +115,6 @@ def test_standalone_inputs_do_not_coerce_ids_names_or_optional_text() -> None:
             expected_version=1,
             job_description_id=JOB_DESCRIPTION_ID,
             name="職責",
-            scope=123,  # type: ignore[arg-type]
+            weight="40",  # type: ignore[arg-type]
             uow_factory=unexpected_transaction,
         )

@@ -57,7 +57,7 @@ def build_duties_router(uow_factory: JobDescriptionUoWFactory) -> APIRouter:
             job_description_id=job_description_id,
             expected_version=body.expected_version,
             name=body.name,
-            scope=body.scope,
+            weight=body.weight,
             correlation_id=body.correlation_id,
             citations=tuple(change.to_application() for change in body.citations),
             uow_factory=uow_factory,

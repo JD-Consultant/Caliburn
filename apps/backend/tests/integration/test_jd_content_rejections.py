@@ -7,12 +7,12 @@ import pytest
 from sqlalchemy import Engine
 
 from caliburn.modules.job_description.application import (
-    collaborations,
-    conditions,
+    attitudes,
     duties,
     job_descriptions,
     knowledge,
     skills,
+    supplementary_notes,
 )
 from caliburn.modules.job_description.application.errors import (
     DutyNotFoundError,
@@ -44,12 +44,12 @@ from caliburn.modules.job_description.application.tasks.inputs import (
     UpdateTaskInput,
 )
 from caliburn.modules.job_description.domain.errors import (
-    CollaborationNotFoundError,
+    AttitudeNotFoundError,
     InvalidDefinitionOrderError,
     InvalidJobDescriptionRecordOrderError,
     InvalidNameError,
     InvalidTaskOrderError,
-    JobConditionNotFoundError,
+    SupplementaryNoteNotFoundError,
     TaskOutcomeNotFoundError,
     TaskRequirementNotFoundError,
 )
@@ -136,32 +136,32 @@ ROOT_IDENTITY_CASES: tuple[tuple[str, RejectedOperation, type[Exception]], ...] 
         TaskNotFoundError,
     ),
     (
-        "collaboration",
-        lambda f, v, w: collaborations.update_collaboration(
+        "attitude",
+        lambda f, v, w: attitudes.update_attitude(
             workspace_id=w,
-            input=collaborations.UpdateCollaborationInput(
+            input=attitudes.UpdateAttitudeInput(
                 job_description_id=JD,
-                collaboration_id=Q1,
+                attitude_id=Q1,
                 expected_version=v,
                 placement=PlacementInput(before_id=Q1),
             ),
             uow_factory=f,
         ),
-        CollaborationNotFoundError,
+        AttitudeNotFoundError,
     ),
     (
-        "condition",
-        lambda f, v, w: conditions.update_condition(
+        "supplementary_note",
+        lambda f, v, w: supplementary_notes.update_supplementary_note(
             workspace_id=w,
-            input=conditions.UpdateConditionInput(
+            input=supplementary_notes.UpdateSupplementaryNoteInput(
                 job_description_id=JD,
-                condition_id=C1,
+                supplementary_note_id=C1,
                 expected_version=v,
                 placement=PlacementInput(before_id=C1),
             ),
             uow_factory=f,
         ),
-        JobConditionNotFoundError,
+        SupplementaryNoteNotFoundError,
     ),
 )
 
@@ -438,24 +438,24 @@ def test_task_creation_rejects_missing_or_wrong_kind_references_atomically(
             InvalidTaskOrderError,
         ),
         (
-            lambda f, v, w: collaborations.update_collaboration(
+            lambda f, v, w: attitudes.update_attitude(
                 workspace_id=w,
-                input=collaborations.UpdateCollaborationInput(
+                input=attitudes.UpdateAttitudeInput(
                     job_description_id=JD,
-                    collaboration_id=C1,
+                    attitude_id=C1,
                     expected_version=v,
                     placement=PlacementInput(before_id=Q1),
                 ),
                 uow_factory=f,
             ),
-            InvalidJobDescriptionRecordOrderError,
+            InvalidDefinitionOrderError,
         ),
         (
-            lambda f, v, w: conditions.update_condition(
+            lambda f, v, w: supplementary_notes.update_supplementary_note(
                 workspace_id=w,
-                input=conditions.UpdateConditionInput(
+                input=supplementary_notes.UpdateSupplementaryNoteInput(
                     job_description_id=JD,
-                    condition_id=Q1,
+                    supplementary_note_id=Q1,
                     expected_version=v,
                     placement=PlacementInput(before_id=C1),
                 ),

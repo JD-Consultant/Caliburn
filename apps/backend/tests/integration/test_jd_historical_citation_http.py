@@ -70,7 +70,7 @@ def test_historical_interview_citation_survives_current_edits_and_removal(
         citation = attached.json()["citations"][0]
         edited = client.patch(
             base + f"/tasks/{T1}",
-            json={"expected_version": 2, "description": "後續人工語意修改"},
+            json={"expected_version": 2, "name": "後續人工語意修改"},
         )
         assert edited.status_code == 200, edited.text
         removed = client.patch(

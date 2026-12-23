@@ -54,7 +54,10 @@ def test_restore_endpoint_uses_trusted_completion_and_returns_full_jd(
     with client(history, CompletedReader(history.versions)) as connection:
         response = connection.post(path(history))
     assert response.status_code == 200, response.text
-    assert response.json() == core.result.model_dump(mode="json")
+    assert response.json() == {
+        **core.result.model_dump(mode="json"),
+        "duty_weight_total": 40,
+    }
     assert len(core.calls) == 1
     _, received, _ = core.calls[0]
     assert received.base_version == history.versions.before_version

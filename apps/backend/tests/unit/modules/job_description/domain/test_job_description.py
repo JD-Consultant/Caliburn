@@ -20,15 +20,13 @@ WORKSPACE_ID = UUID(int=2)
 
 
 def test_details_update_applies_one_candidate_preserving_identity() -> None:
-    """五欄一起改、同值不變、全部可清空，根身分與原物件持續有效。"""
+    """三欄一起改、同值不變、全部可清空，根身分與原物件持續有效。"""
     jd = JobDescription(id=JD_ID, workspace_id=WORKSPACE_ID)
     reference = jd
     original_hash = hash(jd)
     update_details: Callable[..., bool] = jd.update_details
     candidate = {
         "job_title": "  分析師\n",
-        "organization_unit": "",
-        "reports_to": " ",
         "purpose": "改善工作",
         "baseline_competency_level": 4,
     }
@@ -38,12 +36,10 @@ def test_details_update_applies_one_candidate_preserving_identity() -> None:
         "id": JD_ID,
         "workspace_id": WORKSPACE_ID,
         "job_title": "  分析師\n",
-        "organization_unit": "",
-        "reports_to": " ",
         "purpose": "改善工作",
         "baseline_competency_level": {"value": 4},
-        "collaborations": (),
-        "conditions": (),
+        "attitudes": (),
+        "supplementary_notes": (),
         "duties": (),
         "tasks": (),
         "knowledge": (),
@@ -54,8 +50,6 @@ def test_details_update_applies_one_candidate_preserving_identity() -> None:
     assert (
         jd.update_details(
             job_title=None,
-            organization_unit=None,
-            reports_to=None,
             purpose=None,
             baseline_competency_level=None,
         )
@@ -65,12 +59,10 @@ def test_details_update_applies_one_candidate_preserving_identity() -> None:
         "id": JD_ID,
         "workspace_id": WORKSPACE_ID,
         "job_title": None,
-        "organization_unit": None,
-        "reports_to": None,
         "purpose": None,
         "baseline_competency_level": None,
-        "collaborations": (),
-        "conditions": (),
+        "attitudes": (),
+        "supplementary_notes": (),
         "duties": (),
         "tasks": (),
         "knowledge": (),
@@ -87,8 +79,6 @@ def test_late_invalid_detail_preserves_all_existing_fields(invalid_field: str) -
         id=JD_ID,
         workspace_id=WORKSPACE_ID,
         job_title="舊職稱",
-        organization_unit="舊單位",
-        reports_to="舊主管",
         purpose="舊目的",
         baseline_competency_level=CompetencyLevel(value=2),
     )
@@ -96,8 +86,6 @@ def test_late_invalid_detail_preserves_all_existing_fields(invalid_field: str) -
     update_details: Callable[..., bool] = jd.update_details
     candidate = {
         "job_title": "新職稱",
-        "organization_unit": "新單位",
-        "reports_to": "新主管",
         "purpose": "新目的",
         "baseline_competency_level": 4,
     }
@@ -115,11 +103,6 @@ PROFILE_SETTERS: tuple[
     tuple[str, Callable[[JobDescription, str | None], object]], ...
 ] = (
     ("job_title", lambda jd, value: jd.set_job_title(job_title=value)),
-    (
-        "organization_unit",
-        lambda jd, value: jd.set_organization_unit(organization_unit=value),
-    ),
-    ("reports_to", lambda jd, value: jd.set_reports_to(reports_to=value)),
     ("purpose", lambda jd, value: jd.set_purpose(purpose=value)),
 )
 
@@ -133,12 +116,7 @@ def test_empty_job_description_requires_workspace_ownership() -> None:
 
     assert jd.id == JD_ID
     assert jd.workspace_id == WORKSPACE_ID
-    assert (jd.job_title, jd.organization_unit, jd.reports_to, jd.purpose) == (
-        None,
-        None,
-        None,
-        None,
-    )
+    assert (jd.job_title, jd.purpose) == (None, None)
     assert jd.baseline_competency_level is None
 
 
@@ -151,8 +129,6 @@ def test_profile_edit_updates_the_same_instance(
         id=JD_ID,
         workspace_id=WORKSPACE_ID,
         job_title="分析師",
-        organization_unit="人資處",
-        reports_to="主管",
         purpose="改善工作",
         baseline_competency_level=CompetencyLevel(value=3),
     )

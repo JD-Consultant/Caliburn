@@ -8,30 +8,31 @@ import pytest
 from pydantic import ValidationError
 
 from caliburn.modules.job_description.domain.errors import (
-    CollaborationNotFoundError,
+    AttitudeNotFoundError,
     DuplicateIdentityError,
     DuplicateNameError,
     DutyNotFoundError,
     InvalidDefinitionOrderError,
     InvalidTaskReferenceError,
-    JobConditionNotFoundError,
     KnowledgeNotFoundError,
     SkillNotFoundError,
+    SupplementaryNoteNotFoundError,
     TaskNotFoundError,
 )
 from caliburn.modules.job_description.domain.models import job_description as root_model
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.duty import Duty
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
 from caliburn.modules.job_description.domain.models.job_task import JobTask
 from caliburn.modules.job_description.domain.models.knowledge import Knowledge
 from caliburn.modules.job_description.domain.models.skill import Skill
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
+)
 from caliburn.modules.job_description.domain.models.task_outcome import TaskOutcome
 from caliburn.modules.job_description.domain.models.task_requirement import (
     TaskRequirement,
@@ -80,12 +81,10 @@ def populated() -> JobDescription:
             ),
             JobTask.create(id=UUID(int=42), job_description_id=JD_ID, name="未分類"),
         ),
-        collaborations=(CollaborationEntry(id=UUID(int=70), collaborator_name="顧問"),),
-        conditions=(
-            JobCondition(
-                id=UUID(int=80), kind=ConditionKind.QUALIFICATION, text="資格"
-            ),
+        attitudes=(
+            Attitude.create(id=UUID(int=70), job_description_id=JD_ID, name="顧問"),
         ),
+        supplementary_notes=(SupplementaryNote(id=UUID(int=80), text="資格"),),
     )
 
 
@@ -358,16 +357,16 @@ def test_overview_ordering_preserves_references_and_rejects_bad_anchors(
             SkillNotFoundError,
         ),
         (
-            lambda jd: jd.move_collaboration(
-                collaboration_id=UUID(int=999), before_id=UUID(int=999)
+            lambda jd: jd.move_attitude(
+                attitude_id=UUID(int=999), before_id=UUID(int=999)
             ),
-            CollaborationNotFoundError,
+            AttitudeNotFoundError,
         ),
         (
-            lambda jd: jd.move_condition(
-                condition_id=UUID(int=999), before_id=UUID(int=999)
+            lambda jd: jd.move_supplementary_note(
+                supplementary_note_id=UUID(int=999), before_id=UUID(int=999)
             ),
-            JobConditionNotFoundError,
+            SupplementaryNoteNotFoundError,
         ),
     ],
 )
@@ -413,11 +412,11 @@ def test_missing_deletion_preserves_complete_content(
         lambda jd: jd.add_skill(name=cast(str, 123)),
         lambda jd: jd.add_task(
             name="新任務",
-            description=cast(str, 123),
+            requirements=(cast(str, 123),),
             knowledge=(("新知識", None),),
         ),
         lambda jd: jd.update_duty(
-            duty_id=UUID(int=10), name="新職責", scope=cast(str, 123)
+            duty_id=UUID(int=10), name="新職責", weight=cast(int, "40")
         ),
         lambda jd: jd.update_knowledge(
             knowledge_id=UUID(int=20), name="新知識", description=cast(str, 123)
@@ -428,8 +427,7 @@ def test_missing_deletion_preserves_complete_content(
         lambda jd: jd.update_task(
             task_id=UUID(int=40),
             name="新任務",
-            description=cast(str, 123),
-            competency_level=None,
+            competency_level=cast(int, "4"),
         ),
         lambda jd: jd.add_outcome(task_id=UUID(int=40), text=cast(str, 123)),
         lambda jd: jd.add_requirement(task_id=UUID(int=40), text=cast(str, 123)),
@@ -466,30 +464,28 @@ def test_missing_deletion_preserves_complete_content(
             destination_duty_id=UUID(int=11),
             before_id=cast(UUID, "41"),
         ),
-        lambda jd: jd.add_collaboration(
-            collaborator_name="新對象",
-            scope=cast(str, 123),
+        lambda jd: jd.add_attitude(
+            name="新對象",
+            description=cast(str, 123),
         ),
-        lambda jd: jd.add_condition(
-            kind=ConditionKind.QUALIFICATION,
+        lambda jd: jd.add_supplementary_note(
             text=cast(str, 123),
         ),
-        lambda jd: jd.update_collaboration(
-            collaboration_id=UUID(int=70),
-            collaborator_name="新對象",
-            scope=cast(str, 123),
+        lambda jd: jd.update_attitude(
+            attitude_id=UUID(int=70),
+            name="新對象",
+            description=cast(str, 123),
         ),
-        lambda jd: jd.update_condition(condition_id=UUID(int=80), text=cast(str, 123)),
-        lambda jd: jd.remove_collaboration(collaboration_id=cast(UUID, "70")),
-        lambda jd: jd.remove_condition(condition_id=cast(UUID, "80")),
-        lambda jd: jd.move_collaboration(
-            collaboration_id=UUID(int=70), before_id=cast(UUID, "80")
+        lambda jd: jd.update_supplementary_note(
+            supplementary_note_id=UUID(int=80), text=cast(str, 123)
         ),
-        lambda jd: jd.move_condition(
-            condition_id=UUID(int=80), before_id=cast(UUID, "70")
+        lambda jd: jd.remove_attitude(attitude_id=cast(UUID, "70")),
+        lambda jd: jd.remove_supplementary_note(supplementary_note_id=cast(UUID, "80")),
+        lambda jd: jd.move_attitude(
+            attitude_id=UUID(int=70), before_id=cast(UUID, "80")
         ),
-        lambda jd: jd.reclassify_condition(
-            condition_id=UUID(int=80), kind=cast(ConditionKind, "qualification")
+        lambda jd: jd.move_supplementary_note(
+            supplementary_note_id=UUID(int=80), before_id=cast(UUID, "70")
         ),
     ],
 )
@@ -503,18 +499,31 @@ def test_type_rejection_preserves_the_entire_populated_aggregate(
     assert populated.model_dump() == before
 
 
-def test_every_condition_kind_allows_multiple_entries_and_text_noop(
+def test_supplementary_notes_allow_multiple_entries_and_text_noop(
     populated: JobDescription,
 ) -> None:
     original_task = populated.get_task(task_id=UUID(int=40)).model_dump()
-    for kind in ConditionKind:
-        for _ in range(2):
-            populated.add_condition(kind=kind, text="同文")
-        group = tuple(item for item in populated.conditions if item.kind == kind)
-        assert len(group) >= 2
-    assert populated.update_condition(condition_id=UUID(int=80), text="資格") is False
+    for _ in range(2):
+        populated.add_supplementary_note(text="同文")
+    assert [item.text for item in populated.supplementary_notes] == [
+        "資格",
+        "同文",
+        "同文",
+    ]
     assert (
-        populated.update_condition(condition_id=UUID(int=80), text=" 新資格 ") is True
+        populated.update_supplementary_note(
+            supplementary_note_id=UUID(int=80), text="資格"
+        )
+        is False
     )
-    assert populated.get_condition(condition_id=UUID(int=80)).text == " 新資格 "
+    assert (
+        populated.update_supplementary_note(
+            supplementary_note_id=UUID(int=80), text=" 新資格 "
+        )
+        is True
+    )
+    assert (
+        populated.get_supplementary_note(supplementary_note_id=UUID(int=80)).text
+        == " 新資格 "
+    )
     assert populated.get_task(task_id=UUID(int=40)).model_dump() == original_task

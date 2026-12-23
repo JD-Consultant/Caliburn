@@ -7,14 +7,13 @@ import { citation } from '../sources/source-fixtures';
 
 const before = {
   ...jobDescription,
-  duties: [{ id: 'duty-1', name: '客戶服務', scope: null }],
+  duties: [{ id: 'duty-1', name: '客戶服務', weight: null }],
   knowledge: [{ id: 'knowledge-1', name: '服務流程', description: null }],
   tasks: [
     {
       id: 'task-1',
       duty_id: 'duty-1',
       name: '回覆詢問',
-      description: null,
       competency_level: null,
       outcomes: [{ id: 'outcome-1', text: '完整的回覆紀錄' }],
       requirements: [],

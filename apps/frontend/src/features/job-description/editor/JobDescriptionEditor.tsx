@@ -3,11 +3,11 @@ import { updateJobDescription } from '../content-api';
 import { EditableText } from '../editing/EditableText';
 import { useJobDescriptionEditor } from '../editing/useJobDescriptionEditor';
 import { CatalogEditor } from './CatalogEditor';
-import { ConditionsEditor } from './ConditionsEditor';
 import { DutiesEditor } from './DutiesEditor';
 import { CompetencyLevelPicker } from './CompetencyLevelPicker';
 import { FoldableSection } from './FoldableSection';
 import { JdOutline } from './JdOutline';
+import { SupplementaryNotesEditor } from './SupplementaryNotesEditor';
 import { revealJdTarget } from './jd-navigation';
 import { SourceBadge } from '../sources/SourceBadge';
 import '../job-description.css';
@@ -42,8 +42,6 @@ export function JobDescriptionEditor() {
             {(
               [
                 { key: 'job_title', label: '職務名稱' },
-                { key: 'organization_unit', label: '組織單位' },
-                { key: 'reports_to', label: '直屬主管' },
                 { key: 'purpose', label: '職務目的' },
               ] as const
             ).map(({ key, label }) => (
@@ -87,15 +85,16 @@ export function JobDescriptionEditor() {
         <DutiesEditor />
         <FoldableSection
           id="jd-competencies"
-          title="知識與技能"
-          count={jd.knowledge.length + jd.skills.length}
+          title="知識、技能與態度"
+          count={jd.knowledge.length + jd.skills.length + jd.attitudes.length}
         >
           <div className="jd-catalogs">
             <CatalogEditor kind="knowledge" />
             <CatalogEditor kind="skills" />
+            <CatalogEditor kind="attitudes" />
           </div>
         </FoldableSection>
-        <ConditionsEditor />
+        <SupplementaryNotesEditor />
       </article>
     </div>
   );

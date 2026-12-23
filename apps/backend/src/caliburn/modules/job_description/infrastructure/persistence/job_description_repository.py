@@ -74,8 +74,6 @@ class SqlAlchemyJobDescriptionRepository:
             id=job_description.id,
             workspace_id=job_description.workspace_id,
             job_title=job_description.job_title,
-            organization_unit=job_description.organization_unit,
-            reports_to=job_description.reports_to,
             purpose=job_description.purpose,
             baseline_competency_level=level.value if level else None,
             version=1,

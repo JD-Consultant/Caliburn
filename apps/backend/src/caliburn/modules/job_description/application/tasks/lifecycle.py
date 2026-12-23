@@ -12,9 +12,6 @@ from caliburn.modules.job_description.application.citation_inputs import (
 from caliburn.modules.job_description.application.citations import (
     apply_citation_changes,
 )
-from caliburn.modules.job_description.application.errors import (
-    InvalidJobDescriptionInputError,
-)
 from caliburn.modules.job_description.application.history_types import CorrelationId
 from caliburn.modules.job_description.application.job_description_results import (
     JobDescriptionResult,
@@ -58,7 +55,6 @@ def add_task(
         loaded.require_version(expected_version=input.expected_version)
         target_id = job_description.add_task(
             name=input.name,
-            description=input.description,
             duty_id=input.duty_id,
             competency_level=input.competency_level,
             outcomes=input.outcomes,
@@ -117,33 +113,10 @@ def update_task(
         task = job_description.get_task(task_id=input.task_id)
         loaded.require_version(expected_version=input.expected_version)
         input.validate_changes()
-        if input.duty_scopes:
-            if (
-                input.placement is None
-                or input.placement.destination_duty_id == task.duty_id
-            ):
-                raise InvalidJobDescriptionInputError(
-                    "職責範圍伴隨修改只適用實際跨職責移動"
-                )
-            allowed_duties = {task.duty_id, input.placement.destination_duty_id} - {
-                None
-            }
-            if any(
-                change.duty_id not in allowed_duties for change in input.duty_scopes
-            ):
-                raise InvalidJobDescriptionInputError("只能修改移動來源或目的職責範圍")
-            for change in input.duty_scopes:
-                duty = job_description.get_duty(duty_id=change.duty_id)
-                job_description.update_duty(
-                    duty_id=duty.id, name=duty.name.value, scope=change.scope
-                )
         current_level = task.competency_level
         job_description.update_task(
             task_id=task.id,
             name=input.name if input.name is not None else task.name.value,
-            description=input.description
-            if "description" in input.model_fields_set
-            else task.description,
             competency_level=input.competency_level
             if "competency_level" in input.model_fields_set
             else (current_level.value if current_level is not None else None),

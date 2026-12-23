@@ -24,21 +24,22 @@ from caliburn.modules.job_description.application.job_descriptions import (
     UpdateJobDescriptionInput,
     update_job_description,
 )
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
 from caliburn.modules.job_description.domain.models.competency_level import (
     CompetencyLevel,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.duty import Duty
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
 from caliburn.modules.job_description.domain.models.job_task import JobTask
 from caliburn.modules.job_description.domain.models.knowledge import Knowledge
 from caliburn.modules.job_description.domain.models.skill import Skill
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
+)
 from caliburn.modules.job_description.domain.models.task_outcome import TaskOutcome
 from caliburn.modules.job_description.domain.models.task_requirement import (
     TaskRequirement,
@@ -50,6 +51,7 @@ from caliburn.modules.job_description.infrastructure.persistence.queries import 
     SqlAlchemyJobDescriptionQueries,
 )
 from caliburn.modules.job_description.infrastructure.persistence.snapshot_codec import (
+    SCHEMA_VERSION,
     encode_snapshot,
 )
 from caliburn.modules.job_description.infrastructure.persistence.unit_of_work import (
@@ -80,7 +82,7 @@ def test_creation_records_one_complete_snapshot(
         ).one()
     assert (snapshot.version, snapshot.schema_version, snapshot.kind) == (
         1,
-        2,
+        SCHEMA_VERSION,
         "created",
     )
     assert snapshot.content["job_description_id"] == str(root.id)
@@ -109,14 +111,10 @@ def snapshot_root(pg_engine: Engine, jd_workspace_id: UUID) -> JobDescription:
         id=jd_id,
         workspace_id=jd_workspace_id,
         job_title="  合成職務  ",
-        organization_unit="研發",
-        reports_to="主管",
         purpose="測試完整保存",
         baseline_competency_level=CompetencyLevel(value=6),
         duties=(
-            Duty.create(
-                id=duty_id, job_description_id=jd_id, name="分類", scope="範圍"
-            ),
+            Duty.create(id=duty_id, job_description_id=jd_id, name="分類", weight=40),
         ),
         knowledge=(
             Knowledge.create(
@@ -137,7 +135,6 @@ def snapshot_root(pg_engine: Engine, jd_workspace_id: UUID) -> JobDescription:
                 job_description_id=jd_id,
                 duty_id=duty_id if index == 0 else None,
                 name=f"任務 {index}",
-                description="描述" if index == 0 else None,
                 competency_level=3 if index == 0 else None,
                 outcomes=(
                     TaskOutcome(id=uuid7(), text="產出一"),
@@ -152,12 +149,16 @@ def snapshot_root(pg_engine: Engine, jd_workspace_id: UUID) -> JobDescription:
             )
             for index in range(2)
         ),
-        collaborations=(
-            CollaborationEntry(id=uuid7(), collaborator_name="同事", scope="核對"),
+        attitudes=(
+            Attitude.create(
+                id=uuid7(),
+                job_description_id=jd_id,
+                name="謹慎細心",
+                description="核對",
+            ),
         ),
-        conditions=tuple(
-            JobCondition(id=uuid7(), kind=kind, text=f"條件 {kind}")
-            for kind in ConditionKind
+        supplementary_notes=tuple(
+            SupplementaryNote(id=uuid7(), text=f"補充 {index}") for index in range(2)
         ),
     )
     with SqlAlchemyJobDescriptionUnitOfWork(create_session_factory(pg_engine)) as uow:
@@ -195,7 +196,7 @@ def _corrupt(content: dict[str, Any], damage: str) -> None:
     elif damage == "missing_nested_collection":
         del content["tasks"][0]["outcomes"]
     elif damage == "missing_nullable_field":
-        del content["reports_to"]
+        del content["purpose"]
     elif damage == "bad_level":
         content["baseline_competency_level"] = 999
     elif damage == "numeric_string":
@@ -369,8 +370,8 @@ def test_snapshot_insert_failure_rolls_back_current_content_and_version(
         ("skills", "name"),
         ("task_outcomes", "text"),
         ("task_requirements", "text"),
-        ("collaboration_entries", "collaborator_name"),
-        ("job_conditions", "text"),
+        ("attitudes", "name"),
+        ("supplementary_notes", "text"),
     ],
 )
 @pytest.mark.parametrize("blank", [" \t\n", "\u2003\u001c"])

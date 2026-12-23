@@ -187,7 +187,7 @@ export function NamedCreateForm({
   draftKey,
 }: {
   nameLabel: string;
-  descriptionLabel: string;
+  descriptionLabel?: string;
   submitLabel: string;
   onCreate: (name: string, description: string | null) => Promise<boolean>;
   onDone: () => void;
@@ -220,12 +220,14 @@ export function NamedCreateForm({
         onChange={(value) => draft.setValue({ ...draft.value, name: value })}
         required
       />
-      <FormField
-        label={descriptionLabel}
-        value={description}
-        onChange={(value) => draft.setValue({ ...draft.value, description: value })}
-        multiline
-      />
+      {descriptionLabel && (
+        <FormField
+          label={descriptionLabel}
+          value={description}
+          onChange={(value) => draft.setValue({ ...draft.value, description: value })}
+          multiline
+        />
+      )}
     </EditorForm>
   );
 }

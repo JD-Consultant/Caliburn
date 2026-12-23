@@ -360,6 +360,7 @@ def test_restore_completed_turn_only_restores_jd_and_repeated_request_keeps_vers
             assert restored.json() == {
                 **baseline.model_dump(mode="json"),
                 "version": baseline.version + 2,
+                "duty_weight_total": 40,
             }
             assert (await client.get(prefix)).json() == restored.json()
             saved_history = await client.get(prefix + "/history")

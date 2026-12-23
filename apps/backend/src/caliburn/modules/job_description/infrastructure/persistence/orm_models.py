@@ -70,8 +70,6 @@ class JobDescriptionRow(OrmBase):
         nullable=False,
     )
     job_title: Mapped[str | None] = mapped_column(Text)
-    organization_unit: Mapped[str | None] = mapped_column(Text)
-    reports_to: Mapped[str | None] = mapped_column(Text)
     purpose: Mapped[str | None] = mapped_column(Text)
     baseline_competency_level: Mapped[int | None] = mapped_column(Integer)
     version: Mapped[int] = mapped_column(Integer, server_default="1", nullable=False)
@@ -117,7 +115,6 @@ class JobTaskRow(OrmBase):
     )
     duty_id: Mapped[UUID | None] = mapped_column(Uuid)
     name: Mapped[str] = mapped_column(Text(collation="C"))
-    description: Mapped[str | None] = mapped_column(Text)
     competency_level: Mapped[int | None] = mapped_column(Integer)
     position: Mapped[int] = mapped_column(Integer)
 
@@ -145,13 +142,14 @@ class DutyRow(OrmBase):
             initially="IMMEDIATE",
         ),
         CheckConstraint("position >= 0", name="ck_duties_position"),
+        CheckConstraint("weight BETWEEN 0 AND 100", name="ck_duties_weight"),
     )
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
     job_description_id: Mapped[UUID] = mapped_column(
         ForeignKey("job_descriptions.id", name="fk_duties_jd", ondelete="CASCADE")
     )
     name: Mapped[str] = mapped_column(Text(collation="C"))
-    scope: Mapped[str | None] = mapped_column(Text)
+    weight: Mapped[int | None] = mapped_column(Integer)
     position: Mapped[int] = mapped_column(Integer)
 
 
@@ -325,62 +323,61 @@ class TaskSkillRow(OrmBase):
     position: Mapped[int] = mapped_column(Integer)
 
 
-class CollaborationEntryRow(OrmBase):
-    __tablename__ = "collaboration_entries"
+class AttitudeRow(OrmBase):
+    __tablename__ = "attitudes"
     __table_args__ = (
+        _required_text("attitudes", "name"),
+        UniqueConstraint("id", "job_description_id", name="uq_attitudes_id_jd"),
         UniqueConstraint(
-            "id", "job_description_id", name="uq_collaboration_entries_id_jd"
+            "job_description_id",
+            "name",
+            name="uq_attitudes_name",
+            deferrable=True,
+            initially="DEFERRED",
         ),
-        _required_text("collaboration_entries", "collaborator_name"),
+        CheckConstraint(
+            "char_length(name) BETWEEN 1 AND 255", name="ck_attitudes_name_length"
+        ),
         UniqueConstraint(
             "job_description_id",
             "position",
-            name="uq_collaboration_entries_position",
+            name="uq_attitudes_position",
             deferrable=True,
             initially="IMMEDIATE",
         ),
-        CheckConstraint("position >= 0", name="ck_collaboration_entries_position"),
+        CheckConstraint("position >= 0", name="ck_attitudes_position"),
     )
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
     job_description_id: Mapped[UUID] = mapped_column(
-        ForeignKey(
-            "job_descriptions.id",
-            name="fk_collaboration_entries_jd",
-            ondelete="CASCADE",
-        )
+        ForeignKey("job_descriptions.id", name="fk_attitudes_jd", ondelete="CASCADE")
     )
-    collaborator_name: Mapped[str] = mapped_column(Text)
-    scope: Mapped[str | None] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(Text(collation="C"))
+    description: Mapped[str | None] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer)
 
 
-class JobConditionRow(OrmBase):
-    __tablename__ = "job_conditions"
+class SupplementaryNoteRow(OrmBase):
+    __tablename__ = "supplementary_notes"
     __table_args__ = (
-        UniqueConstraint("id", "job_description_id", name="uq_job_conditions_id_jd"),
-        _required_text("job_conditions", "text"),
+        UniqueConstraint(
+            "id", "job_description_id", name="uq_supplementary_notes_id_jd"
+        ),
+        _required_text("supplementary_notes", "text"),
         UniqueConstraint(
             "job_description_id",
-            "kind",
             "position",
-            name="uq_job_conditions_position",
+            name="uq_supplementary_notes_position",
             deferrable=True,
             initially="IMMEDIATE",
         ),
-        CheckConstraint("position >= 0", name="ck_job_conditions_position"),
-        CheckConstraint(
-            "kind IN ('work_environment', 'schedule_travel', 'shared_authority', "
-            "'shared_collaboration', 'qualification')",
-            name="ck_job_conditions_kind",
-        ),
+        CheckConstraint("position >= 0", name="ck_supplementary_notes_position"),
     )
     id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
     job_description_id: Mapped[UUID] = mapped_column(
         ForeignKey(
-            "job_descriptions.id", name="fk_job_conditions_jd", ondelete="CASCADE"
+            "job_descriptions.id", name="fk_supplementary_notes_jd", ondelete="CASCADE"
         )
     )
-    kind: Mapped[str] = mapped_column(Text)
     text: Mapped[str] = mapped_column(Text)
     position: Mapped[int] = mapped_column(Integer)
 

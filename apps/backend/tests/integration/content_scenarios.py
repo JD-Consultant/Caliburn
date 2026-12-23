@@ -4,12 +4,12 @@ from collections.abc import Callable
 from uuid import UUID
 
 from caliburn.modules.job_description.application import (
-    collaborations,
-    conditions,
+    attitudes,
     duties,
     job_descriptions,
     knowledge,
     skills,
+    supplementary_notes,
 )
 from caliburn.modules.job_description.application.job_description_results import (
     JobDescriptionResult,
@@ -41,18 +41,19 @@ from caliburn.modules.job_description.application.tasks.inputs import (
     UpdateRequirementInput,
     UpdateTaskInput,
 )
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.duty import Duty
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
 from caliburn.modules.job_description.domain.models.job_task import JobTask
 from caliburn.modules.job_description.domain.models.knowledge import Knowledge
 from caliburn.modules.job_description.domain.models.skill import Skill
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
+)
 from caliburn.modules.job_description.domain.models.task_outcome import TaskOutcome
 from caliburn.modules.job_description.domain.models.task_requirement import (
     TaskRequirement,
@@ -101,13 +102,13 @@ def complete_root(*, workspace_id: UUID = WORKSPACE) -> JobDescription:
             ),
             JobTask.create(id=T2, job_description_id=JD, name="任務二", duty_id=D1),
         ),
-        collaborations=(
-            CollaborationEntry(id=C1, collaborator_name="協作一"),
-            CollaborationEntry(id=C2, collaborator_name="協作二"),
+        attitudes=(
+            Attitude.create(id=C1, job_description_id=JD, name="態度一"),
+            Attitude.create(id=C2, job_description_id=JD, name="態度二"),
         ),
-        conditions=(
-            JobCondition(id=Q1, kind=ConditionKind.QUALIFICATION, text="條件一"),
-            JobCondition(id=Q2, kind=ConditionKind.QUALIFICATION, text="條件二"),
+        supplementary_notes=(
+            SupplementaryNote(id=Q1, text="條件一"),
+            SupplementaryNote(id=Q2, text="條件二"),
         ),
     )
 
@@ -135,21 +136,21 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
             job_description_id=JD,
             expected_version=v,
             name="新增",
-            scope=" 原文 ",
+            weight=40,
             uow_factory=lambda: u,
         ),
-        lambda r: r.duties[-1].name == "新增" and r.duties[-1].scope == " 原文 ",
+        lambda r: r.duties[-1].name == "新增" and r.duties[-1].weight == 40,
     ),
     (
         "update_duty",
         lambda u, v, w: duties.update_duty(
             workspace_id=w,
             input=duties.UpdateDutyInput(
-                job_description_id=JD, duty_id=D1, expected_version=v, scope="新內容"
+                job_description_id=JD, duty_id=D1, expected_version=v, weight=60
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: r.duties[0].scope == "新內容",
+        lambda r: r.duties[0].weight == 60,
     ),
     (
         "move_duty",
@@ -309,11 +310,11 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
                 job_description_id=JD,
                 task_id=T1,
                 expected_version=v,
-                description="新描述",
+                competency_level=5,
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: r.tasks[0].description == "新描述",
+        lambda r: r.tasks[0].competency_level == 5,
     ),
     (
         "delete_task",
@@ -539,121 +540,103 @@ CASES: tuple[tuple[str, WriteOperation, ContentCheck], ...] = (
         lambda r: r.tasks[0].skill_ids == (S1,),
     ),
     (
-        "add_collaboration",
-        lambda u, v, w: collaborations.add_collaboration(
+        "add_attitude",
+        lambda u, v, w: attitudes.add_attitude(
             workspace_id=w,
             job_description_id=JD,
             expected_version=v,
-            collaborator_name="新增協作",
+            name="新增態度",
             uow_factory=lambda: u,
         ),
-        lambda r: r.collaborations[-1].collaborator_name == "新增協作",
+        lambda r: r.attitudes[-1].name == "新增態度",
     ),
     (
-        "update_collaboration",
-        lambda u, v, w: collaborations.update_collaboration(
+        "update_attitude",
+        lambda u, v, w: attitudes.update_attitude(
             workspace_id=w,
-            input=collaborations.UpdateCollaborationInput(
+            input=attitudes.UpdateAttitudeInput(
                 job_description_id=JD,
-                collaboration_id=C1,
+                attitude_id=C1,
                 expected_version=v,
-                scope="新範圍",
+                description="新範圍",
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: r.collaborations[0].scope == "新範圍",
+        lambda r: r.attitudes[0].description == "新範圍",
     ),
     (
-        "move_collaboration",
-        lambda u, v, w: collaborations.update_collaboration(
+        "move_attitude",
+        lambda u, v, w: attitudes.update_attitude(
             workspace_id=w,
-            input=collaborations.UpdateCollaborationInput(
+            input=attitudes.UpdateAttitudeInput(
                 job_description_id=JD,
-                collaboration_id=C1,
+                attitude_id=C1,
                 expected_version=v,
                 placement=PlacementInput(),
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: tuple(x.id for x in r.collaborations) == (C2, C1),
+        lambda r: tuple(x.id for x in r.attitudes) == (C2, C1),
     ),
     (
-        "delete_collaboration",
-        lambda u, v, w: collaborations.delete_collaboration(
+        "delete_attitude",
+        lambda u, v, w: attitudes.delete_attitude(
             workspace_id=w,
             job_description_id=JD,
-            collaboration_id=C1,
+            attitude_id=C1,
             expected_version=v,
             uow_factory=lambda: u,
         ),
-        lambda r: tuple(x.id for x in r.collaborations) == (C2,),
+        lambda r: tuple(x.id for x in r.attitudes) == (C2,),
     ),
     (
-        "add_condition",
-        lambda u, v, w: conditions.add_condition(
+        "add_supplementary_note",
+        lambda u, v, w: supplementary_notes.add_supplementary_note(
             workspace_id=w,
             job_description_id=JD,
             expected_version=v,
-            kind=ConditionKind.WORK_ENVIRONMENT,
             text="新增條件",
             uow_factory=lambda: u,
         ),
-        lambda r: any(x.text == "新增條件" for x in r.conditions),
+        lambda r: any(x.text == "新增條件" for x in r.supplementary_notes),
     ),
     (
-        "update_condition",
-        lambda u, v, w: conditions.update_condition(
+        "update_supplementary_note",
+        lambda u, v, w: supplementary_notes.update_supplementary_note(
             workspace_id=w,
-            input=conditions.UpdateConditionInput(
+            input=supplementary_notes.UpdateSupplementaryNoteInput(
                 job_description_id=JD,
-                condition_id=Q1,
+                supplementary_note_id=Q1,
                 expected_version=v,
                 text="新條件",
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: r.conditions[0].text == "新條件",
+        lambda r: r.supplementary_notes[0].text == "新條件",
     ),
     (
-        "reclassify_condition",
-        lambda u, v, w: conditions.update_condition(
+        "move_supplementary_note",
+        lambda u, v, w: supplementary_notes.update_supplementary_note(
             workspace_id=w,
-            input=conditions.UpdateConditionInput(
+            input=supplementary_notes.UpdateSupplementaryNoteInput(
                 job_description_id=JD,
-                condition_id=Q1,
-                expected_version=v,
-                kind=ConditionKind.WORK_ENVIRONMENT,
-            ),
-            uow_factory=lambda: u,
-        ),
-        lambda r: (
-            next(x for x in r.conditions if x.id == Q1).kind
-            == ConditionKind.WORK_ENVIRONMENT
-        ),
-    ),
-    (
-        "move_condition",
-        lambda u, v, w: conditions.update_condition(
-            workspace_id=w,
-            input=conditions.UpdateConditionInput(
-                job_description_id=JD,
-                condition_id=Q1,
+                supplementary_note_id=Q1,
                 expected_version=v,
                 placement=PlacementInput(),
             ),
             uow_factory=lambda: u,
         ),
-        lambda r: tuple(x.id for x in r.conditions) == (Q2, Q1),
+        lambda r: tuple(x.id for x in r.supplementary_notes) == (Q2, Q1),
     ),
     (
-        "delete_condition",
-        lambda u, v, w: conditions.delete_condition(
+        "delete_supplementary_note",
+        lambda u, v, w: supplementary_notes.delete_supplementary_note(
             workspace_id=w,
             job_description_id=JD,
-            condition_id=Q1,
+            supplementary_note_id=Q1,
             expected_version=v,
             uow_factory=lambda: u,
         ),
-        lambda r: tuple(x.id for x in r.conditions) == (Q2,),
+        lambda r: tuple(x.id for x in r.supplementary_notes) == (Q2,),
     ),
 )

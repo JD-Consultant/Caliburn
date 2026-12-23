@@ -90,7 +90,9 @@ def test_unread_edit_returns_repair_without_requiring_write_service() -> None:
 
 
 @pytest.mark.parametrize("diff", ["", "x" * 16_001], ids=["empty", "oversized"])
-def test_invalid_diff_length_is_rejected_before_unread_precondition(diff: str) -> None:
+def test_invalid_diff_length_is_rejected_before_unread_presupplementary_note(
+    diff: str,
+) -> None:
     edit = create_bundle({}).plugins[0].tools[1]
     runtime = runtime_for(ThreadCheckingQueries())
 

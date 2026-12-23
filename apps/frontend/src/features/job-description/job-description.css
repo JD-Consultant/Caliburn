@@ -246,7 +246,7 @@
   margin-top: 36px;
 }
 
-.jd-document .jd-duty-scope {
+.jd-document .jd-duty-weight {
   margin: 8px 0 18px;
   color: var(--cb-text-muted);
   font-size: 14px;
@@ -418,8 +418,7 @@
   margin-top: 24px;
 }
 
-.jd-catalog > .jd-empty,
-.jd-condition-group > .jd-empty {
+.jd-catalog > .jd-empty {
   margin-top: 10px;
 }
 
@@ -444,46 +443,19 @@
   font-size: 14px;
 }
 
-.jd-condition-group {
-  margin-top: 24px;
-}
-
-.jd-collaborations > div {
-  display: grid;
-  grid-template-columns: minmax(120px, 0.3fr) minmax(0, 1fr);
-  gap: 12px 24px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--cb-border);
-}
-
-.jd-collaborations dt {
-  font-weight: 500;
-}
-
-.jd-collaborations dd {
-  color: var(--cb-text-muted);
-}
-
-.jd-conditions {
+.jd-notes {
   padding: 0;
   list-style: none;
 }
 
-.jd-conditions li {
+.jd-notes li {
   padding: 18px 0;
   border-bottom: 1px solid var(--cb-border);
 }
 
-.jd-conditions li:last-child {
+.jd-notes li:last-child {
   border-bottom: 0;
   padding-bottom: 0;
-}
-
-.jd-condition-kind {
-  display: inline-block;
-  margin-bottom: 6px;
-  color: var(--cb-text-muted);
-  font-size: 12px;
 }
 
 .jd-reader :is(a, button, h2):focus-visible {
@@ -550,8 +522,7 @@
     padding: 18px 16px 20px;
   }
 
-  .jd-reference-row,
-  .jd-collaborations > div {
+  .jd-reference-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }

@@ -17,9 +17,6 @@ from caliburn.host.app import build_app
 from caliburn.modules.agent.bootstrap import BundleConfig
 from caliburn.modules.agent.plugins.contracts import AgentContext
 from caliburn.modules.agent.plugins.services import PluginServices
-from caliburn.modules.job_description.application.job_description_results import (
-    JobDescriptionResult,
-)
 from caliburn.modules.job_description.application.job_descriptions import (
     UpdateJobDescriptionInput,
     update_job_description,
@@ -47,6 +44,7 @@ from tests.integration.agent.jd_bundle_support import (
     open_jd_agent,
     prepare_jd,
     read_call,
+    saved_result,
     tool_outputs,
     wait_for_idle,
 )
@@ -138,7 +136,7 @@ def test_read_views_keep_refs_after_restart_and_reject_invalid_targets(
         ]
         assert outputs["full"]["knowledge"][0]["description"] == "完整規格"
         assert outputs["full"]["skills"][0]["description"] == "完整判讀方法"
-        assert outputs["full"]["duties"][0]["scope"] == "交付範圍保持原文 task_999"
+        assert outputs["full"]["duties"][0]["weight"] == 40
         assert str(target_task.id) not in json.dumps(outputs)
         updated = update_task(
             workspace_id=jd_workspace_id,
@@ -478,7 +476,7 @@ def test_host_atomic_write_and_disabled_bundle_cold_cancel_keep_jd_readable(
                             "changes": [
                                 {
                                     "action": "set_field",
-                                    "field": "description",
+                                    "field": "name",
                                     "value": "不得留下",
                                 },
                                 {
@@ -498,9 +496,8 @@ def test_host_atomic_write_and_disabled_bundle_cold_cancel_keep_jd_readable(
                             "read_ref": task_ref,
                             "changes": [
                                 {
-                                    "action": "set_field",
-                                    "field": "description",
-                                    "value": "保存的局部改寫",
+                                    "action": "set_competency_level",
+                                    "value": 4,
                                 },
                                 {
                                     "action": "add_detail",
@@ -553,7 +550,7 @@ def test_host_atomic_write_and_disabled_bundle_cold_cancel_keep_jd_readable(
             workspace_id = UUID(created_workspace.json()["workspace_id"])
             initial = await client.get(f"/workspaces/{workspace_id}/job-description")
             assert initial.status_code == 200, initial.text
-            initialized = JobDescriptionResult.model_validate_json(initial.content)
+            initialized = saved_result(initial.content)
             assert initialized.version == 1
             assert initialized.tasks == ()
             baseline = await asyncio.to_thread(
@@ -579,11 +576,11 @@ def test_host_atomic_write_and_disabled_bundle_cold_cancel_keep_jd_readable(
             changed = next(
                 task for task in saved["tasks"] if task["name"] == "核對成果"
             )
-            assert changed["description"] == "保存的局部改寫"
+            assert changed["competency_level"] == 4
             assert len(changed["outcomes"]) == 3
             assert len(changed["skill_ids"]) == 2
             assert len(saved["knowledge"]) == 1
-            assert saved["duties"][0]["scope"] == "交付範圍保持原文 task_999"
+            assert saved["duties"][0]["weight"] == 40
 
             interrupted = await client.post(
                 turns, json={"turn_id": str(uuid4()), "input": "提交後故障"}

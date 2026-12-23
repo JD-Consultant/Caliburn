@@ -14,12 +14,12 @@ from caliburn.shared.infrastructure.persistence.orm_base import OrmBase
 from .citation_rows import TARGET_COLUMNS, citation_to_row
 from .content_mapping import ContentRows
 from .orm_models import (
-    CollaborationEntryRow,
+    AttitudeRow,
     DutyRow,
-    JobConditionRow,
     JobTaskRow,
     KnowledgeRow,
     SkillRow,
+    SupplementaryNoteRow,
     TaskKnowledgeRow,
     TaskOutcomeRow,
     TaskRequirementRow,
@@ -32,6 +32,7 @@ _SWAPPABLE = ", ".join(
         "uq_job_tasks_name",
         "uq_knowledge_name",
         "uq_skills_name",
+        "uq_attitudes_name",
         "uq_duties_position",
         "uq_job_tasks_position",
         "uq_knowledge_position",
@@ -40,8 +41,8 @@ _SWAPPABLE = ", ".join(
         "uq_task_requirements_position",
         "uq_task_knowledge_position",
         "uq_task_skills_position",
-        "uq_collaboration_entries_position",
-        "uq_job_conditions_position",
+        "uq_attitudes_position",
+        "uq_supplementary_notes_position",
     )
 )
 
@@ -53,7 +54,7 @@ def save_content(
     wanted = _desired_content(saved, job_description)
     with session.no_autoflush:
         session.execute(text(f"SET CONSTRAINTS {_SWAPPABLE} DEFERRED"))
-        for name in ("job_title", "organization_unit", "reports_to", "purpose"):
+        for name in ("job_title", "purpose"):
             value = getattr(job_description, name)
             if getattr(saved.job_description_row, name) != value:
                 setattr(saved.job_description_row, name, value)
@@ -81,7 +82,7 @@ def save_content(
             saved.duties,
             wanted.duties,
             ("id",),
-            ("name", "scope", "position"),
+            ("name", "weight", "position"),
         )
         _sync(
             session,
@@ -106,7 +107,6 @@ def save_content(
             (
                 "duty_id",
                 "name",
-                "description",
                 "competency_level",
                 "position",
             ),
@@ -141,21 +141,21 @@ def save_content(
             ("task_id", "skill_id"),
             ("position",),
         )
-        _remove(session, saved.collaborations, wanted.collaborations, ("id",))
-        _remove(session, saved.conditions, wanted.conditions, ("id",))
+        _remove(session, saved.attitudes, wanted.attitudes, ("id",))
+        _remove(session, saved.supplementary_notes, wanted.supplementary_notes, ("id",))
         _sync(
             session,
-            saved.collaborations,
-            wanted.collaborations,
+            saved.attitudes,
+            wanted.attitudes,
             ("id",),
-            ("collaborator_name", "scope", "position"),
+            ("name", "description", "position"),
         )
         _sync(
             session,
-            saved.conditions,
-            wanted.conditions,
+            saved.supplementary_notes,
+            wanted.supplementary_notes,
             ("id",),
-            ("kind", "text", "position"),
+            ("text", "position"),
         )
         session.flush()
 
@@ -243,9 +243,13 @@ def _desired_content(
         tuple(x.id for x in job_description.skills),
         {x.id: x.position for x in saved.skills},
     )
-    collaborations = _positions(
-        tuple(x.id for x in job_description.collaborations),
-        {x.id: x.position for x in saved.collaborations},
+    attitudes = _positions(
+        tuple(x.id for x in job_description.attitudes),
+        {x.id: x.position for x in saved.attitudes},
+    )
+    supplementary_notes = _positions(
+        tuple(x.id for x in job_description.supplementary_notes),
+        {x.id: x.position for x in saved.supplementary_notes},
     )
     saved_task_groups: defaultdict[UUID | None, dict[UUID, int]] = defaultdict(dict)
     task_groups: defaultdict[UUID | None, list[UUID]] = defaultdict(list)
@@ -256,17 +260,6 @@ def _desired_content(
     tasks: dict[UUID, int] = {}
     for duty_id, ordered_ids in task_groups.items():
         tasks.update(_positions(tuple(ordered_ids), saved_task_groups[duty_id]))
-    saved_condition_groups: defaultdict[str, dict[UUID, int]] = defaultdict(dict)
-    condition_groups: defaultdict[str, list[UUID]] = defaultdict(list)
-    for condition_row in saved.conditions:
-        saved_condition_groups[condition_row.kind][condition_row.id] = (
-            condition_row.position
-        )
-    for condition in job_description.conditions:
-        condition_groups[condition.kind.value].append(condition.id)
-    conditions: dict[UUID, int] = {}
-    for kind, ordered_ids in condition_groups.items():
-        conditions.update(_positions(tuple(ordered_ids), saved_condition_groups[kind]))
     saved_outcomes: defaultdict[UUID, dict[UUID, int]] = defaultdict(dict)
     saved_requirements: defaultdict[UUID, dict[UUID, int]] = defaultdict(dict)
     saved_knowledge_links: defaultdict[UUID, dict[UUID, int]] = defaultdict(dict)
@@ -344,7 +337,7 @@ def _desired_content(
                 id=x.id,
                 job_description_id=job_description.id,
                 name=x.name.value,
-                scope=x.scope,
+                weight=x.weight.value if x.weight is not None else None,
                 position=duties[x.id],
             )
             for x in job_description.duties
@@ -355,7 +348,6 @@ def _desired_content(
                 job_description_id=job_description.id,
                 duty_id=x.duty_id,
                 name=x.name.value,
-                description=x.description,
                 competency_level=x.competency_level.value
                 if x.competency_level
                 else None,
@@ -383,25 +375,24 @@ def _desired_content(
             )
             for x in job_description.skills
         ),
-        collaborations=tuple(
-            CollaborationEntryRow(
+        attitudes=tuple(
+            AttitudeRow(
                 id=x.id,
                 job_description_id=job_description.id,
-                collaborator_name=x.collaborator_name,
-                scope=x.scope,
-                position=collaborations[x.id],
+                name=x.name.value,
+                description=x.description,
+                position=attitudes[x.id],
             )
-            for x in job_description.collaborations
+            for x in job_description.attitudes
         ),
-        conditions=tuple(
-            JobConditionRow(
+        supplementary_notes=tuple(
+            SupplementaryNoteRow(
                 id=x.id,
                 job_description_id=job_description.id,
-                kind=x.kind.value,
                 text=x.text,
-                position=conditions[x.id],
+                position=supplementary_notes[x.id],
             )
-            for x in job_description.conditions
+            for x in job_description.supplementary_notes
         ),
         outcomes=tuple(outcomes),
         requirements=tuple(requirements),

@@ -54,8 +54,6 @@ export class SyntheticApi {
     };
     await change('', {
       job_title: '營運規劃與流程改善專員',
-      organization_unit: '營運管理處・流程改善組',
-      reports_to: '營運管理主管',
       baseline_competency_level: 3,
       purpose:
         '協助團隊把分散的工作資訊整理成可追溯的營運計畫，持續改善跨部門交接品質。\n以訪談、流程觀察與資料核對確認問題，提出可執行的改善方案，並追蹤成果與例外。',
@@ -64,8 +62,7 @@ export class SyntheticApi {
     for (const [index, name] of dutyNames.entries()) {
       await change('/duties', {
         name,
-        scope:
-          '從需求確認、現況整理、風險辨識到成果追蹤，與相關窗口共同維護作業資訊及交付品質。',
+        weight: [40, 35, 25][index],
       });
       const dutyId = jd.duties.at(-1)?.id;
       if (!dutyId) throw new Error('Missing created duty');
@@ -76,8 +73,6 @@ export class SyntheticApi {
         await change('/tasks', {
           name: `${name}：${task === 1 ? '整理現況與辨識差異' : '確認改善方案並追蹤執行'}`,
           duty_id: dutyId,
-          description:
-            '定期彙整營運資料，訪談實際執行人員，交叉核對來源、時間範圍與例外原因。\n整理決策所需的摘要，與相關窗口確認後更新追蹤紀錄。',
           competency_level: index + 2,
           outcomes: [
             '具備來源及核對日期的現況分析報告。',
@@ -122,23 +117,22 @@ export class SyntheticApi {
     }
     await change('/tasks', {
       name: '未分類：長字串與特殊內容核對',
-      description: 'DocumentReference_' + 'VeryLongUnbrokenIdentifier'.repeat(9),
       outcomes: ['保留 <script>alert("synthetic")</script> 作為普通文字，不執行內容。'],
-      requirements: ['中文、English、數字 0123456789 與換行都應完整可讀。'],
+      requirements: [
+        '中文、English、數字 0123456789 與換行都應完整可讀。',
+        'DocumentReference_' + 'VeryLongUnbrokenIdentifier'.repeat(9),
+      ],
     });
-    await change('/collaborations', {
-      collaborator_name: '業務、資訊與行政窗口',
-      scope:
-        '確認資料定義、協調交付時程並釐清跨部門責任；有爭議時記錄待確認事項及處理人。',
+    await change('/attitudes', {
+      name: '謹慎細心',
+      description: '資料有落差時先確認來源與定義，不以推測填入正式結果。',
     });
-    const conditions = [
-      ['work_environment', '以辦公室工作為主，視改善議題至現場觀察流程。'],
-      ['schedule_travel', '依團隊作業時間協調訪談；偶爾至其他辦公地點進行流程確認。'],
-      ['shared_authority', '可提出改善建議及追蹤進度；正式政策與資源配置由主管核定。'],
-      ['shared_collaboration', '跨單位協作時，共同確認工作定義、資訊來源與交付時間。'],
-      ['qualification', '具備基本資料整理、書面表達與跨部門溝通能力。'],
-    ];
-    for (const [kind, text] of conditions) await change('/conditions', { kind, text });
+    await change('/supplementary-notes', {
+      text: '依團隊作業時間協調訪談；偶爾至其他辦公地點進行流程確認。',
+    });
+    await change('/supplementary-notes', {
+      text: '具備基本資料整理、書面表達與跨部門溝通能力。',
+    });
     return { workspace, jd };
   }
 

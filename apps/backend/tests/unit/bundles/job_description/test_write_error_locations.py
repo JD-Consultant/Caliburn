@@ -13,14 +13,14 @@ from tests.unit.bundles.job_description.test_write_tools import Harness, payload
     "changes,location,reason",
     [
         (
-            [{"action": "set_field", "field": "description", "value": "PRIVATE"}],
+            [{"action": "set_field", "field": "text", "value": "PRIVATE"}],
             "changes[0].field",
             "不適用",
         ),
         (
             [
-                {"action": "set_field", "field": "scope", "value": "PRIVATE"},
-                {"action": "clear_field", "field": "scope"},
+                {"action": "set_field", "field": "description", "value": "PRIVATE"},
+                {"action": "clear_field", "field": "description"},
             ],
             "changes[1].field",
             "重複",
@@ -32,7 +32,7 @@ def test_revision_field_rejection_is_located_and_repairable(
 ) -> None:
     harness = Harness()
     created = payload(
-        harness.invoke("create_jd_item", {"item": {"kind": "duty", "name": "設備"}})
+        harness.invoke("create_jd_item", {"item": {"kind": "attitude", "name": "設備"}})
     )
     before = harness.store.snapshot()
     rejected = payload(
@@ -43,7 +43,8 @@ def test_revision_field_rejection_is_located_and_repairable(
     assert rejected["code"] == "invalid_arguments"
     assert location in rejected["message"] and reason in rejected["message"]
     if reason == "不適用":
-        assert "name" in rejected["next_action"] and "scope" in rejected["next_action"]
+        assert "name" in rejected["next_action"]
+        assert "description" in rejected["next_action"]
     assert "PRIVATE" not in json.dumps(rejected)
     assert harness.store.snapshot() == before and harness.store.commits == 1
 
@@ -52,13 +53,15 @@ def test_revision_field_rejection_is_located_and_repairable(
             "revise_jd_item",
             {
                 "read_ref": created["read_ref"],
-                "changes": [{"action": "set_field", "field": "scope", "value": "維護"}],
+                "changes": [
+                    {"action": "set_field", "field": "description", "value": "維護"}
+                ],
             },
         )
     )
     assert repaired["status"] == "updated"
     assert harness.store.commits == 2
-    assert harness.store.snapshot().duties[0].scope == "維護"
+    assert harness.store.snapshot().attitudes[0].description == "維護"
 
 
 @pytest.mark.parametrize("nested", [False, True])
@@ -159,7 +162,7 @@ def test_blank_nested_text_rejection_uses_parameter_path_without_union_names() -
                 "read_ref": harness.ref("duty", duty),
                 "changes": [
                     {"action": "set_field", "field": "name", "value": "PRIVATE"},
-                    {"action": "set_field", "field": "scope", "value": "  "},
+                    {"action": "set_field", "field": "name", "value": "  "},
                 ],
             },
         )
@@ -227,11 +230,7 @@ def test_movement_field_rejection_keeps_the_original_content_change_index() -> N
                 },
                 "before_read_ref": None,
                 "content_changes": [
-                    {
-                        "action": "set_duty_scope",
-                        "duty_read_ref": harness.ref("duty", old_duty),
-                        "scope": "設備維護",
-                    },
+                    {"action": "set_competency_level", "value": 3},
                     {"action": "set_field", "field": "name", "value": "新名"},
                     {"action": "set_field", "field": "name", "value": "PRIVATE"},
                 ],

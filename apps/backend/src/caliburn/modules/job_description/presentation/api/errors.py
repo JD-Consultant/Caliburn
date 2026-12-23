@@ -99,8 +99,8 @@ _REJECTIONS: dict[type[Exception], tuple[int, str]] = {
     domain.SkillNotFoundError: (404, "skill_not_found"),
     domain.TaskOutcomeNotFoundError: (404, "outcome_not_found"),
     domain.TaskRequirementNotFoundError: (404, "requirement_not_found"),
-    domain.CollaborationNotFoundError: (404, "collaboration_not_found"),
-    domain.JobConditionNotFoundError: (404, "condition_not_found"),
+    domain.AttitudeNotFoundError: (404, "attitude_not_found"),
+    domain.SupplementaryNoteNotFoundError: (404, "supplementary_note_not_found"),
     application.JobDescriptionAlreadyExistsError: (409, "jd_already_exists"),
     application.JobDescriptionNameConflictError: (409, "jd_name_conflict"),
     domain.DuplicateNameError: (409, "jd_name_conflict"),
@@ -112,10 +112,10 @@ _REJECTIONS: dict[type[Exception], tuple[int, str]] = {
     domain.InvalidNameError: (422, "invalid_name"),
     domain.InvalidTextError: (422, "invalid_text"),
     domain.InvalidCompetencyLevelError: (422, "invalid_competency_level"),
+    domain.InvalidDutyWeightError: (422, "invalid_duty_weight"),
     domain.InvalidTaskOrderError: (422, "invalid_order"),
     InvalidDefinitionOrderError: (422, "invalid_order"),
     domain.InvalidJobDescriptionRecordOrderError: (422, "invalid_order"),
-    domain.InvalidCollaborationNameError: (422, "invalid_collaborator_name"),
 }
 
 

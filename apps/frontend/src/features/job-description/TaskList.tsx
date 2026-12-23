@@ -69,15 +69,6 @@ function TaskRow({
         hidden={!expanded}
         className="jd-task-content"
       >
-        <p
-          className={
-            task.description !== null
-              ? 'jd-task-description'
-              : 'jd-task-description jd-empty'
-          }
-        >
-          {task.description !== null ? task.description : '尚未填寫任務說明。'}
-        </p>
         <div className="jd-task-text-groups">
           <TaskTextList
             title="工作產出"

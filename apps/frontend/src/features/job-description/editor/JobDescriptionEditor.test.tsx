@@ -13,7 +13,6 @@ import { JobDescriptionEditor } from './JobDescriptionEditor';
 const task: TaskResponse = {
   id: '22222222-2222-4222-8222-222222222222',
   name: '分析作業',
-  description: null,
   competency_level: null,
   duty_id: null,
   outcomes: [],
@@ -55,12 +54,18 @@ beforeEach(() => {
 const titledDuty = {
   id: '88888888-8888-4888-8888-888888888888',
   name: '營運資訊分析',
-  scope: '固定職責範圍',
+  weight: 40,
 };
 const titledDocument = {
   ...initial,
   duties: [titledDuty],
-  tasks: [{ ...task, duty_id: titledDuty.id, description: '固定任務說明' }],
+  tasks: [
+    {
+      ...task,
+      duty_id: titledDuty.id,
+      requirements: [{ id: 'requirement-1', text: '固定行為指標' }],
+    },
+  ],
 };
 
 it.each([
@@ -68,13 +73,13 @@ it.each([
     name: titledDuty.name,
     field: '職責名稱',
     toggle: `職責 ${titledDuty.name}`,
-    content: '固定職責範圍',
+    content: '40%',
   },
   {
     name: task.name,
     field: '任務名稱',
     toggle: `任務 ${task.name}`,
-    content: '固定任務說明',
+    content: '固定行為指標',
   },
 ])(
   '$field 只呈現一份標題，文字編輯與箭頭收合互不干擾',
@@ -361,7 +366,7 @@ it('文字保存期間不能開第二槽，完成後新增使用最新版本', a
   const duty = {
     id: '55555555-5555-4555-8555-555555555555',
     name: '新增的職責',
-    scope: null,
+    weight: null,
   };
   const saved: JobDescriptionResponse = { ...initial, purpose: '修改目的', version: 2 };
   const added: JobDescriptionResponse = { ...saved, duties: [duty], version: 3 };
@@ -390,7 +395,7 @@ it('文字保存期間不能開第二槽，完成後新增使用最新版本', a
     expect.stringContaining('/duties'),
     expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ expected_version: 2, name: duty.name, scope: null }),
+      body: JSON.stringify({ expected_version: 2, name: duty.name }),
     }),
   );
   expect(screen.queryByRole('button', { name: '建立職責' })).not.toBeInTheDocument();
@@ -472,12 +477,12 @@ it('任務跨職責移動成功會展開目的職責，焦點落在任務收合�
   const source = {
     id: '66666666-6666-4666-8666-666666666666',
     name: '職責甲',
-    scope: null,
+    weight: null,
   };
   const destination = {
     id: '77777777-7777-4777-8777-777777777777',
     name: '職責乙',
-    scope: null,
+    weight: null,
   };
   const value: JobDescriptionResponse = {
     ...initial,

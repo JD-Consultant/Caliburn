@@ -1,14 +1,14 @@
 /** JD 內容的具名 HTTP 操作；完整回覆交給保存協調決定快取更新。 */
 import type {
   JobDescriptionResponse,
-  AddCollaborationRequest,
-  AddConditionRequest,
+  AddAttitudeRequest,
+  AddSupplementaryNoteRequest,
   AddDutyRequest,
   AddKnowledgeRequest,
   AddSkillRequest,
   AddTaskRequest,
-  UpdateCollaborationRequest,
-  UpdateConditionRequest,
+  UpdateAttitudeRequest,
+  UpdateSupplementaryNoteRequest,
   UpdateDutyRequest,
   UpdateJobDescriptionRequest,
   UpdateKnowledgeRequest,
@@ -17,14 +17,14 @@ import type {
 } from '../../shared/api/generated/types.gen';
 
 import {
-  validateAddCollaborationRequest,
-  validateAddConditionRequest,
+  validateAddAttitudeRequest,
+  validateAddSupplementaryNoteRequest,
   validateAddDutyRequest,
   validateAddKnowledgeRequest,
   validateAddSkillRequest,
   validateAddTaskRequest,
-  validateUpdateCollaborationRequest,
-  validateUpdateConditionRequest,
+  validateUpdateAttitudeRequest,
+  validateUpdateSupplementaryNoteRequest,
   validateUpdateDutyRequest,
   validateUpdateJobDescriptionRequest,
   validateUpdateKnowledgeRequest,
@@ -302,121 +302,121 @@ export function moveSkill(
   });
 }
 
-export function addCollaboration(
+export function addAttitude(
   workspaceId: string,
   jdId: string,
-  body: AddCollaborationRequest,
+  body: AddAttitudeRequest,
 ): Promise<JobDescriptionResponse> {
   return writeJobDescription(
     workspaceId,
     jdId,
-    `/collaborations`,
+    `/attitudes`,
     'POST',
     body,
-    validateAddCollaborationRequest,
+    validateAddAttitudeRequest,
     201,
   );
 }
 
-export function updateCollaboration(
+export function updateAttitude(
   workspaceId: string,
   jdId: string,
-  collaborationId: string,
-  body: UpdateCollaborationRequest,
+  attitudeId: string,
+  body: UpdateAttitudeRequest,
 ): Promise<JobDescriptionResponse> {
   return writeJobDescription(
     workspaceId,
     jdId,
-    `/collaborations/${encodeURIComponent(collaborationId)}`,
+    `/attitudes/${encodeURIComponent(attitudeId)}`,
     'PATCH',
     body,
-    validateUpdateCollaborationRequest,
+    validateUpdateAttitudeRequest,
     200,
   );
 }
 
-export function deleteCollaboration(
+export function deleteAttitude(
   workspaceId: string,
   jdId: string,
-  collaborationId: string,
+  attitudeId: string,
   expectedVersion: number,
 ): Promise<JobDescriptionResponse> {
   return deleteJobDescriptionContent(
     workspaceId,
     jdId,
-    `/collaborations/${encodeURIComponent(collaborationId)}`,
+    `/attitudes/${encodeURIComponent(attitudeId)}`,
     expectedVersion,
   );
 }
 
-export function moveCollaboration(
+export function moveAttitude(
   workspaceId: string,
   jdId: string,
-  collaborationId: string,
+  attitudeId: string,
   body: PlacementInput,
 ): Promise<JobDescriptionResponse> {
   const { before_id, ...write } = body;
-  return updateCollaboration(workspaceId, jdId, collaborationId, {
+  return updateAttitude(workspaceId, jdId, attitudeId, {
     ...write,
     placement: before_id === undefined ? {} : { before_id },
   });
 }
 
-export function addCondition(
+export function addSupplementaryNote(
   workspaceId: string,
   jdId: string,
-  body: AddConditionRequest,
+  body: AddSupplementaryNoteRequest,
 ): Promise<JobDescriptionResponse> {
   return writeJobDescription(
     workspaceId,
     jdId,
-    `/conditions`,
+    `/supplementary-notes`,
     'POST',
     body,
-    validateAddConditionRequest,
+    validateAddSupplementaryNoteRequest,
     201,
   );
 }
 
-export function updateCondition(
+export function updateSupplementaryNote(
   workspaceId: string,
   jdId: string,
-  conditionId: string,
-  body: UpdateConditionRequest,
+  noteId: string,
+  body: UpdateSupplementaryNoteRequest,
 ): Promise<JobDescriptionResponse> {
   return writeJobDescription(
     workspaceId,
     jdId,
-    `/conditions/${encodeURIComponent(conditionId)}`,
+    `/supplementary-notes/${encodeURIComponent(noteId)}`,
     'PATCH',
     body,
-    validateUpdateConditionRequest,
+    validateUpdateSupplementaryNoteRequest,
     200,
   );
 }
 
-export function deleteCondition(
+export function deleteSupplementaryNote(
   workspaceId: string,
   jdId: string,
-  conditionId: string,
+  noteId: string,
   expectedVersion: number,
 ): Promise<JobDescriptionResponse> {
   return deleteJobDescriptionContent(
     workspaceId,
     jdId,
-    `/conditions/${encodeURIComponent(conditionId)}`,
+    `/supplementary-notes/${encodeURIComponent(noteId)}`,
     expectedVersion,
   );
 }
 
-export function moveCondition(
+export function moveSupplementaryNote(
   workspaceId: string,
   jdId: string,
-  conditionId: string,
+  noteId: string,
   body: PlacementInput,
 ): Promise<JobDescriptionResponse> {
   const { before_id, ...write } = body;
-  return updateCondition(workspaceId, jdId, conditionId, {
+  return updateSupplementaryNote(workspaceId, jdId, noteId, {
     ...write,
     placement: before_id === undefined ? {} : { before_id },
   });
@@ -632,15 +632,6 @@ export function moveSkillReference(
       },
     ],
   });
-}
-
-export function reclassifyCondition(
-  workspaceId: string,
-  jdId: string,
-  conditionId: string,
-  body: WriteInput & Pick<AddConditionRequest, 'kind'>,
-): Promise<JobDescriptionResponse> {
-  return updateCondition(workspaceId, jdId, conditionId, body);
 }
 
 export function createAndLinkKnowledge(

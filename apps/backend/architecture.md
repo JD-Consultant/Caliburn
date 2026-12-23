@@ -57,7 +57,7 @@
 | 模組 | 擁有的規則及資料 | 公開能力／輸入與輸出 | 不承擔 |
 |---|---|---|---|
 | `workspace` | Workspace 身分、受訪者、資料歸屬與生命週期 | 建立、查詢、列出、改名、刪除；以 Workspace ID 定位 | 模型執行、JD 內部規則、共用公版內容 |
-| `job_description` | 單一 JD 聚合；職責、任務、O/P、共用 K/S、引用、協作、條件、排序；完整歷史 | Workspace／JD ID＋局部操作＋版本前置；回完整 JD／版本；查版、Diff、恢復、匯出 | 訪談原文、模型短 ID、Prompt、Memory 分析 |
+| `job_description` | 單一 JD 聚合；職責、任務、O/P、共用 K/S、態度、說明與補充事項、引用、排序；完整歷史 | Workspace／JD ID＋局部操作＋版本前置；回完整 JD／版本；查版、Diff、恢復、匯出 | 訪談原文、模型短 ID、Prompt、Memory 分析 |
 | [`interview`](src/caliburn/modules/interview/README.md) | 正式原話、逐題問題／答案、順序與整輪撤回 | 保存、依 Workspace／輪次列出有序訪談、指定原件查讀、撤回；近期範圍由使用者選取 | 模型推理、工具排程、等待回答的恢復位置 |
 | `memory` | 工作情境與工作理解、修訂、來源關係、發布版本、整理進度 | 讀取、編修、來源查驗、發布及版本查詢；回固定版本資料／導覽 | B1／B2 的模型 Prompt、模型 Loop |
 | [`plan`](src/caliburn/modules/plan/README.md) | 顧問工作安排的最新正文、修改與恢復快照 | 查目前內容、初始化、patch、取消所需的指定版本恢復；HTTP 只讀目前內容 | 判定 JD 已完成、另外扮演規劃 Agent、管理 Agent 取消流程 |
@@ -171,7 +171,7 @@ apps/
 
 ### JD 的資料與交易
 
-目前內容採關聯式資料：`job_descriptions`、`duties`、`job_tasks`、`task_outcomes`、`task_requirements`、`knowledge`、`skills`、`task_knowledge`、`task_skills`、`collaboration_entries`、`job_conditions`、`job_description_citations`。完整歷史由 `job_description_snapshots` 保存。具體欄位與複合外鍵見 [JD 資料結構](src/caliburn/modules/job_description/README.md)。
+目前內容採關聯式資料：`job_descriptions`、`duties`、`job_tasks`、`task_outcomes`、`task_requirements`、`knowledge`、`skills`、`task_knowledge`、`task_skills`、`attitudes`、`supplementary_notes`、`job_description_citations`。完整歷史由 `job_description_snapshots` 保存。具體欄位與複合外鍵見 [JD 資料結構](src/caliburn/modules/job_description/README.md)。
 
 JD 是一致性邊界：載入一份 JD，根方法修改內部 Entity，Repository 只保存變更；目前內容與完整快照在同一業務交易提交。歷史快照保存 UUID、引用、分類與順序；恢復指定舊版仍產生新版本。只有 JD 版本，沒有每個 Task 各自一套版本。
 

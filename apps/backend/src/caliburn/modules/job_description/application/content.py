@@ -3,19 +3,23 @@
 from typing import Literal, Self
 from uuid import UUID
 
-from caliburn.modules.job_description.domain.models.citation import Citation
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
+from caliburn.modules.job_description.domain.models.citation import Citation
 from caliburn.modules.job_description.domain.models.duty import Duty
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
 from caliburn.modules.job_description.domain.models.job_task import JobTask
 from caliburn.modules.job_description.domain.models.knowledge import Knowledge
 from caliburn.modules.job_description.domain.models.skill import Skill
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
+)
+from caliburn.modules.job_description.domain.rules.duty_weights import (
+    total_duty_weight,
+)
 from caliburn.shared.application.base_dto import BaseDTO
 
 type ItemKind = Literal[
@@ -26,8 +30,8 @@ type ItemKind = Literal[
     "requirement",
     "knowledge",
     "skill",
-    "collaboration",
-    "condition",
+    "attitude",
+    "supplementary_note",
     "citation",
 ]
 type ContentValue = str | int | UUID | None
@@ -36,8 +40,8 @@ type CollectionKind = Literal[
     "tasks",
     "knowledge",
     "skills",
-    "collaborations",
-    "conditions",
+    "attitudes",
+    "supplementary_notes",
     "outcomes",
     "requirements",
     "knowledge_ids",
@@ -49,11 +53,16 @@ type CollectionKind = Literal[
 class DutyResult(BaseDTO):
     id: UUID
     name: str
-    scope: str | None
+    weight: int | None
 
     @classmethod
     def from_duty(cls, duty: Duty) -> Self:
-        return cls(id=duty.id, name=duty.name.value, scope=duty.scope)
+        weight = duty.weight
+        return cls(
+            id=duty.id,
+            name=duty.name.value,
+            weight=weight.value if weight is not None else None,
+        )
 
 
 class KnowledgeResult(BaseDTO):
@@ -89,7 +98,6 @@ class TaskResult(BaseDTO):
     id: UUID
     duty_id: UUID | None
     name: str
-    description: str | None
     competency_level: int | None
     outcomes: tuple[TaskTextResult, ...]
     requirements: tuple[TaskTextResult, ...]
@@ -103,7 +111,6 @@ class TaskResult(BaseDTO):
             id=task.id,
             duty_id=task.duty_id,
             name=task.name.value,
-            description=task.description,
             competency_level=level.value if level is not None else None,
             outcomes=tuple(
                 TaskTextResult(id=outcome.id, text=outcome.text)
@@ -118,45 +125,49 @@ class TaskResult(BaseDTO):
         )
 
 
-class CollaborationResult(BaseDTO):
+class AttitudeResult(BaseDTO):
     id: UUID
-    collaborator_name: str
-    scope: str | None
+    name: str
+    description: str | None
 
     @classmethod
-    def from_collaboration(cls, collaboration: CollaborationEntry) -> Self:
+    def from_attitude(cls, attitude: Attitude) -> Self:
         return cls(
-            id=collaboration.id,
-            collaborator_name=collaboration.collaborator_name,
-            scope=collaboration.scope,
+            id=attitude.id,
+            name=attitude.name.value,
+            description=attitude.description,
         )
 
 
-class JobConditionResult(BaseDTO):
+class SupplementaryNoteResult(BaseDTO):
     id: UUID
-    kind: ConditionKind
     text: str
 
     @classmethod
-    def from_condition(cls, condition: JobCondition) -> Self:
-        return cls(id=condition.id, kind=condition.kind, text=condition.text)
+    def from_supplementary_note(cls, note: SupplementaryNote) -> Self:
+        return cls(
+            id=note.id,
+            text=note.text,
+        )
 
 
 class JobDescriptionContent(BaseDTO):
     job_description_id: UUID
     workspace_id: UUID
     job_title: str | None
-    organization_unit: str | None
-    reports_to: str | None
     purpose: str | None
     baseline_competency_level: int | None
     duties: tuple[DutyResult, ...]
     tasks: tuple[TaskResult, ...]
     knowledge: tuple[KnowledgeResult, ...]
     skills: tuple[SkillResult, ...]
-    collaborations: tuple[CollaborationResult, ...]
-    conditions: tuple[JobConditionResult, ...]
+    attitudes: tuple[AttitudeResult, ...]
+    supplementary_notes: tuple[SupplementaryNoteResult, ...]
     citations: tuple[Citation, ...] = ()
+
+    @property
+    def duty_weight_total(self) -> int | None:
+        return total_duty_weight(duty.weight for duty in self.duties)
 
     @staticmethod
     def from_domain(job_description: JobDescription) -> JobDescriptionContent:
@@ -165,8 +176,6 @@ class JobDescriptionContent(BaseDTO):
             job_description_id=job_description.id,
             workspace_id=job_description.workspace_id,
             job_title=job_description.job_title,
-            organization_unit=job_description.organization_unit,
-            reports_to=job_description.reports_to,
             purpose=job_description.purpose,
             baseline_competency_level=level.value if level is not None else None,
             duties=tuple(DutyResult.from_duty(duty) for duty in job_description.duties),
@@ -178,13 +187,13 @@ class JobDescriptionContent(BaseDTO):
             skills=tuple(
                 SkillResult.from_skill(skill) for skill in job_description.skills
             ),
-            collaborations=tuple(
-                CollaborationResult.from_collaboration(collaboration)
-                for collaboration in job_description.collaborations
+            attitudes=tuple(
+                AttitudeResult.from_attitude(attitude)
+                for attitude in job_description.attitudes
             ),
-            conditions=tuple(
-                JobConditionResult.from_condition(condition)
-                for condition in job_description.conditions
+            supplementary_notes=tuple(
+                SupplementaryNoteResult.from_supplementary_note(note)
+                for note in job_description.supplementary_notes
             ),
             citations=job_description.citations,
         )

@@ -27,7 +27,6 @@ export function TaskCreateForm({
     '新增任務',
     {
       name: '',
-      description: '',
       level: null,
       outcomes: [],
       requirements: [],
@@ -40,7 +39,6 @@ export function TaskCreateForm({
   );
   const {
     name,
-    description,
     level,
     outcomes,
     requirements,
@@ -64,7 +62,6 @@ export function TaskCreateForm({
       onSubmit={() =>
         onCreate({
           name: name,
-          description: description === '' ? null : description,
           duty_id: dutyId,
           competency_level: level,
           outcomes: outcomes.map((item) => item.text),
@@ -85,12 +82,6 @@ export function TaskCreateForm({
         value={name}
         onChange={(value) => draft.setValue({ ...draft.value, name: value })}
         required
-      />
-      <FormField
-        label="任務說明（選填）"
-        value={description}
-        onChange={(value) => draft.setValue({ ...draft.value, description: value })}
-        multiline
       />
       <CompetencyLevelPicker
         label="任務職能級別"
@@ -134,7 +125,6 @@ type TextDraft = { key: string; text: string };
 type DefinitionDraft = NewDefinitionRequest & { key: string };
 type TaskDraft = {
   name: string;
-  description: string;
   level: number | null;
   outcomes: TextDraft[];
   requirements: TextDraft[];
@@ -162,7 +152,6 @@ function isTaskDraft(value: unknown): value is TaskDraft {
   return (
     isRecord(value) &&
     typeof value.name === 'string' &&
-    typeof value.description === 'string' &&
     (value.level === null ||
       (typeof value.level === 'number' &&
         Number.isInteger(value.level) &&

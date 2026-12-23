@@ -16,16 +16,15 @@ CONTENT_FIELDS = {
     "job_description_id",
     "workspace_id",
     "job_title",
-    "organization_unit",
-    "reports_to",
     "purpose",
     "baseline_competency_level",
     "duties",
+    "duty_weight_total",
     "tasks",
     "knowledge",
     "skills",
-    "collaborations",
-    "conditions",
+    "attitudes",
+    "supplementary_notes",
     "citations",
 }
 
@@ -134,12 +133,12 @@ def jd_journey(jd_api_client: TestClient) -> JdHttpJourney:
 
 
 @pytest.mark.parametrize(
-    ("collection", "kind", "name_field", "detail_field"),
+    ("collection", "kind", "name_field", "detail_field", "detail"),
     [
-        ("duties", "duty", "name", "scope"),
-        ("knowledge", "knowledge", "name", "description"),
-        ("skills", "skill", "name", "description"),
-        ("collaborations", "collaboration", "collaborator_name", "scope"),
+        ("duties", "duty", "name", "weight", 40),
+        ("knowledge", "knowledge", "name", "description", "保留的描述"),
+        ("skills", "skill", "name", "description", "保留的描述"),
+        ("attitudes", "attitude", "name", "description", "保留的描述"),
     ],
 )
 def test_named_collection_crud_move_and_partial_update(
@@ -148,13 +147,14 @@ def test_named_collection_crud_move_and_partial_update(
     kind: str,
     name_field: str,
     detail_field: str,
+    detail: str | int,
 ) -> None:
     """各集合正確映射名稱／描述、目標與排序；null 清空而省略保留。"""
     journey = jd_journey
     first = journey.write(
         "POST",
         f"/{collection}",
-        {name_field: " 第一筆 ", detail_field: "保留的描述"},
+        {name_field: " 第一筆 ", detail_field: detail},
         status=201,
     )
     first_id = first[collection][-1]["id"]
@@ -162,7 +162,7 @@ def test_named_collection_crud_move_and_partial_update(
     second_id = second[collection][-1]["id"]
 
     journey.write("PATCH", f"/{collection}/{first_id}", {name_field: "已改名"})
-    assert journey.current[collection][0][detail_field] == "保留的描述"
+    assert journey.current[collection][0][detail_field] == detail
     journey.write("PATCH", f"/{collection}/{first_id}", {detail_field: None})
     assert journey.current[collection][0][name_field] == "已改名"
     assert journey.current[collection][0][detail_field] is None
@@ -192,7 +192,6 @@ def test_composite_task_creation_patch_move_and_delete(
         "/tasks",
         {
             "name": "處理客戶問題",
-            "description": " 原始描述 ",
             "duty_id": duty_id,
             "competency_level": 3,
             "outcomes": ["完成問題分類", "完成可追蹤回覆"],
@@ -239,13 +238,12 @@ def test_composite_task_creation_patch_move_and_delete(
     )
 
     journey.write("PATCH", f"/tasks/{task_id}", {"name": "完成問題處理"})
-    assert journey.current["tasks"][0]["description"] == " 原始描述 "
+    assert journey.current["tasks"][0]["competency_level"] == 3
     journey.write(
         "PATCH",
         f"/tasks/{task_id}",
-        {"description": None, "competency_level": None},
+        {"competency_level": None},
     )
-    assert journey.current["tasks"][0]["description"] is None
     assert journey.current["tasks"][0]["competency_level"] is None
     anchor = journey.write("POST", "/tasks", {"name": "未分類任務"}, status=201)
     anchor_id = anchor["tasks"][0]["id"]
@@ -355,36 +353,38 @@ def test_task_patch_uses_definition_identity_and_noop_link(
     assert len(journey.current[collection]) == 2
 
 
-def test_condition_routes_keep_text_classification_and_order_distinct(
+def test_supplementary_note_routes_keep_text_and_order_distinct(
     jd_journey: JdHttpJourney,
 ) -> None:
     journey = jd_journey
     first = journey.write(
         "POST",
-        "/conditions",
-        {"kind": "work_environment", "text": "現場工作"},
+        "/supplementary-notes",
+        {"text": "現場工作"},
         status=201,
     )
-    first_id = first["conditions"][-1]["id"]
+    first_id = first["supplementary_notes"][-1]["id"]
     second = journey.write(
         "POST",
-        "/conditions",
-        {"kind": "schedule_travel", "text": "每月出差"},
+        "/supplementary-notes",
+        {"text": "每月出差"},
         status=201,
     )
-    second_id = second["conditions"][-1]["id"]
-    journey.write("PATCH", f"/conditions/{first_id}", {"text": "操作設備"})
-    assert journey.current["conditions"][0]["kind"] == "work_environment"
-    journey.write("PATCH", f"/conditions/{first_id}", {"kind": "schedule_travel"})
+    second_id = second["supplementary_notes"][-1]["id"]
+    journey.write("PATCH", f"/supplementary-notes/{first_id}", {"text": "操作設備"})
     journey.write(
-        "PATCH", f"/conditions/{second_id}", {"placement": {"before_id": first_id}}
+        "PATCH",
+        f"/supplementary-notes/{second_id}",
+        {"placement": {"before_id": first_id}},
     )
-    assert journey.current["conditions"] == [
-        {"id": second_id, "kind": "schedule_travel", "text": "每月出差"},
-        {"id": first_id, "kind": "schedule_travel", "text": "操作設備"},
+    assert journey.current["supplementary_notes"] == [
+        {"id": second_id, "text": "每月出差"},
+        {"id": first_id, "text": "操作設備"},
     ]
-    journey.write("DELETE", f"/conditions/{first_id}")
-    assert [item["id"] for item in journey.current["conditions"]] == [second_id]
+    journey.write("DELETE", f"/supplementary-notes/{first_id}")
+    assert [item["id"] for item in journey.current["supplementary_notes"]] == [
+        second_id
+    ]
 
 
 def test_root_patch_preserves_omission_and_explicit_null(
@@ -396,15 +396,12 @@ def test_root_patch_preserves_omission_and_explicit_null(
         "",
         {
             "job_title": " 工程師 ",
-            "organization_unit": "技術部",
-            "reports_to": "主管",
             "baseline_competency_level": 3.0,
         },
     )
-    journey.write("PATCH", "", {"organization_unit": None})
+    journey.write("PATCH", "", {"purpose": None})
     assert journey.current["job_title"] == " 工程師 "
-    assert journey.current["organization_unit"] is None
-    assert journey.current["reports_to"] == "主管"
+    assert journey.current["purpose"] is None
     assert journey.current["baseline_competency_level"] == 3
 
 

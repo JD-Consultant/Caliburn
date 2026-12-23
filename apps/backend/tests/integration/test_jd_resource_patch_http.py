@@ -12,6 +12,11 @@ from caliburn.host.app import build_app
 from tests.reference_configuration import HOST_REFERENCE_CONFIGURATION
 
 
+def path_of(collection: str) -> str:
+    """回覆欄位名稱換成網址路徑。"""
+    return collection.replace("_", "-")
+
+
 class ResourceJourney:
     """使用公開 HTTP 建立合成前置，保留每次已提交結果供斷言。"""
 
@@ -29,7 +34,7 @@ class ResourceJourney:
 
     def add(self, collection: str, body: dict[str, Any]) -> str:
         response = self.client.post(
-            f"{self.url}/{collection}",
+            f"{self.url}/{path_of(collection)}",
             json={"expected_version": self.current["version"], **body},
         )
         assert response.status_code == 201, response.text
@@ -75,28 +80,33 @@ def resources(pg_engine: Engine) -> Iterator[ResourceJourney]:
 
 
 @pytest.mark.parametrize(
-    ("collection", "name_field", "detail_field"),
+    ("collection", "name_field", "detail_field", "old", "new"),
     [
-        ("duties", "name", "scope"),
-        ("knowledge", "name", "description"),
-        ("skills", "name", "description"),
-        ("collaborations", "collaborator_name", "scope"),
+        ("duties", "name", "weight", 40, 60),
+        ("knowledge", "name", "description", "舊內容", "新內容"),
+        ("skills", "name", "description", "舊內容", "新內容"),
+        ("attitudes", "name", "description", "舊內容", "新內容"),
     ],
 )
 def test_named_resource_patch_saves_fields_and_placement_in_one_version(
-    resources: ResourceJourney, collection: str, name_field: str, detail_field: str
+    resources: ResourceJourney,
+    collection: str,
+    name_field: str,
+    detail_field: str,
+    old: str | int,
+    new: str | int,
 ) -> None:
     first_id = resources.add(collection, {name_field: "第一筆"})
     second_id = resources.add(collection, {name_field: "第二筆"})
-    third_id = resources.add(collection, {name_field: "第三筆", detail_field: "舊內容"})
+    third_id = resources.add(collection, {name_field: "第三筆", detail_field: old})
     previous_version = resources.current["version"]
     previous_history = resources.history()
 
     result = resources.patch(
-        f"/{collection}/{third_id}",
+        f"/{path_of(collection)}/{third_id}",
         {
             name_field: "已修改",
-            detail_field: "新內容",
+            detail_field: new,
             "placement": {"before_id": first_id},
             "correlation_id": "resource-patch",
         },
@@ -108,7 +118,7 @@ def test_named_resource_patch_saves_fields_and_placement_in_one_version(
         second_id,
     ]
     assert result[collection][0][name_field] == "已修改"
-    assert result[collection][0][detail_field] == "新內容"
+    assert result[collection][0][detail_field] == new
     assert result["version"] == previous_version + 1
     history = resources.history()
     assert len(history) == len(previous_history) + 1
@@ -119,45 +129,36 @@ def test_named_resource_patch_saves_fields_and_placement_in_one_version(
     assert snapshot["content"][collection] == result[collection]
 
 
-def test_condition_patch_saves_text_kind_and_placement_in_one_version(
+def test_supplementary_note_patch_saves_text_and_placement_in_one_version(
     resources: ResourceJourney,
 ) -> None:
-    moved_id = resources.add(
-        "conditions", {"kind": "work_environment", "text": "待更正條件"}
-    )
-    unchanged_id = resources.add(
-        "conditions", {"kind": "work_environment", "text": "保留環境"}
-    )
-    first_id = resources.add(
-        "conditions", {"kind": "qualification", "text": "第一資格"}
-    )
-    second_id = resources.add(
-        "conditions", {"kind": "qualification", "text": "第二資格"}
-    )
+    moved_id = resources.add("supplementary_notes", {"text": "待更正條件"})
+    unchanged_id = resources.add("supplementary_notes", {"text": "保留環境"})
+    first_id = resources.add("supplementary_notes", {"text": "第一資格"})
+    second_id = resources.add("supplementary_notes", {"text": "第二資格"})
     previous_version = resources.current["version"]
     previous_history = resources.history()
 
     result = resources.patch(
-        f"/conditions/{moved_id}",
+        f"/supplementary-notes/{moved_id}",
         {
             "text": "更正後資格",
-            "kind": "qualification",
             "placement": {"before_id": second_id},
         },
     )
 
-    assert result["conditions"] == [
-        {"id": unchanged_id, "kind": "work_environment", "text": "保留環境"},
-        {"id": first_id, "kind": "qualification", "text": "第一資格"},
-        {"id": moved_id, "kind": "qualification", "text": "更正後資格"},
-        {"id": second_id, "kind": "qualification", "text": "第二資格"},
+    assert result["supplementary_notes"] == [
+        {"id": unchanged_id, "text": "保留環境"},
+        {"id": first_id, "text": "第一資格"},
+        {"id": moved_id, "text": "更正後資格"},
+        {"id": second_id, "text": "第二資格"},
     ]
     assert result["version"] == previous_version + 1
     assert len(resources.history()) == len(previous_history) + 1
     snapshot = resources.client.get(
         f"{resources.url}/history/{result['version']}"
     ).json()
-    assert snapshot["content"]["conditions"] == result["conditions"]
+    assert snapshot["content"]["supplementary_notes"] == result["supplementary_notes"]
 
 
 def test_resource_action_routes_are_removed(resources: ResourceJourney) -> None:
@@ -165,22 +166,21 @@ def test_resource_action_routes_are_removed(resources: ResourceJourney) -> None:
         ("duties", {"name": "職責"}),
         ("knowledge", {"name": "知識"}),
         ("skills", {"name": "技能"}),
-        ("collaborations", {"collaborator_name": "協作"}),
-        ("conditions", {"kind": "qualification", "text": "資格"}),
+        ("attitudes", {"name": "態度"}),
+        ("supplementary_notes", {"text": "資格"}),
     ]
     for collection, body in cases:
         item_id = resources.add(collection, body)
         response = resources.client.post(
-            f"{resources.url}/{collection}/{item_id}:move",
+            f"{resources.url}/{path_of(collection)}/{item_id}:move",
             json={"expected_version": resources.current["version"]},
         )
         assert response.status_code in {404, 405}, response.text
-    condition_id = resources.current["conditions"][0]["id"]
+    supplementary_note_id = resources.current["supplementary_notes"][0]["id"]
     response = resources.client.post(
-        f"{resources.url}/conditions/{condition_id}:reclassify",
+        f"{resources.url}/supplementary-notes/{supplementary_note_id}:reclassify",
         json={
             "expected_version": resources.current["version"],
-            "kind": "qualification",
         },
     )
     assert response.status_code in {404, 405}, response.text
@@ -194,9 +194,9 @@ def test_resource_action_routes_are_removed(resources: ResourceJourney) -> None:
             "jd_move_duty",
             "jd_move_knowledge",
             "jd_move_skill",
-            "jd_move_collaboration",
-            "jd_move_condition",
-            "jd_reclassify_condition",
+            "jd_move_attitude",
+            "jd_move_supplementary_note",
+            "jd_reclassify_supplementary_note",
         }
     )
 
@@ -207,7 +207,7 @@ def test_resource_action_routes_are_removed(resources: ResourceJourney) -> None:
         ("duties", "name"),
         ("knowledge", "name"),
         ("skills", "name"),
-        ("collaborations", "collaborator_name"),
+        ("attitudes", "name"),
     ],
 )
 def test_named_resource_keeps_position_until_placement_is_explicit(
@@ -217,14 +217,16 @@ def test_named_resource_keeps_position_until_placement_is_explicit(
     second_id = resources.add(collection, {name_field: "第二筆"})
     third_id = resources.add(collection, {name_field: "第三筆"})
 
-    result = resources.patch(f"/{collection}/{first_id}", {name_field: "第一筆已修改"})
+    result = resources.patch(
+        f"/{path_of(collection)}/{first_id}", {name_field: "第一筆已修改"}
+    )
     assert [item["id"] for item in result[collection]] == [
         first_id,
         second_id,
         third_id,
     ]
 
-    result = resources.patch(f"/{collection}/{first_id}", {"placement": {}})
+    result = resources.patch(f"/{path_of(collection)}/{first_id}", {"placement": {}})
     assert [item["id"] for item in result[collection]] == [
         second_id,
         third_id,
@@ -232,7 +234,7 @@ def test_named_resource_keeps_position_until_placement_is_explicit(
     ]
 
     result = resources.patch(
-        f"/{collection}/{second_id}", {"placement": {"before_id": None}}
+        f"/{path_of(collection)}/{second_id}", {"placement": {"before_id": None}}
     )
     assert [item["id"] for item in result[collection]] == [
         third_id,
@@ -241,56 +243,43 @@ def test_named_resource_keeps_position_until_placement_is_explicit(
     ]
 
 
-def test_condition_kind_only_appends_to_new_group_and_same_kind_keeps_order(
+def test_supplementary_notes_keep_order_until_placement_is_explicit(
     resources: ResourceJourney,
 ) -> None:
-    first_id = resources.add(
-        "conditions", {"kind": "work_environment", "text": "第一環境"}
-    )
-    second_id = resources.add(
-        "conditions", {"kind": "work_environment", "text": "第二環境"}
-    )
-    qualification_id = resources.add(
-        "conditions", {"kind": "qualification", "text": "既有資格"}
-    )
+    first_id = resources.add("supplementary_notes", {"text": "第一筆"})
+    second_id = resources.add("supplementary_notes", {"text": "第二筆"})
+    third_id = resources.add("supplementary_notes", {"text": "第三筆"})
     previous = resources.current
     previous_history = resources.history()
 
-    result = resources.patch(f"/conditions/{first_id}", {"kind": "work_environment"})
+    result = resources.patch(f"/supplementary-notes/{first_id}", {"text": "第一筆"})
     assert result == previous
     assert resources.history() == previous_history
 
-    result = resources.patch(f"/conditions/{first_id}", {"text": "修改環境"})
-    assert [item["id"] for item in result["conditions"]] == [
-        first_id,
-        second_id,
-        qualification_id,
+    result = resources.patch(f"/supplementary-notes/{first_id}", {"text": "修改內容"})
+    assert result["supplementary_notes"] == [
+        {"id": first_id, "text": "修改內容"},
+        {"id": second_id, "text": "第二筆"},
+        {"id": third_id, "text": "第三筆"},
     ]
-
-    result = resources.patch(f"/conditions/{first_id}", {"kind": "qualification"})
-    assert result["conditions"] == [
-        {"id": second_id, "kind": "work_environment", "text": "第二環境"},
-        {"id": qualification_id, "kind": "qualification", "text": "既有資格"},
-        {"id": first_id, "kind": "qualification", "text": "修改環境"},
+    result = resources.patch(f"/supplementary-notes/{first_id}", {"placement": {}})
+    assert [item["id"] for item in result["supplementary_notes"]] == [
+        second_id,
+        third_id,
+        first_id,
     ]
     result = resources.patch(
-        f"/conditions/{first_id}", {"placement": {"before_id": qualification_id}}
+        f"/supplementary-notes/{first_id}", {"placement": {"before_id": third_id}}
     )
-    assert [item["id"] for item in result["conditions"]] == [
+    assert [item["id"] for item in result["supplementary_notes"]] == [
         second_id,
         first_id,
-        qualification_id,
-    ]
-    result = resources.patch(f"/conditions/{first_id}", {"placement": {}})
-    assert [item["id"] for item in result["conditions"]] == [
-        second_id,
-        qualification_id,
-        first_id,
+        third_id,
     ]
 
 
 RESOURCE_CASES = [
-    ("duties", {"name": "原始職責", "scope": "原始範圍"}, {"name": "修改職責"}),
+    ("duties", {"name": "原始職責", "weight": 40}, {"name": "修改職責"}),
     (
         "knowledge",
         {"name": "原始知識", "description": "原始描述"},
@@ -298,36 +287,32 @@ RESOURCE_CASES = [
     ),
     ("skills", {"name": "原始技能", "description": "原始描述"}, {"name": "修改技能"}),
     (
-        "collaborations",
-        {"collaborator_name": "原始協作", "scope": "原始範圍"},
-        {"collaborator_name": "修改協作"},
+        "attitudes",
+        {"name": "原始態度", "description": "原始說明"},
+        {"name": "修改態度"},
     ),
     (
-        "conditions",
-        {"text": "原始環境", "kind": "work_environment"},
-        {"text": "修改資格", "kind": "qualification"},
+        "supplementary_notes",
+        {"text": "原始環境"},
+        {"text": "修改資格"},
     ),
 ]
 
 
 @pytest.mark.parametrize(("collection", "original", "updates"), RESOURCE_CASES)
-def test_invalid_anchor_rolls_back_fields_classification_and_history(
+def test_invalid_anchor_rolls_back_fields_and_history(
     resources: ResourceJourney,
     collection: str,
     original: dict[str, Any],
     updates: dict[str, Any],
 ) -> None:
     item_id = resources.add(collection, original)
-    # Condition 的舊分類錨點不能用於修改後的新分類。
-    wrong_group_id = resources.add(
-        "conditions", {"kind": "work_environment", "text": "另一組錨點"}
-    )
     previous = resources.current
     previous_history = resources.history()
 
-    for anchor in (str(uuid4()), item_id, wrong_group_id):
+    for anchor in (str(uuid4()), item_id):
         response = resources.client.patch(
-            f"{resources.url}/{collection}/{item_id}",
+            f"{resources.url}/{path_of(collection)}/{item_id}",
             json={
                 "expected_version": previous["version"],
                 **updates,
@@ -353,11 +338,11 @@ def test_resource_patch_noop_keeps_version_but_stale_noop_is_rejected(
     previous_history = resources.history()
     payload = {**original, "placement": {"before_id": None}}
 
-    assert resources.patch(f"/{collection}/{item_id}", payload) == previous
+    assert resources.patch(f"/{path_of(collection)}/{item_id}", payload) == previous
     assert resources.history() == previous_history
 
     response = resources.client.patch(
-        f"{resources.url}/{collection}/{item_id}",
+        f"{resources.url}/{path_of(collection)}/{item_id}",
         json={"expected_version": previous["version"] - 1, **payload},
     )
     assert response.status_code == 409, response.text
@@ -386,7 +371,7 @@ def test_resource_patch_rejects_absent_intent_null_placement_and_unknown_fields(
         {**updates, "readonly": "rejected"},
     ):
         response = resources.client.patch(
-            f"{resources.url}/{collection}/{item_id}",
+            f"{resources.url}/{path_of(collection)}/{item_id}",
             json={"expected_version": previous["version"], **body},
         )
         assert response.status_code == 422, response.text
@@ -396,15 +381,14 @@ def test_resource_patch_rejects_absent_intent_null_placement_and_unknown_fields(
         assert resources.history() == previous_history
 
 
-@pytest.mark.parametrize("field", ["text", "kind"])
-def test_condition_patch_rejects_null_required_fields(
-    resources: ResourceJourney, field: str
+def test_supplementary_note_patch_rejects_null_text(
+    resources: ResourceJourney,
 ) -> None:
-    item_id = resources.add("conditions", {"kind": "qualification", "text": "資格"})
+    item_id = resources.add("supplementary_notes", {"text": "資格"})
     previous = resources.current
     response = resources.client.patch(
-        f"{resources.url}/conditions/{item_id}",
-        json={"expected_version": previous["version"], field: None},
+        f"{resources.url}/supplementary-notes/{item_id}",
+        json={"expected_version": previous["version"], "text": None},
     )
     assert response.status_code == 422, response.text
     assert resources.client.get(resources.url).json() == previous
@@ -431,7 +415,7 @@ def test_definition_placement_does_not_reorder_task_references(
     )
 
     result = resources.patch(
-        f"/{collection}/{second_id}",
+        f"/{path_of(collection)}/{second_id}",
         {"name": "已改名的第二定義", "placement": {"before_id": first_id}},
     )
 

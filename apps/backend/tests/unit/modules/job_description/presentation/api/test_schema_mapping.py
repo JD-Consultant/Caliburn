@@ -7,11 +7,11 @@ import pytest
 from pydantic import ValidationError
 
 from caliburn.modules.job_description.application.content import (
-    CollaborationResult,
+    AttitudeResult,
     DutyResult,
-    JobConditionResult,
     KnowledgeResult,
     SkillResult,
+    SupplementaryNoteResult,
     TaskResult,
     TaskTextResult,
 )
@@ -33,9 +33,7 @@ from caliburn.modules.job_description.application.tasks.inputs import (
     ExistingDefinitionInput,
     NewDefinitionInput,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.presentation.api.schemas.content import (
-    AddConditionRequest,
     JobDescriptionResponse,
 )
 from caliburn.modules.job_description.presentation.api.schemas.history import (
@@ -62,7 +60,6 @@ def test_add_task_maps_ordered_union_and_lists_to_application_inputs() -> None:
             "expected_version": 1.0,
             "correlation_id": "run-1",
             "name": "任務",
-            "description": "原文",
             "duty_id": str(DUTY_ID),
             "competency_level": 2.0,
             "outcomes": ["成果一", "成果二"],
@@ -80,7 +77,6 @@ def test_add_task_maps_ordered_union_and_lists_to_application_inputs() -> None:
     assert result.expected_version == 1
     assert result.correlation_id == "run-1"
     assert result.name == "任務"
-    assert result.description == "原文"
     assert result.duty_id == DUTY_ID
     assert result.competency_level == 2
     assert result.outcomes == ("成果一", "成果二")
@@ -133,31 +129,20 @@ def test_move_task_requires_destination_but_explicit_null_unclassifies() -> None
     assert "destination_duty_id" in TaskPlacementRequest.model_json_schema()["required"]
 
 
-def test_condition_kind_is_internal_enum_after_wire_validation() -> None:
-    request = AddConditionRequest.model_validate(
-        {"expected_version": 1, "kind": "qualification", "text": "條件"}
-    )
-    assert request.kind is ConditionKind.QUALIFICATION
-    assert request.model_dump()["kind"] is ConditionKind.QUALIFICATION
-
-
 @pytest.fixture
 def description() -> JobDescriptionResult:
     return JobDescriptionResult(
         job_description_id=JD_ID,
         workspace_id=UUID("00112233-4455-6677-8899-aabbccddee00"),
         job_title="職稱",
-        organization_unit=None,
-        reports_to=None,
         purpose="目的",
         baseline_competency_level=3,
-        duties=(DutyResult(id=DUTY_ID, name="職責", scope=None),),
+        duties=(DutyResult(id=DUTY_ID, name="職責", weight=None),),
         tasks=(
             TaskResult(
                 id=TASK_ID,
                 duty_id=DUTY_ID,
                 name="任務",
-                description=None,
                 competency_level=2,
                 outcomes=(TaskTextResult(id=UUID(int=5), text="成果"),),
                 requirements=(TaskTextResult(id=UUID(int=6), text="要求"),),
@@ -167,14 +152,8 @@ def description() -> JobDescriptionResult:
         ),
         knowledge=(KnowledgeResult(id=KNOWLEDGE_ID, name="知識", description=None),),
         skills=(SkillResult(id=SKILL_ID, name="技能", description="說明"),),
-        collaborations=(
-            CollaborationResult(id=UUID(int=7), collaborator_name="對象", scope=None),
-        ),
-        conditions=(
-            JobConditionResult(
-                id=UUID(int=8), kind=ConditionKind.QUALIFICATION, text="條件"
-            ),
-        ),
+        attitudes=(AttitudeResult(id=UUID(int=7), name="對象", description=None),),
+        supplementary_notes=(SupplementaryNoteResult(id=UUID(int=8), text="條件"),),
         version=3,
     )
 
@@ -188,7 +167,7 @@ def test_write_response_projects_complete_content_and_version(
     assert response["version"] == 3
     assert response["tasks"][0]["outcomes"][0]["text"] == "成果"
     assert response["tasks"][0]["knowledge_ids"] == [str(KNOWLEDGE_ID)]
-    assert response["conditions"][0]["kind"] == "qualification"
+    assert response["supplementary_notes"][0]["text"] == "條件"
     assert not {"position", "created_items", "before", "changed"} & response.keys()
 
 

@@ -51,7 +51,7 @@ def test_http_keeps_citations_and_reads_withdrawn_source_without_agent(
             base + f"/tasks/{T1}",
             json={
                 "expected_version": 1,
-                "description": "原子描述修改",
+                "name": "原子名稱修改",
                 "citations": [
                     {"action": "add", "source": source.model_dump(mode="json")}
                 ],

@@ -44,23 +44,19 @@ def test_create_empty_job_description_is_committed(pg_engine: Engine) -> None:
     assert result.job_description_id.version == 7
     assert result.workspace_id == workspace.workspace_id
     assert result.version == 1
-    assert result.collaborations == ()
-    assert result.conditions == ()
+    assert result.attitudes == ()
+    assert result.supplementary_notes == ()
     assert (
         result.job_title,
-        result.organization_unit,
-        result.reports_to,
         result.purpose,
         result.baseline_competency_level,
-    ) == (None, None, None, None, None)
+    ) == (None, None, None)
     with pg_engine.connect() as observer:
         row = observer.execute(text("SELECT * FROM job_descriptions")).mappings().one()
     assert dict(row) == {
         "id": result.job_description_id,
         "workspace_id": workspace.workspace_id,
         "job_title": None,
-        "organization_unit": None,
-        "reports_to": None,
         "purpose": None,
         "baseline_competency_level": None,
         "version": 1,

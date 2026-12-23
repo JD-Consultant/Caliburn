@@ -13,7 +13,7 @@ test('JD 點文字、單一槽、鍵盤保存及收合導覽保留草稿', async
   await expect(title).toBeFocused();
   await title.fill('營運分析師');
   await expect(
-    page.getByRole('button', { name: '修改組織單位', exact: true }),
+    page.getByRole('button', { name: '修改職務目的', exact: true }),
   ).toHaveAttribute('aria-disabled', 'true');
   const saved = page.waitForResponse(
     (response) =>

@@ -38,7 +38,7 @@ assert resolved[refs[target]] == target
 - `get_or_create_refs(workspace_id, targets) -> dict[ReferenceTarget, str]`：同 Workspace／種類／UUID 只配置一次；獨立短交易提交完成才回傳。
 - `resolve_refs(workspace_id, refs) -> dict[str, ReferenceTarget]`：整批解析，任一無效就拒絕，不回部分結果；成功只表示本 Workspace 有此完整短碼的映射。
 - 空批次回 `{}`，重複折疊，回傳順序無業務意義。兩者是同步 I/O；async 接入沿框架 worker／`asyncio.to_thread`，不在 event loop 直接呼叫。建構不連線，每次呼叫各自取得／關閉 Session，不關閉借入 engine。
-- `ReferenceTarget` 是 frozen dataclass；`resource_kind` 為 Literal，`resource_id` 為 UUID。固定種類為 message、duty、task、outcome、requirement、knowledge、skill、collaboration、condition、occupation、citation。citation 僅定位引用 UUID，引用業務規則歸 JD。
+- `ReferenceTarget` 是 frozen dataclass；`resource_kind` 為 Literal，`resource_id` 為 UUID。固定種類為 message、duty、task、outcome、requirement、knowledge、skill、attitude、supplementary_note、occupation、citation。citation 僅定位引用 UUID，引用業務規則歸 JD。
 
 模型短碼必須符合 `<resource_kind>_<positive integer>`，數字為 ASCII、無前導零、最大 `9223372036854775807`。不接受完整 UUID、舊格式或自動修正。
 

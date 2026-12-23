@@ -182,8 +182,8 @@ class JourneyModel:
                     "create_jd_task",
                     "create_task",
                     name=TASK_NAME,
-                    description=ANSWER,
                     outcomes=[{"text": "差異清單"}],
+                    requirements=[{"text": ANSWER}],
                     supporting_sources=[
                         {"kind": "interview", "message_ref": self.answer_ref}
                     ],
@@ -223,9 +223,9 @@ class JourneyModel:
                 read_ref=target["read_ref"],
                 changes=[
                     {
-                        "action": "set_field",
-                        "field": "description",
-                        "value": CHANGED_DESCRIPTION,
+                        "action": "revise_detail",
+                        "detail_read_ref": target["requirements"][0]["read_ref"],
+                        "text": CHANGED_DESCRIPTION,
                     },
                     {"action": "remove_source", "citation_ref": citation_ref},
                 ],

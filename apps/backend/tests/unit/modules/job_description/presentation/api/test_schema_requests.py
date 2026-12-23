@@ -4,8 +4,8 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from caliburn.modules.job_description.presentation.api.schemas.content import (
-    AddCollaborationRequest,
-    UpdateCollaborationRequest,
+    AddAttitudeRequest,
+    UpdateAttitudeRequest,
     UpdateDutyRequest,
     UpdateJobDescriptionRequest,
     UpdateKnowledgeRequest,
@@ -23,7 +23,7 @@ from caliburn.modules.job_description.presentation.api.schemas.tasks import (
         UpdateDutyRequest,
         UpdateKnowledgeRequest,
         UpdateSkillRequest,
-        UpdateCollaborationRequest,
+        UpdateAttitudeRequest,
         UpdateTaskRequest,
     ],
 )
@@ -39,7 +39,7 @@ def test_patch_requires_content_change_field(model: type[BaseModel]) -> None:
         (UpdateDutyRequest, "name"),
         (UpdateKnowledgeRequest, "name"),
         (UpdateSkillRequest, "name"),
-        (UpdateCollaborationRequest, "collaborator_name"),
+        (UpdateAttitudeRequest, "name"),
         (UpdateTaskRequest, "name"),
     ],
 )
@@ -57,11 +57,11 @@ def test_required_name_can_be_omitted_but_not_cleared(
     "model, field",
     [
         (UpdateJobDescriptionRequest, "purpose"),
-        (UpdateDutyRequest, "scope"),
+        (UpdateDutyRequest, "weight"),
         (UpdateKnowledgeRequest, "description"),
         (UpdateSkillRequest, "description"),
-        (UpdateCollaborationRequest, "scope"),
-        (UpdateTaskRequest, "description"),
+        (UpdateAttitudeRequest, "description"),
+        (UpdateTaskRequest, "competency_level"),
     ],
 )
 def test_nullable_patch_keeps_only_explicit_fields(
@@ -86,8 +86,10 @@ def test_competency_level_has_json_integer_range(
         model.model_validate({"expected_version": 1, field: value})
 
 
-def test_collaborator_name_keeps_domain_unbounded_text_contract() -> None:
-    parsed = AddCollaborationRequest.model_validate(
-        {"expected_version": 1, "collaborator_name": "協作對象" * 100}
+def test_name_length_follows_the_shared_domain_limit() -> None:
+    parsed = AddAttitudeRequest.model_validate(
+        {"expected_version": 1, "name": "態" * 255}
     )
-    assert parsed.collaborator_name == "協作對象" * 100
+    assert parsed.name == "態" * 255
+    with pytest.raises(ValidationError):
+        AddAttitudeRequest.model_validate({"expected_version": 1, "name": "態" * 256})

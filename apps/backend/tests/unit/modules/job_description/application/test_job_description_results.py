@@ -3,38 +3,35 @@
 from uuid import UUID
 
 from caliburn.modules.job_description.application.content import (
-    CollaborationResult,
-    JobConditionResult,
+    AttitudeResult,
+    SupplementaryNoteResult,
 )
 from caliburn.modules.job_description.application.job_description_results import (
     JobDescriptionResult,
 )
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
 from caliburn.modules.job_description.domain.models.competency_level import (
     CompetencyLevel,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
+)
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
 )
 
 
 def test_result_preserves_supplied_details_and_original_state() -> None:
     """明示非空集合、原文、級別與版本完整保留，結果不隨原聚合改變。"""
-    collaborations = (
-        CollaborationResult(id=UUID(int=3), collaborator_name="顧問", scope=None),
-        CollaborationResult(id=UUID(int=4), collaborator_name="主管", scope="覆核"),
+    attitudes = (
+        AttitudeResult(id=UUID(int=3), name="顧問", description=None),
+        AttitudeResult(id=UUID(int=4), name="主管", description="覆核"),
     )
-    conditions = (
-        JobConditionResult(
-            id=UUID(int=5), kind=ConditionKind.WORK_ENVIRONMENT, text=" 室內 "
-        ),
-        JobConditionResult(
-            id=UUID(int=6), kind=ConditionKind.QUALIFICATION, text="相關經驗"
-        ),
+    supplementary_notes = (
+        SupplementaryNoteResult(id=UUID(int=5), text=" 室內 "),
+        SupplementaryNoteResult(id=UUID(int=6), text="相關經驗"),
     )
 
     job_description = JobDescription(
@@ -42,15 +39,18 @@ def test_result_preserves_supplied_details_and_original_state() -> None:
         workspace_id=UUID(int=2),
         purpose=" 原文\n ",
         baseline_competency_level=CompetencyLevel(value=4),
-        collaborations=tuple(
-            CollaborationEntry(
-                id=item.id, collaborator_name=item.collaborator_name, scope=item.scope
+        attitudes=tuple(
+            Attitude.create(
+                id=item.id,
+                job_description_id=UUID(int=1),
+                name=item.name,
+                description=item.description,
             )
-            for item in collaborations
+            for item in attitudes
         ),
-        conditions=tuple(
-            JobCondition(id=item.id, kind=item.kind, text=item.text)
-            for item in conditions
+        supplementary_notes=tuple(
+            SupplementaryNote(id=item.id, text=item.text)
+            for item in supplementary_notes
         ),
     )
     result = JobDescriptionResult.from_job_description(
@@ -58,15 +58,17 @@ def test_result_preserves_supplied_details_and_original_state() -> None:
         version=7,
     )
     job_description.set_purpose(purpose="之後的修改")
-    job_description.update_collaboration(
-        collaboration_id=collaborations[0].id,
-        collaborator_name="後改名稱",
-        scope="後改範圍",
+    job_description.update_attitude(
+        attitude_id=attitudes[0].id,
+        name="後改名稱",
+        description="後改範圍",
     )
-    job_description.update_condition(condition_id=conditions[0].id, text="後改條件")
+    job_description.update_supplementary_note(
+        supplementary_note_id=supplementary_notes[0].id, text="後改條件"
+    )
 
-    assert result.collaborations == collaborations
-    assert result.conditions == conditions
+    assert result.attitudes == attitudes
+    assert result.supplementary_notes == supplementary_notes
     assert result.purpose == " 原文\n "
     assert result.baseline_competency_level == 4
     assert result.version == 7

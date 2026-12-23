@@ -106,6 +106,9 @@ ExpectedVersion = Annotated[
 CompetencyLevelInput = Annotated[
     int, Field(strict=True, ge=1, le=6), BeforeValidator(_mathematical_integer)
 ]
+DutyWeightInput = Annotated[
+    int, Field(strict=True, ge=0, le=100), BeforeValidator(_mathematical_integer)
+]
 ExpectedVersionQuery = Annotated[
     int,
     BeforeValidator(_version_query),

@@ -167,7 +167,7 @@ def test_host_citation_read_confirm_and_withdrawal_keep_original_source(
                             "changes": [
                                 {
                                     "action": "set_field",
-                                    "field": "description",
+                                    "field": "name",
                                     "value": "不能因失效來源保存",
                                 },
                                 {
@@ -243,7 +243,7 @@ def test_host_citation_read_confirm_and_withdrawal_keep_original_source(
                 prefix + f"/tasks/{target_task.id}",
                 json={
                     "expected_version": saved["version"],
-                    "description": "人工補充核對步驟",
+                    "name": "人工更正的任務名稱",
                 },
             )
             assert edited.status_code == 200, edited.text

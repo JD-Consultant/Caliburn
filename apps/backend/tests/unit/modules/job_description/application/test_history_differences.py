@@ -4,7 +4,6 @@ from uuid import UUID, uuid7
 
 from caliburn.modules.job_description.application.content import (
     DutyResult,
-    JobConditionResult,
     KnowledgeResult,
     TaskResult,
     TaskTextResult,
@@ -26,8 +25,6 @@ def empty_result() -> JobDescriptionResult:
         job_description_id=identity,
         workspace_id=uuid7(),
         job_title=None,
-        organization_unit=None,
-        reports_to=None,
         purpose=None,
         baseline_competency_level=None,
         version=1,
@@ -35,15 +32,15 @@ def empty_result() -> JobDescriptionResult:
         tasks=(),
         knowledge=(),
         skills=(),
-        collaborations=(),
-        conditions=(),
+        attitudes=(),
+        supplementary_notes=(),
     )
 
 
 def test_rename_and_reorder_keep_entity_identity() -> None:
     """改名與換位分別呈現，不將換位誤判為刪除再新增。"""
-    first = DutyResult(id=uuid7(), name="分析", scope=None)
-    second = DutyResult(id=uuid7(), name="交付", scope=None)
+    first = DutyResult(id=uuid7(), name="分析", weight=None)
+    second = DutyResult(id=uuid7(), name="交付", weight=None)
     before = empty_result().model_copy(update={"duties": (first, second)})
     renamed = first.model_copy(update={"name": "需求分析"})
     after = before.model_copy(update={"duties": (second, renamed), "version": 2})
@@ -85,7 +82,6 @@ def task(
         id=uuid7(),
         duty_id=duty_id,
         name="分析任務",
-        description=None,
         competency_level=None,
         outcomes=(TaskTextResult(id=uuid7(), text="成果"),),
         requirements=(),
@@ -104,8 +100,8 @@ def difference(
 
 def test_moving_task_changes_membership_without_recreating_its_content() -> None:
     """跨職責移動保留 Task 與 O 的身分，只列歸屬及兩組順序。"""
-    first = DutyResult(id=uuid7(), name="分析", scope=None)
-    second = DutyResult(id=uuid7(), name="交付", scope=None)
+    first = DutyResult(id=uuid7(), name="分析", weight=None)
+    second = DutyResult(id=uuid7(), name="交付", weight=None)
     item = task(duty_id=first.id)
     before = empty_result().model_copy(
         update={"duties": (first, second), "tasks": (item,)}
@@ -168,24 +164,19 @@ def test_new_item_keeps_null_fields_distinct_from_missing_item() -> None:
 
 
 def test_cross_group_traversal_order_is_not_a_content_change() -> None:
-    """只換扁平遍歷次序，不換各 Duty／條件分類的業務順序。"""
-    from caliburn.modules.job_description.domain.models.condition_kind import (
-        ConditionKind,
-    )
+    """只換扁平遍歷次序，不換各 Duty 的業務順序。"""
 
     first = task(duty_id=uuid7())
     second = task(duty_id=uuid7())
-    condition = JobConditionResult(
-        id=uuid7(), kind=ConditionKind.QUALIFICATION, text="證照"
-    )
-    environment = JobConditionResult(
-        id=uuid7(), kind=ConditionKind.WORK_ENVIRONMENT, text="室內"
-    )
     before = empty_result().model_copy(
-        update={"tasks": (first, second), "conditions": (condition, environment)}
+        update={
+            "tasks": (first, second),
+        }
     )
     after = before.model_copy(
-        update={"tasks": (second, first), "conditions": (environment, condition)}
+        update={
+            "tasks": (second, first),
+        }
     )
     result = difference(before, after)
     assert result.items == ()

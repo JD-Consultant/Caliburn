@@ -8,25 +8,27 @@ from pydantic import (
     ConfigDict,
     Field,
     TypeAdapter,
-    field_validator,
     model_validator,
     validate_call,
 )
 
 from caliburn.modules.job_description.domain.errors import (
+    AttitudeNotFoundError,
     CitationNotFoundError,
     CitationTargetNotFoundError,
-    CollaborationNotFoundError,
     DuplicateIdentityError,
     DutyNotFoundError,
     InvalidCitationError,
     InvalidJobDescriptionOwnershipError,
     InvalidJobDescriptionRecordOrderError,
     InvalidTaskReferenceError,
-    JobConditionNotFoundError,
     KnowledgeNotFoundError,
     SkillNotFoundError,
+    SupplementaryNoteNotFoundError,
     TaskNotFoundError,
+)
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
 from caliburn.modules.job_description.domain.models.citation import (
     Citation,
@@ -34,22 +36,21 @@ from caliburn.modules.job_description.domain.models.citation import (
     MemoryReference,
     SourceReference,
 )
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
-)
 from caliburn.modules.job_description.domain.models.competency_level import (
     CompetencyLevel,
 )
-from caliburn.modules.job_description.domain.models.condition_kind import ConditionKind
 from caliburn.modules.job_description.domain.models.duty import Duty
+from caliburn.modules.job_description.domain.models.duty_weight import DutyWeight
 from caliburn.modules.job_description.domain.models.entry_name import (
     EntryName,
     require_distinct_names,
 )
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_task import JobTask
 from caliburn.modules.job_description.domain.models.knowledge import Knowledge
 from caliburn.modules.job_description.domain.models.skill import Skill
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
+)
 from caliburn.modules.job_description.domain.models.task_outcome import TaskOutcome
 from caliburn.modules.job_description.domain.models.task_requirement import (
     TaskRequirement,
@@ -78,12 +79,10 @@ class JobDescription(BaseAggregateRoot[UUID]):
 
     workspace_id: UUID = Field(frozen=True)
     job_title: str | None = Field(default=None, frozen=True)
-    organization_unit: str | None = Field(default=None, frozen=True)
-    reports_to: str | None = Field(default=None, frozen=True)
     purpose: str | None = Field(default=None, frozen=True)
     baseline_competency_level: CompetencyLevel | None = Field(default=None, frozen=True)
-    collaborations: tuple[CollaborationEntry, ...] = Field(default=(), frozen=True)
-    conditions: tuple[JobCondition, ...] = Field(default=(), frozen=True)
+    attitudes: tuple[Attitude, ...] = Field(default=(), frozen=True)
+    supplementary_notes: tuple[SupplementaryNote, ...] = Field(default=(), frozen=True)
     duties: tuple[Duty, ...] = Field(default=(), frozen=True)
     tasks: tuple[JobTask, ...] = Field(default=(), frozen=True)
     knowledge: tuple[Knowledge, ...] = Field(default=(), frozen=True)
@@ -95,21 +94,20 @@ class JobDescription(BaseAggregateRoot[UUID]):
         """建立新的空 JD；復水使用建構子保留原 ID。"""
         return cls(id=uuid7(), workspace_id=workspace_id)
 
-    @field_validator("conditions")
-    @classmethod
-    def _group_conditions(
-        cls, values: tuple[JobCondition, ...]
-    ) -> tuple[JobCondition, ...]:
-        return _group_conditions(values)
-
     @model_validator(mode="after")
     def _validate_structure(self) -> JobDescription:
-        for members in (self.duties, self.tasks, self.knowledge, self.skills):
+        for members in (
+            self.duties,
+            self.tasks,
+            self.knowledge,
+            self.skills,
+            self.attitudes,
+        ):
             for member in members:
                 self._require_ownership(member)
         for entries in (
-            self.collaborations,
-            self.conditions,
+            self.attitudes,
+            self.supplementary_notes,
             self.duties,
             self.tasks,
             self.knowledge,
@@ -118,7 +116,13 @@ class JobDescription(BaseAggregateRoot[UUID]):
             identities = tuple(item.id for item in entries)
             if len(identities) != len(set(identities)):
                 raise DuplicateIdentityError("同類 JD 內部記載的 ID 不可重複")
-        for named_entries in (self.duties, self.tasks, self.knowledge, self.skills):
+        for named_entries in (
+            self.duties,
+            self.tasks,
+            self.knowledge,
+            self.skills,
+            self.attitudes,
+        ):
             require_distinct_names(item.name for item in named_entries)
         # O/P 身分由整份 JD 管理，避免同一記載同時屬於不同任務。
         for identities in (
@@ -158,8 +162,8 @@ class JobDescription(BaseAggregateRoot[UUID]):
             "task": {item.id for item in self.tasks},
             "knowledge": {item.id for item in self.knowledge},
             "skill": {item.id for item in self.skills},
-            "collaboration": {item.id for item in self.collaborations},
-            "condition": {item.id for item in self.conditions},
+            "attitude": {item.id for item in self.attitudes},
+            "supplementary_note": {item.id for item in self.supplementary_notes},
         }
         if target_id not in targets.get(target_kind, set()):
             raise CitationTargetNotFoundError("引用目標不存在於此 JD 的指定種類")
@@ -269,7 +273,9 @@ class JobDescription(BaseAggregateRoot[UUID]):
             task for duty_id in groups for task in tasks if task.duty_id == duty_id
         )
 
-    def _require_ownership(self, member: Duty | JobTask | Knowledge | Skill) -> None:
+    def _require_ownership(
+        self, member: Duty | JobTask | Knowledge | Skill | Attitude
+    ) -> None:
         if member.job_description_id != self.id:
             raise InvalidJobDescriptionOwnershipError("內部成員必須屬於此 JD")
 
@@ -315,9 +321,9 @@ class JobDescription(BaseAggregateRoot[UUID]):
                 return skill
         raise SkillNotFoundError("指定技能不存在於此 JD")
 
-    def add_duty(self, *, name: str, scope: str | None = None) -> UUID:
+    def add_duty(self, *, name: str, weight: int | None = None) -> UUID:
         candidate = Duty.create(
-            id=uuid7(), job_description_id=self.id, name=name, scope=scope
+            id=uuid7(), job_description_id=self.id, name=name, weight=weight
         )
         _require_new_id(candidate.id, tuple(duty.id for duty in self.duties))
         require_distinct_names((*[duty.name for duty in self.duties], candidate.name))
@@ -353,7 +359,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
         self,
         *,
         name: str,
-        description: str | None = None,
         duty_id: UUID | None = None,
         competency_level: int | None = None,
         outcomes: tuple[str, ...] = (),
@@ -402,7 +407,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
             id=uuid7(),
             job_description_id=self.id,
             name=name,
-            description=description,
             duty_id=duty_id,
             competency_level=competency_level,
             outcomes=tuple(
@@ -449,13 +453,16 @@ class JobDescription(BaseAggregateRoot[UUID]):
         )
         return candidate_task.id
 
-    def update_duty(self, *, duty_id: UUID, name: str, scope: str | None) -> bool:
+    def update_duty(self, *, duty_id: UUID, name: str, weight: int | None) -> bool:
         duty = self.get_duty(duty_id=duty_id)
         candidate_name = EntryName(value=name)
         require_distinct_names(
             (*[x.name for x in self.duties if x.id != duty_id], candidate_name)
         )
-        return duty._update_details(name=candidate_name, scope=scope)
+        return duty._update_details(
+            name=candidate_name,
+            weight=DutyWeight(value=weight) if weight is not None else None,
+        )
 
     def update_knowledge(
         self, *, knowledge_id: UUID, name: str, description: str | None
@@ -482,7 +489,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
         *,
         task_id: UUID,
         name: str,
-        description: str | None,
         competency_level: int | None,
     ) -> bool:
         task = self.get_task(task_id=task_id)
@@ -492,7 +498,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
         )
         return task._update_details(
             name=candidate_name,
-            description=description,
             competency_level=CompetencyLevel(value=competency_level)
             if competency_level is not None
             else None,
@@ -755,123 +760,107 @@ class JobDescription(BaseAggregateRoot[UUID]):
         skill = self._get_referenced_skill(skill_id=skill_id)
         return task._move_skill_reference(skill_id=skill.id, before_id=before_id)
 
-    def add_collaboration(
-        self,
-        *,
-        collaborator_name: str,
-        scope: str | None = None,
-    ) -> UUID:
-        candidate = CollaborationEntry(
-            id=uuid7(), collaborator_name=collaborator_name, scope=scope
+    def add_attitude(self, *, name: str, description: str | None = None) -> UUID:
+        candidate = Attitude.create(
+            id=uuid7(), job_description_id=self.id, name=name, description=description
         )
-        if any(
-            collaboration.id == candidate.id for collaboration in self.collaborations
-        ):
-            raise DuplicateIdentityError("協作 ID 不可重複")
-        object.__setattr__(self, "collaborations", (*self.collaborations, candidate))
+        _require_new_id(candidate.id, tuple(attitude.id for attitude in self.attitudes))
+        require_distinct_names(
+            (*[attitude.name for attitude in self.attitudes], candidate.name)
+        )
+        object.__setattr__(self, "attitudes", (*self.attitudes, candidate))
         return candidate.id
 
-    def get_collaboration(self, *, collaboration_id: UUID) -> CollaborationEntry:
-        identity = _UUID_ADAPTER.validate_python(collaboration_id, strict=True)
-        for collaboration in self.collaborations:
-            if collaboration.id == identity:
-                return collaboration
-        raise CollaborationNotFoundError("指定協作不存在於此 JD")
+    def get_attitude(self, *, attitude_id: UUID) -> Attitude:
+        identity = _UUID_ADAPTER.validate_python(attitude_id, strict=True)
+        for attitude in self.attitudes:
+            if attitude.id == identity:
+                return attitude
+        raise AttitudeNotFoundError("指定態度不存在於此 JD")
 
-    def update_collaboration(
-        self,
-        *,
-        collaboration_id: UUID,
-        collaborator_name: str,
-        scope: str | None,
+    def update_attitude(
+        self, *, attitude_id: UUID, name: str, description: str | None
     ) -> bool:
-        return self.get_collaboration(collaboration_id=collaboration_id)._update(
-            collaborator_name=collaborator_name, scope=scope
+        attitude = self.get_attitude(attitude_id=attitude_id)
+        candidate_name = EntryName(value=name)
+        require_distinct_names(
+            (*[x.name for x in self.attitudes if x.id != attitude_id], candidate_name)
         )
+        return attitude._update_details(name=candidate_name, description=description)
 
-    def remove_collaboration(self, *, collaboration_id: UUID) -> None:
-        existing_collaboration = self.get_collaboration(
-            collaboration_id=collaboration_id
-        )
-        self._remove_target_citations("collaboration", existing_collaboration.id)
+    def remove_attitude(self, *, attitude_id: UUID) -> None:
+        existing_attitude = self.get_attitude(attitude_id=attitude_id)
+        self._remove_target_citations("attitude", existing_attitude.id)
         object.__setattr__(
             self,
-            "collaborations",
-            tuple(x for x in self.collaborations if x.id != existing_collaboration.id),
+            "attitudes",
+            tuple(x for x in self.attitudes if x.id != existing_attitude.id),
         )
 
-    def move_collaboration(
-        self, *, collaboration_id: UUID, before_id: UUID | None
-    ) -> bool:
-        self.get_collaboration(collaboration_id=collaboration_id)
-        identities = tuple(
-            existing_collaboration.id for existing_collaboration in self.collaborations
+    def move_attitude(self, *, attitude_id: UUID, before_id: UUID | None) -> bool:
+        self.get_attitude(attitude_id=attitude_id)
+        before = _OPTIONAL_UUID_ADAPTER.validate_python(before_id, strict=True)
+        identities = tuple(existing_attitude.id for existing_attitude in self.attitudes)
+        ordered = move_definition_before(
+            definition_id=attitude_id, ordered_ids=identities, before_id=before
         )
-        ordered = _move_before(identities, collaboration_id, before_id)
         if ordered == identities:
             return False
         entries = {
-            existing_collaboration.id: existing_collaboration
-            for existing_collaboration in self.collaborations
+            existing_attitude.id: existing_attitude
+            for existing_attitude in self.attitudes
         }
         object.__setattr__(
-            self, "collaborations", tuple(entries[key] for key in ordered)
+            self, "attitudes", tuple(entries[identity] for identity in ordered)
         )
         return True
 
-    def add_condition(self, *, kind: ConditionKind, text: str) -> UUID:
-        candidate = JobCondition(id=uuid7(), kind=kind, text=text)
-        if any(condition.id == candidate.id for condition in self.conditions):
-            raise DuplicateIdentityError("條件 ID 不可重複")
+    def add_supplementary_note(self, *, text: str) -> UUID:
+        candidate = SupplementaryNote(id=uuid7(), text=text)
+        _require_new_id(candidate.id, tuple(x.id for x in self.supplementary_notes))
         object.__setattr__(
-            self, "conditions", _group_conditions((*self.conditions, candidate))
+            self, "supplementary_notes", (*self.supplementary_notes, candidate)
         )
         return candidate.id
 
-    def get_condition(self, *, condition_id: UUID) -> JobCondition:
-        identity = _UUID_ADAPTER.validate_python(condition_id, strict=True)
-        for condition in self.conditions:
-            if condition.id == identity:
-                return condition
-        raise JobConditionNotFoundError("指定條件不存在於此 JD")
+    def get_supplementary_note(
+        self, *, supplementary_note_id: UUID
+    ) -> SupplementaryNote:
+        identity = _UUID_ADAPTER.validate_python(supplementary_note_id, strict=True)
+        for note in self.supplementary_notes:
+            if note.id == identity:
+                return note
+        raise SupplementaryNoteNotFoundError("指定補充事項不存在於此 JD")
 
-    def update_condition(self, *, condition_id: UUID, text: str) -> bool:
-        return self.get_condition(condition_id=condition_id)._update_text(text=text)
+    def update_supplementary_note(
+        self, *, supplementary_note_id: UUID, text: str
+    ) -> bool:
+        return self.get_supplementary_note(
+            supplementary_note_id=supplementary_note_id
+        )._update_text(text=text)
 
-    def remove_condition(self, *, condition_id: UUID) -> None:
-        existing_condition = self.get_condition(condition_id=condition_id)
-        self._remove_target_citations("condition", existing_condition.id)
+    def remove_supplementary_note(self, *, supplementary_note_id: UUID) -> None:
+        existing = self.get_supplementary_note(
+            supplementary_note_id=supplementary_note_id
+        )
+        self._remove_target_citations("supplementary_note", existing.id)
         object.__setattr__(
             self,
-            "conditions",
-            tuple(x for x in self.conditions if x.id != existing_condition.id),
+            "supplementary_notes",
+            tuple(x for x in self.supplementary_notes if x.id != existing.id),
         )
 
-    def reclassify_condition(self, *, condition_id: UUID, kind: ConditionKind) -> bool:
-        condition = self.get_condition(condition_id=condition_id)
-        if not condition._reclassify(kind=kind):
-            return False
-        remaining = tuple(x for x in self.conditions if x.id != condition.id)
-        object.__setattr__(
-            self, "conditions", _group_conditions((*remaining, condition))
-        )
-        return True
-
-    def move_condition(self, *, condition_id: UUID, before_id: UUID | None) -> bool:
-        existing_condition = self.get_condition(condition_id=condition_id)
-        group = tuple(x for x in self.conditions if x.kind == existing_condition.kind)
-        identities = tuple(x.id for x in group)
-        ordered = _move_before(identities, condition_id, before_id)
+    def move_supplementary_note(
+        self, *, supplementary_note_id: UUID, before_id: UUID | None
+    ) -> bool:
+        self.get_supplementary_note(supplementary_note_id=supplementary_note_id)
+        identities = tuple(x.id for x in self.supplementary_notes)
+        ordered = _move_before(identities, supplementary_note_id, before_id)
         if ordered == identities:
             return False
-        entries = {x.id: x for x in group}
-        other_groups = tuple(
-            x for x in self.conditions if x.kind != existing_condition.kind
-        )
+        entries = {x.id: x for x in self.supplementary_notes}
         object.__setattr__(
-            self,
-            "conditions",
-            _group_conditions((*other_groups, *(entries[key] for key in ordered))),
+            self, "supplementary_notes", tuple(entries[key] for key in ordered)
         )
         return True
 
@@ -880,8 +869,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
         self,
         *,
         job_title: str | None,
-        organization_unit: str | None,
-        reports_to: str | None,
         purpose: str | None,
         baseline_competency_level: int | None,
     ) -> bool:
@@ -893,21 +880,15 @@ class JobDescription(BaseAggregateRoot[UUID]):
         )
         if (
             self.job_title,
-            self.organization_unit,
-            self.reports_to,
             self.purpose,
             self.baseline_competency_level,
         ) == (
             job_title,
-            organization_unit,
-            reports_to,
             purpose,
             validated_level,
         ):
             return False
         object.__setattr__(self, "job_title", job_title)
-        object.__setattr__(self, "organization_unit", organization_unit)
-        object.__setattr__(self, "reports_to", reports_to)
         object.__setattr__(self, "purpose", purpose)
         object.__setattr__(self, "baseline_competency_level", validated_level)
 
@@ -916,14 +897,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
     @validate_call(config=ConfigDict(strict=True))
     def set_job_title(self, *, job_title: str | None) -> None:
         object.__setattr__(self, "job_title", job_title)
-
-    @validate_call(config=ConfigDict(strict=True))
-    def set_organization_unit(self, *, organization_unit: str | None) -> None:
-        object.__setattr__(self, "organization_unit", organization_unit)
-
-    @validate_call(config=ConfigDict(strict=True))
-    def set_reports_to(self, *, reports_to: str | None) -> None:
-        object.__setattr__(self, "reports_to", reports_to)
 
     @validate_call(config=ConfigDict(strict=True))
     def set_purpose(self, *, purpose: str | None) -> None:
@@ -942,10 +915,6 @@ class JobDescription(BaseAggregateRoot[UUID]):
 def _require_new_id(identity: UUID, existing: Container[UUID]) -> None:
     if identity in existing:
         raise DuplicateIdentityError("同類 JD 內部條目的 ID 不可重複")
-
-
-def _group_conditions(values: tuple[JobCondition, ...]) -> tuple[JobCondition, ...]:
-    return tuple(item for kind in ConditionKind for item in values if item.kind == kind)
 
 
 def _move_before(

@@ -40,7 +40,7 @@ def test_knowledge_requires_a_patch_and_rejects_null_name() -> None:
     [
         (UpdateKnowledgeInput, "knowledge_id", "description", "scope"),
         (UpdateSkillInput, "skill_id", "description", "scope"),
-        (UpdateDutyInput, "duty_id", "scope", "description"),
+        (UpdateDutyInput, "duty_id", "weight", "description"),
     ],
 )
 def test_named_root_inputs_preserve_presence_and_reject_noneditable_shapes(
@@ -62,7 +62,7 @@ def test_named_root_inputs_preserve_presence_and_reject_noneditable_shapes(
         {},
         {"name": None},
         {"name": 17},
-        {detail: 17},
+        {detail: 17.5},
         {detail: None, "position": 0},
         {detail: None, "version": 2},
         {detail: None, "name_key": "x"},
@@ -76,5 +76,6 @@ def test_named_root_inputs_preserve_presence_and_reject_noneditable_shapes(
             input_type.model_validate(base | addition)
     with pytest.raises(InvalidJobDescriptionInputError):
         input_type.model_validate(base | {"name": "含\x00NUL"})
-    with pytest.raises(InvalidJobDescriptionInputError):
-        input_type.model_validate(base | {detail: "孤立\ud800"})
+    if detail == "description":
+        with pytest.raises(InvalidJobDescriptionInputError):
+            input_type.model_validate(base | {detail: "孤立\ud800"})

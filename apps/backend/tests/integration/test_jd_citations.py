@@ -336,8 +336,8 @@ def test_source_turn_lock_prevents_withdrawal_between_validation_and_commit(
         ("task", T1),
         ("knowledge", K1),
         ("skill", S1),
-        ("collaboration", C1),
-        ("condition", Q1),
+        ("attitude", C1),
+        ("supplementary_note", Q1),
     ),
 )
 def test_all_seven_citation_targets_persist(

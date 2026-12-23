@@ -65,8 +65,8 @@ def test_completed_turn_endpoint_returns_full_fixed_contents_and_difference() ->
         "tasks",
         "knowledge",
         "skills",
-        "collaborations",
-        "conditions",
+        "attitudes",
+        "supplementary_notes",
         "citations",
     ):
         assert body["before"][section]

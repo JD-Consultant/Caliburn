@@ -95,7 +95,9 @@ class SqlAlchemyJobDescriptionQueries:
                 job_description_id=job_description_id,
                 jd_version=version,
                 duty=DutyResult(
-                    id=row.id, name=EntryName(value=row.name).value, scope=row.scope
+                    id=row.id,
+                    name=EntryName(value=row.name).value,
+                    weight=row.weight,
                 ),
             )
 
@@ -201,7 +203,6 @@ class SqlAlchemyJobDescriptionQueries:
                     id=row.id,
                     duty_id=row.duty_id,
                     name=EntryName(value=row.name).value,
-                    description=row.description,
                     competency_level=row.competency_level,
                     outcomes=outcomes,
                     requirements=requirements,

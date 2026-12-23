@@ -1,4 +1,4 @@
-"""完整快照 v1 codec：先驗儲存格式，再以 Domain 規則重建。"""
+"""完整快照 codec：先驗儲存格式，再以 Domain 規則重建。"""
 
 import json
 from typing import Any
@@ -10,27 +10,29 @@ from caliburn.modules.job_description.application.content import JobDescriptionC
 from caliburn.modules.job_description.application.errors import (
     JobDescriptionHistoryDataError,
 )
-from caliburn.modules.job_description.domain.models.collaboration_entry import (
-    CollaborationEntry,
+from caliburn.modules.job_description.domain.models.attitude import (
+    Attitude,
 )
 from caliburn.modules.job_description.domain.models.competency_level import (
     CompetencyLevel,
 )
 from caliburn.modules.job_description.domain.models.duty import Duty
-from caliburn.modules.job_description.domain.models.job_condition import JobCondition
 from caliburn.modules.job_description.domain.models.job_description import (
     JobDescription,
 )
 from caliburn.modules.job_description.domain.models.job_task import JobTask
 from caliburn.modules.job_description.domain.models.knowledge import Knowledge
 from caliburn.modules.job_description.domain.models.skill import Skill
+from caliburn.modules.job_description.domain.models.supplementary_note import (
+    SupplementaryNote,
+)
 from caliburn.modules.job_description.domain.models.task_outcome import TaskOutcome
 from caliburn.modules.job_description.domain.models.task_requirement import (
     TaskRequirement,
 )
 from caliburn.shared.domain.domain_error import DomainError
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 def encode_snapshot(job_description: JobDescription) -> dict[str, Any]:
@@ -46,14 +48,12 @@ def decode_snapshot(
     job_description_id: UUID,
 ) -> JobDescription:
     try:
-        if type(schema_version) is not int or schema_version not in (1, SCHEMA_VERSION):
+        if type(schema_version) is not int or schema_version != SCHEMA_VERSION:
             raise ValueError("未知快照格式")
         if not isinstance(content, dict):
             raise ValueError("快照必須是完整 JSON object")
-        if schema_version == 2 and "citations" not in content:
-            raise ValueError("引用格式快照必須包含完整引用集合")
-        if schema_version == 1 and content.get("citations"):
-            raise ValueError("舊格式快照不能含來源引用")
+        if "citations" not in content:
+            raise ValueError("快照必須包含完整引用集合")
         # strict Python mode 不接受 JSON 的 UUID 字串／陣列；明示 JSON 語意，
         # 保留 strict 數字及所有必要欄位，不以 strict=False 擴大接受範圍。
         dto = JobDescriptionContent.model_validate_json(json.dumps(content))
@@ -81,12 +81,10 @@ def _to_domain(content: JobDescriptionContent) -> JobDescription:
         id=jd_id,
         workspace_id=content.workspace_id,
         job_title=content.job_title,
-        organization_unit=content.organization_unit,
-        reports_to=content.reports_to,
         purpose=content.purpose,
         baseline_competency_level=_level(content.baseline_competency_level),
         duties=tuple(
-            Duty.create(id=x.id, job_description_id=jd_id, name=x.name, scope=x.scope)
+            Duty.create(id=x.id, job_description_id=jd_id, name=x.name, weight=x.weight)
             for x in content.duties
         ),
         tasks=tuple(
@@ -95,7 +93,6 @@ def _to_domain(content: JobDescriptionContent) -> JobDescription:
                 job_description_id=jd_id,
                 duty_id=x.duty_id,
                 name=x.name,
-                description=x.description,
                 competency_level=x.competency_level,
                 outcomes=tuple(TaskOutcome(id=y.id, text=y.text) for y in x.outcomes),
                 requirements=tuple(
@@ -124,14 +121,17 @@ def _to_domain(content: JobDescriptionContent) -> JobDescription:
             )
             for x in content.skills
         ),
-        collaborations=tuple(
-            CollaborationEntry(
-                id=x.id, collaborator_name=x.collaborator_name, scope=x.scope
+        attitudes=tuple(
+            Attitude.create(
+                id=x.id,
+                job_description_id=jd_id,
+                name=x.name,
+                description=x.description,
             )
-            for x in content.collaborations
+            for x in content.attitudes
         ),
-        conditions=tuple(
-            JobCondition(id=x.id, kind=x.kind, text=x.text) for x in content.conditions
+        supplementary_notes=tuple(
+            SupplementaryNote(id=x.id, text=x.text) for x in content.supplementary_notes
         ),
         citations=content.citations,
     )

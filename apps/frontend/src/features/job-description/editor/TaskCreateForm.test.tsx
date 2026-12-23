@@ -50,7 +50,6 @@ it('建立任務一次送出獨立多筆工作產出、行為指標及新／既�
   await user.click(screen.getByRole('button', { name: '建立任務' }));
   expect(onCreate).toHaveBeenCalledExactlyOnceWith({
     name: '查核',
-    description: null,
     duty_id: 'duty-a',
     competency_level: null,
     outcomes: ['報告', '紀錄'],

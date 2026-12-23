@@ -5,8 +5,8 @@ import { revealJdTarget } from './jd-navigation';
 const sections = [
   { id: 'basic', label: '基本資料' },
   { id: 'duties', label: '職責與任務' },
-  { id: 'competencies', label: '知識與技能' },
-  { id: 'conditions', label: '協作與條件' },
+  { id: 'competencies', label: '知識、技能與態度' },
+  { id: 'notes', label: '說明與補充事項' },
 ];
 
 export function JdOutline() {

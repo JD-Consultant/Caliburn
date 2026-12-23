@@ -35,8 +35,8 @@ def test_creates_complete_empty_job_description_after_commit_and_exit() -> None:
     assert current.duties == ()
     assert current.knowledge == ()
     assert current.skills == ()
-    assert current.collaborations == ()
-    assert current.conditions == ()
+    assert current.attitudes == ()
+    assert current.supplementary_notes == ()
     assert unit.job_descriptions.correlation_id == "create-1"
     assert unit.committed and unit.closed
 

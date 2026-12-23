@@ -25,8 +25,8 @@ _COLLECTION_KINDS: dict[CollectionKind, ResourceKind] = {
     "requirements": "requirement",
     "knowledge": "knowledge",
     "skills": "skill",
-    "collaborations": "collaboration",
-    "conditions": "condition",
+    "attitudes": "attitude",
+    "supplementary_notes": "supplementary_note",
     "knowledge_ids": "knowledge",
     "skill_ids": "skill",
     "citations": "citation",
@@ -56,8 +56,6 @@ def project_manual_changes(
         if kind == "job_description":
             return {
                 "job_title": snapshot.job_title,
-                "organization_unit": snapshot.organization_unit,
-                "reports_to": snapshot.reports_to,
                 "purpose": snapshot.purpose,
                 "baseline_competency_level": snapshot.baseline_competency_level,
             }

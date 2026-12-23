@@ -28,7 +28,7 @@ class ModelReferenceRow(OrmBase):
         ),
         CheckConstraint(
             "resource_kind IN ('message', 'duty', 'task', 'outcome', 'requirement', "
-            "'knowledge', 'skill', 'collaboration', 'condition', 'occupation', "
+            "'knowledge', 'skill', 'attitude', 'supplementary_note', 'occupation', "
             "'citation')",
             name="ck_model_references_kind",
         ),

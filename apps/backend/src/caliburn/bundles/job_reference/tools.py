@@ -1,7 +1,6 @@
 """模型工具參數及唯讀公版查找。"""
 
 import asyncio
-from functools import partial
 from typing import Annotated, TypedDict
 from uuid import UUID
 
@@ -30,7 +29,6 @@ from caliburn.bundles.job_reference.projections import (
 )
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
-    REFERENCE_RUNNER,
     REFERENCE_SEARCH,
 )
 from caliburn.modules.agent.plugins.contracts import AgentContext
@@ -60,20 +58,19 @@ def create_reference_tools(*, max_result_characters: int) -> tuple[StructuredToo
             raise ToolException(
                 rejection(
                     "no_employee_interview",
-                    "目前沒有可供搜尋的員工訪談內容。",
-                    "先請員工說明實際工作，取得並保存內容後再查。",
+                    "員工還沒說過工作內容，沒有東西可以搜尋。",
+                    "先請員工說明他的工作，之後再搜尋。",
                 )
             )
         service = runtime.context.services.require(REFERENCE_SEARCH)
-        runner = runtime.context.services.require(REFERENCE_RUNNER)
         with reference_errors():
-            result = await runner.run(
-                partial(service.search_work_descriptions, descriptions)
+            documents = await asyncio.to_thread(
+                service.search, "\n\n".join(descriptions)
             )
         references = runtime.context.services.require(REFERENCE_IDS)
         targets = [
-            ReferenceTarget("occupation", UUID(hit.document.reference_id))
-            for hit in result.hits
+            ReferenceTarget("occupation", UUID(document.reference_id))
+            for document in documents
         ]
         reference_ids = await asyncio.to_thread(
             references.get_or_create_refs, workspace_id, targets
@@ -81,8 +78,8 @@ def create_reference_tools(*, max_result_characters: int) -> tuple[StructuredToo
         return encode_result(
             {
                 "references": [
-                    project_candidate(hit.document, reference_id=reference_ids[target])
-                    for hit, target in zip(result.hits, targets, strict=True)
+                    project_candidate(document, reference_id=reference_ids[target])
+                    for document, target in zip(documents, targets, strict=True)
                 ]
             },
             max_characters=max_result_characters,

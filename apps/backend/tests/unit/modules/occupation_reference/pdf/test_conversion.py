@@ -15,11 +15,11 @@ from caliburn.modules.occupation_reference.infrastructure.pdf import conversion
 from caliburn.modules.occupation_reference.infrastructure.pdf.parsers import (
     PDFPlumberParser,
 )
+from caliburn.modules.occupation_reference.infrastructure.pdf.source_coverage import (
+    check_source_coverage,
+)
 from caliburn.modules.occupation_reference.infrastructure.pdf.transformers import (
     ocs_transformer,
-)
-from caliburn.modules.occupation_reference.infrastructure.pdf.validators import (
-    OCSSchemaValidator,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -63,7 +63,7 @@ def test_extracted_document_remains_usable_after_source_is_removed(
     source = PDFPlumberParser().parse(path)
     path.unlink()
     document = ocs_transformer.transform_document(source)
-    assert OCSSchemaValidator().validate_source(source, document) == (True, [])
+    assert check_source_coverage(source, document) == (True, [])
 
 
 def test_source_coverage_rejects_truncated_indicator() -> None:
@@ -76,7 +76,7 @@ def test_source_coverage_rejects_truncated_indicator() -> None:
     indicators = tasks[0].competency_blocks[0].indicators
     assert indicators
     indicators[0].text = "truncated"
-    valid, errors = OCSSchemaValidator().validate_source(source, document)
+    valid, errors = check_source_coverage(source, document)
     assert not valid
     assert any("behavioral" in error for error in errors)
 

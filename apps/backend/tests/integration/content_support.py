@@ -37,6 +37,15 @@ CONTENT_TABLES = (
 )
 
 
+def edit_purpose(root: JobDescription, purpose: str) -> None:
+    level = root.baseline_competency_level
+    root.update_details(
+        job_title=root.job_title,
+        purpose=purpose,
+        baseline_competency_level=level.value if level is not None else None,
+    )
+
+
 def factory(engine: Engine) -> Callable[[], SqlAlchemyJobDescriptionUnitOfWork]:
     sessions = create_session_factory(engine)
     return lambda: SqlAlchemyJobDescriptionUnitOfWork(sessions)

@@ -67,7 +67,7 @@ def test_native_tool_rejects_unstorable_text_before_runtime(
     async def run() -> None:
         # 故意不提供 runtime；原生參數驗證須先拒絕，不能進入保存 coroutine。
         result = await initialized_tool().tools[0].ainvoke({"questions": [question]})
-        assert isinstance(result, str) and result.startswith("questions 無效：")
+        assert isinstance(result, str) and "特殊字元" in result
         assert field in result
 
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)

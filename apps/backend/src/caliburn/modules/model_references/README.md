@@ -10,7 +10,7 @@
 |---|---|
 | [公開匯出](__init__.py)與[契約](contracts.py) | `ModelReferences` Protocol、不可變的 `ReferenceTarget`、固定 `ResourceKind` 與例外 |
 | [PostgreSQL 實作](persistence.py) | 批次配置／解析；每次呼叫取得並關閉自己的 Session |
-| [ORM](orm_models.py)與[migration 0008](../../migrations/versions/0008_model_references.py) | 唯一映射表、Workspace FK、identity、複合唯一及種類約束 |
+| [ORM](orm_models.py)與[初始遷移](../../migrations/versions/0001_initial_schema.py) | 唯一映射表、Workspace FK、identity、複合唯一及種類約束 |
 | [Host 應用程式](../../host/app.py) | 建立 `SqlAlchemyModelReferences(session_factory)`，將同一實例注入消費者；Engine 的生命週期歸 Host |
 
 Host 將同一服務綁定到 Interview 的 `MODEL_REFERENCES`、JD 的 `JD_REFERENCES`、公版的 `REFERENCE_IDS`，Memory B 工廠亦沿用此實例。這些是消費者具名依賴，不是三套配號系統。服務本身不另包成可啟停 Plugin；Bundle 的 Plugin 決定是否提供模型能力，Core 不依賴短碼或具體業務。
@@ -83,6 +83,6 @@ assert resolved[refs[target]] == target
 
 映射提交與業務寫入／Checkpoint 不構成單一交易。已保存業務若後續配置失敗，呼叫方須沿原 UUID／原結果查回再配置，不能以新 UUID 重建。這張表是持久資料，備份與恢復必須和業務資料、可恢復 Checkpoint 一致，不能當作可任意重建的 cache。
 
-`0008` 的 downgrade 會刪除整張映射表，不能用作仍要續用既有短碼歷史的操作性回退。重建表即使保留業務 UUID，也無法保證原配置號；資料搬移／整體恢復須同時保留映射。不提供舊 JD 私有短碼或舊資料的自動相容轉換。
+重建這張表即使保留業務 UUID，也無法保證原配置號；資料搬移／整體恢復須同時保留映射。
 
 維護時沿[單元測試](../../../../tests/unit/modules/model_references/)核格式與失敗邊界，沿[PostgreSQL 整合測試](../../../../tests/integration/model_references/)核持久、並行及 FK 約束；Bundle 的來源資格、取消與恢復由各能力的測試負責。

@@ -38,6 +38,8 @@ def translate_domain_errors() -> Iterator[None]:
         raise errors.KnowledgeNotFoundError(str(error)) from error
     except domain_errors.SkillNotFoundError as error:
         raise errors.SkillNotFoundError(str(error)) from error
+    except domain_errors.CapabilityNotLinkedError as error:
+        raise errors.CapabilityNotLinkedError(str(error)) from error
     except domain_errors.InvalidTaskReferenceError as error:
         raise errors.InvalidTaskReferenceError(str(error)) from error
 

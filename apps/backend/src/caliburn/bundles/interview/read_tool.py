@@ -8,6 +8,13 @@ from langchain_core.tools import StructuredTool, ToolException
 from langgraph.prebuilt import ToolRuntime
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from caliburn.bundles.interview.descriptions import (
+    END_REF_DESCRIPTION,
+    QUERY_DESCRIPTION,
+    READ_INTERVIEW_DESCRIPTION,
+    REFS_DESCRIPTION,
+    START_REF_DESCRIPTION,
+)
 from caliburn.bundles.interview.read_output import bounded_interview, rejection
 from caliburn.bundles.interview.references import message_refs
 from caliburn.bundles.interview.services import INTERVIEW_QUERIES, MODEL_REFERENCES
@@ -36,30 +43,18 @@ class _Messages(_Selection):
     kind: Literal["messages"]
     refs: list[MessageRef] = Field(
         min_length=1,
-        description=(
-            "使用訪談材料提供的 message_N，例如預載、本輪原話、題答或工具結果的 ref。"
-            "只讀到答案而需核對原題時，填其 reply_to。去重後依正式訪談順序回傳。"
-        ),
+        description=REFS_DESCRIPTION,
     )
 
 
 class _Range(_Selection):
     kind: Literal["range"]
-    start_ref: MessageRef = Field(
-        description="含此則。用訪談導覽的 first_ref 或已知更貼近主題的訊息 ref。"
-    )
-    end_ref: MessageRef = Field(
-        description=(
-            "含此則。用訪談導覽的 last_ref 或已知更貼近主題的訊息 ref。"
-            "依正式訪談順序選起迄。"
-        )
-    )
+    start_ref: MessageRef = Field(description=START_REF_DESCRIPTION)
+    end_ref: MessageRef = Field(description=END_REF_DESCRIPTION)
 
 
 class _ReadInput(_Selection):
-    query: _Messages | _Range = Field(
-        description="明列訊息或有效集合內的順序區間；任一指定來源失效整次拒絕。"
-    )
+    query: _Messages | _Range = Field(description=QUERY_DESCRIPTION)
 
 
 async def read_available_interview(
@@ -90,8 +85,11 @@ def _invalid_arguments(error: ValidationError, query: object) -> ToolException:
             )
     return rejection(
         "invalid_arguments",
-        f"{location or 'query'} 格式不合法。",
-        "請依 query 的 messages 或 range 格式修正；ref 必須是材料提供的 message_N。",
+        f"{location or 'query'} 的格式不對。",
+        (
+            "kind 是 messages 時填 refs；是 range 時填 start_ref 和 e"
+            "nd_ref。編號照原樣填，例如 message_12。"
+        ),
     )
 
 
@@ -115,8 +113,8 @@ def create_read_interview_tool(
         except InterviewReadScopeError as error:
             raise rejection(
                 "scope_not_allowed",
-                "本次固定訪談來源或分析資格已失效。",
-                "請由應用重新確認分析工作；不要改用剩餘來源或自行擴大範圍。",
+                "這次整理已經失效，不能再讀訪談。",
+                "不要重試，也不要改讀其他範圍；系統會重新安排這次整理。",
             ) from error
         requested = (
             query.refs
@@ -137,8 +135,8 @@ def create_read_interview_tool(
             )
             raise rejection(
                 code,
-                f"{_reference_path(query, error.reference)} 的 ref 無法讀取。",
-                "請改用目前材料提供的 message_N；不要猜號、UUID 或其他職務檔案的訊息。",
+                f"{_reference_path(query, error.reference)}：找不到這個編號。",
+                "只填看得到的訊息編號，照原樣填，不要推算編號。",
             ) from error
         positions = {source.message_id: index for index, source in enumerate(sources)}
         for ref in requested:
@@ -146,16 +144,16 @@ def create_read_interview_tool(
             if target.resource_kind != "message":
                 raise rejection(
                     "invalid_arguments",
-                    f"{_reference_path(query, ref)} 必須指向訪談訊息。",
-                    "請複製材料提供的 message_N。",
+                    f"{_reference_path(query, ref)} 不是訪談訊息的編號。",
+                    "填訊息編號，例如 message_12。",
                 )
             if target.resource_id not in positions:
                 raise rejection(
                     "scope_not_allowed"
                     if reader is not None
                     else "source_not_available",
-                    f"{_reference_path(query, ref)} 的 {ref} 不在目前可讀來源內。",
-                    "請使用目前有效來源的 ref；不能讀已撤回訊息或擴大固定分析範圍。",
+                    f"{_reference_path(query, ref)} 的 {ref} 現在不能讀。",
+                    ("這則已經撤回，或不在這次可以讀的範圍；改填看得到的訊息編號。"),
                 )
         if isinstance(query, _Messages):
             selected_ids = {targets[ref].resource_id for ref in requested}
@@ -168,8 +166,8 @@ def create_read_interview_tool(
             if start > end:
                 raise rejection(
                     "invalid_arguments",
-                    "query.start_ref 晚於 query.end_ref。",
-                    "請依材料中的正式訪談順序選起迄；不要比較短碼數字。",
+                    "query.start_ref 在訪談裡比 query.end_ref 晚。",
+                    "對調兩個編號。先後看訪談的順序，不看編號的數字大小。",
                 )
             selected = sources[start : end + 1]
         ids = tuple(
@@ -191,12 +189,7 @@ def create_read_interview_tool(
     return StructuredTool.from_function(
         coroutine=read_interview,
         name="read_interview",
-        description=(
-            "已讀內容不足以核對原句、指涉、更正或依據時，查讀已保存的訪談文字。"
-            "只讀指定訊息或有效範圍內的區間。成功回傳依正式順序排列的 messages，"
-            "含 ref、speaker、kind、text 與原題 reply_to。題目只回題幹，"
-            "答案保留已選標籤、選項說明與自填。拒絕時依 next_action 處理。"
-        ),
+        description=READ_INTERVIEW_DESCRIPTION,
         args_schema=_ReadInput.model_json_schema(),
         handle_tool_error=True,
     )

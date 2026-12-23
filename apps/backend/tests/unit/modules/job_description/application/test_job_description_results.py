@@ -57,7 +57,9 @@ def test_result_preserves_supplied_details_and_original_state() -> None:
         job_description,
         version=7,
     )
-    job_description.set_purpose(purpose="之後的修改")
+    job_description.update_details(
+        job_title=None, purpose="之後的修改", baseline_competency_level=None
+    )
     job_description.update_attitude(
         attitude_id=attitudes[0].id,
         name="後改名稱",

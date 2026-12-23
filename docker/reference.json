@@ -5,6 +5,5 @@
   "device": "cpu",
   "use_fp16": false,
   "batch_size": 8,
-  "candidate_limit": 20,
-  "admission_timeout_seconds": 5.0
+  "candidate_limit": 20
 }

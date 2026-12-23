@@ -50,7 +50,7 @@ Workspace Application 在建立用例中要求保存固定開場。Host 將共�
 
 圖中使用實表名稱，只展開輪次、訊息與回答關係；省略 `content` 內部欄位與 Agent 保存。`interview_turns` 以 `(workspace_id, turn_id)` 為主鍵，訊息以同兩欄組成輪次 FK。`reply_to_message_id` 與同兩欄組成自 FK，因此回答只能指回同 Workspace、同輪的訊息；答案必填該欄，其他種類必須為 NULL，同一訊息至多被回答一次。目標必須為問題的內容規則另由 Domain 驗證。
 
-`UNIQUE(workspace_id, turn_id, position)` 保護輪內順序；`sequence` 全表唯一，`kind=opening` 的部分唯一索引限制每個 Workspace 至多一個開場輪。正式型別與完整約束見 [ORM](infrastructure/persistence/orm_models.py)及 [migration 0006](../../migrations/versions/0006_interviews.py)。
+`UNIQUE(workspace_id, turn_id, position)` 保護輪內順序；`sequence` 全表唯一，`kind=opening` 的部分唯一索引限制每個 Workspace 至多一個開場輪。正式型別與完整約束見 [ORM](infrastructure/persistence/orm_models.py)及[初始遷移](../../migrations/versions/0001_initial_schema.py)。
 
 ER 表示儲存約束，輪次到訊息的零至多基數不代表 Domain 允許空輪：聚合要求 conversation 以員工文字開始，opening 只含一則 App 文字且不能撤回。回答還必須指向同輪較早、尚未被不同答案回答的題目；複合 FK 本身不判斷目標內容是否為問題。
 

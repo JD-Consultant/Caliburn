@@ -17,7 +17,7 @@ Memory 保存工作情境與工作理解，原始訪談由 Interview 擁有。�
 
 [放大 SVG](../../../../../../docs/diagrams/memory/memory-storage.svg) · [Mermaid](../../../../../../docs/diagrams/memory/memory-storage.mmd)
 
-此圖呈現實表與 SQL 外鍵，省略 JSON 內部結構及一般檢查約束。根與快照之間有兩種關係：根擁有全部發布快照，且可用 `(workspace_id, published_version)` 選定其中一版。正式定義見 [ORM](infrastructure/persistence/orm_models.py)及 [migration 0007](../../migrations/versions/0007_memory.py)。
+此圖呈現實表與 SQL 外鍵，省略 JSON 內部結構及一般檢查約束。根與快照之間有兩種關係：根擁有全部發布快照，且可用 `(workspace_id, published_version)` 選定其中一版。正式定義見 [ORM](infrastructure/persistence/orm_models.py)及[初始遷移](../../migrations/versions/0001_initial_schema.py)。
 
 | 表 | 責任 |
 |---|---|
@@ -49,6 +49,6 @@ HTTP 只讀已發布內容：
 
 ## 組裝與限制
 
-Alembic `0007_memory` 建立三張表；服務啟動不自動遷移。Domain 不依賴 SQL、Agent 或模型；Application 只依賴自有 ports；Infrastructure 透過 Workspace／Interview 公開保存查詢實作。跨模組依賴由 `.importlinter` 檢查。
+三張表隨初始遷移建立；服務啟動不自動遷移。Domain 不依賴 SQL、Agent 或模型；Application 只依賴自有 ports；Infrastructure 透過 Workspace／Interview 公開保存查詢實作。跨模組依賴由 `.importlinter` 檢查。
 
 目前隨 Host 使用單 worker；同 Workspace 的整理依序執行。資料庫根鎖、版本與分析階段拒絕失效寫入。Agent Checkpoint 與業務資料各自保存，不保證提交中斷後回傳原用例結果。完整發布內容會重複保存，尚未作正式容量／延遲基準；沒有額外 revision、正文重用或來源邊表。此模組不提供未支援資料格式的自動遷移；操作界線見[更新與備份](../../../../../../docs/operations/README.md#更新與備份)。

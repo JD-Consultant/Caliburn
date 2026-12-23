@@ -10,7 +10,7 @@ def validate_body(body: str | None) -> str | None:
     if body is None:
         return None
     if len(body) > MAX_BODY_CHARACTERS:
-        raise BodyEditError("patch_limit_exceeded", "Plan body exceeds the edit limit")
+        raise BodyEditError("patch_limit_exceeded", "body_too_long")
     require_storable_text(body)
     return body
 

@@ -27,7 +27,6 @@ from caliburn.modules.job_description.application.citation_inputs import (
 from caliburn.modules.job_description.application.content import TaskResult
 from caliburn.modules.job_description.application.errors import (
     InvalidCitationSourceError,
-    InvalidJobDescriptionInputError,
     InvalidTaskReferenceError,
     JobDescriptionConcurrencyError,
     JobDescriptionNotFoundError,
@@ -58,6 +57,29 @@ from caliburn.modules.model_references.contracts import (
 )
 
 _DUTY_KINDS: tuple[ResourceKind, ...] = ("duty",)
+
+
+type ItemChangeReason = Literal[
+    "detail_has_no_source",
+    "action_not_for_this_kind",
+    "weight_belongs_to_duty",
+    "content_change_without_new_duty",
+    "detail_deleted_directly",
+    "duplicate_source",
+    "duplicate_citation",
+    "citation_not_in_jd",
+    "detail_of_another_task",
+    "only_tasks_change_duty",
+]
+
+
+class ItemChangeError(ValueError):
+    """工具參數的組合不能轉成一次用例；只帶原因與參數位置，不轉述輸入正文。"""
+
+    def __init__(self, reason: ItemChangeReason, *, location: str) -> None:
+        super().__init__(reason)
+        self.location = location
+        self.reason: ItemChangeReason = reason
 
 
 class RevisionFieldError(ValueError):
@@ -271,15 +293,15 @@ def _source(context: WriteContext, source: wire.Source) -> SourceReference:
 
 
 def _citations(
-    context: WriteContext, changes: Sequence[wire.SourceChange]
+    context: WriteContext, changes: Iterable[tuple[str, wire.SourceChange]]
 ) -> tuple[CitationChange, ...]:
     results: list[CitationChange] = []
     selected: set[SourceReference | UUID] = set()
-    for change in changes:
+    for location, change in changes:
         if isinstance(change, wire.AddSource):
             source = _source(context, change.source)
             if source in selected:
-                raise InvalidJobDescriptionInputError("同一來源不可重複新增")
+                raise ItemChangeError("duplicate_source", location=location)
             selected.add(source)
             results.append(AddCitationInput(source=source))
         else:
@@ -287,9 +309,9 @@ def _citations(
             if target.resource_kind != "citation" or not any(
                 item.id == target.resource_id for item in context.snapshot.citations
             ):
-                raise InvalidTaskReferenceError("引用不屬於目前 JD")
+                raise ItemChangeError("citation_not_in_jd", location=location)
             if target.resource_id in selected:
-                raise InvalidJobDescriptionInputError("同一引用不可重複或矛盾修改")
+                raise ItemChangeError("duplicate_citation", location=location)
             selected.add(target.resource_id)
             version = None
             if isinstance(change, wire.ConfirmSource):
@@ -313,11 +335,14 @@ def _citations(
 
 
 def _new_citations(
-    context: WriteContext, sources: Sequence[wire.Source]
+    context: WriteContext, sources: Sequence[wire.Source], *, location: str
 ) -> tuple[CitationChange, ...]:
     return _citations(
         context,
-        [wire.AddSource(action="add_source", source=source) for source in sources],
+        [
+            (f"{location}[{index}]", wire.AddSource(action="add_source", source=source))
+            for index, source in enumerate(sources)
+        ],
     )
 
 
@@ -360,7 +385,9 @@ def create_task(
                 "requirements": tuple(item.text for item in requirements),
                 "knowledge": definitions(required_knowledge, "knowledge"),
                 "skills": definitions(required_skills, "skill"),
-                "citations": _new_citations(context, supporting_sources),
+                "citations": _new_citations(
+                    context, supporting_sources, location="supporting_sources"
+                ),
             }
         ),
         uow_factory=context.parameters["uow_factory"],
@@ -369,7 +396,9 @@ def create_task(
 
 
 def create_item(context: WriteContext, item: wire.NewItem) -> JobDescriptionResult:
-    citations = _new_citations(context, item.supporting_sources)
+    citations = _new_citations(
+        context, item.supporting_sources, location="item.supporting_sources"
+    )
     match item:
         case wire.DutyItem():
             return duties.add_duty(
@@ -421,10 +450,10 @@ def revise_profile(
     context: WriteContext, changes: Sequence[wire.ProfileChange]
 ) -> JobDescriptionResult:
     fields = context.input_fields()
-    citation_changes: list[wire.SourceChange] = []
+    citation_changes: list[tuple[str, wire.SourceChange]] = []
     for index, change in enumerate(changes):
         if isinstance(change, (wire.AddSource, wire.RemoveSource, wire.ConfirmSource)):
-            citation_changes.append(change)
+            citation_changes.append((f"changes[{index}]", change))
         elif isinstance(change, wire.SetBaselineLevel):
             _set_field(
                 fields,
@@ -463,7 +492,7 @@ _ITEM_KINDS: tuple[ResourceKind, ...] = tuple(_FIELDS)
 
 
 def _task_change(
-    context: WriteContext, task: TaskResult, change: wire.ItemChange
+    context: WriteContext, task: TaskResult, change: wire.ItemChange, *, location: str
 ) -> task_input.TaskChange:
     match change:
         case wire.AddDetail(kind="outcome"):
@@ -473,7 +502,9 @@ def _task_change(
         case wire.ReviseDetail() | wire.RemoveDetail():
             target = context.target(change.detail_read_ref, ("outcome", "requirement"))
             if context.detail_owner(target).id != task.id:
-                raise InvalidTaskReferenceError("明細不屬於目標任務")
+                raise ItemChangeError(
+                    "detail_of_another_task", location=f"{location}.detail_read_ref"
+                )
             if isinstance(change, wire.ReviseDetail):
                 return (
                     task_input.UpdateOutcomeInput(
@@ -525,7 +556,9 @@ def _task_change(
                 )
             )
         case _:
-            raise InvalidJobDescriptionInputError("此修改動作不適用任務內容")
+            raise ItemChangeError(
+                "weight_belongs_to_duty", location=f"{location}.action"
+            )
 
 
 def _revision_fields(
@@ -535,14 +568,14 @@ def _revision_fields(
 ) -> dict[str, object]:
     fields = context.input_fields()
     task_changes: list[task_input.TaskChange] = []
-    citation_changes: list[wire.SourceChange] = []
+    citation_changes: list[tuple[str, wire.SourceChange]] = []
     for location, change in changes:
         if isinstance(change, (wire.AddSource, wire.RemoveSource, wire.ConfirmSource)):
             if target.resource_kind in ("outcome", "requirement"):
-                raise InvalidJobDescriptionInputError(
-                    "工作產出與行為指標的來源由所屬任務管理"
+                raise ItemChangeError(
+                    "detail_has_no_source", location=f"{location}.action"
                 )
-            citation_changes.append(change)
+            citation_changes.append((location, change))
         elif isinstance(change, (wire.SetField, wire.ClearField)):
             if change.field not in _FIELDS[target.resource_kind]:
                 raise RevisionFieldError(
@@ -567,9 +600,13 @@ def _revision_fields(
         elif isinstance(change, wire.SetDutyWeight) and target.resource_kind == "duty":
             _set_field(fields, "weight", change.value, location=f"{location}.value")
         elif target.resource_kind == "task":
-            task_changes.append(_task_change(context, context.task(target), change))
+            task_changes.append(
+                _task_change(context, context.task(target), change, location=location)
+            )
         else:
-            raise InvalidJobDescriptionInputError("修改動作不適用此目標")
+            raise ItemChangeError(
+                "action_not_for_this_kind", location=f"{location}.action"
+            )
     if task_changes:
         fields["changes"] = tuple(task_changes)
     if citation_changes:
@@ -629,7 +666,7 @@ def _update_item(
                 actor=context.parameters["actor"],
             )
         case _:
-            raise InvalidJobDescriptionInputError("此目標須由所屬任務修改")
+            raise ItemChangeError("action_not_for_this_kind", location="read_ref")
 
 
 def revise_item(
@@ -648,7 +685,9 @@ def revise_item(
             action="revise_detail", detail_read_ref=read_ref, text=str(fields["text"])
         )
         fields = context.input_fields()
-        fields["changes"] = (_task_change(context, owner, detail),)
+        fields["changes"] = (
+            _task_change(context, owner, detail, location="changes[0]"),
+        )
         target = ReferenceTarget("task", owner.id)
     return _update_item(context, target, fields)
 
@@ -667,7 +706,7 @@ def move_item(
         else None
     )
     if isinstance(destination, wire.TaskParent) and target.resource_kind != "task":
-        raise InvalidTaskReferenceError("只有任務可更換職責")
+        raise ItemChangeError("only_tasks_change_duty", location="destination.kind")
     fields = _revision_fields(
         context,
         target,
@@ -683,10 +722,14 @@ def move_item(
                 else None
             )
         if changes and duty_id == task.duty_id:
-            raise InvalidJobDescriptionInputError("伴隨修改僅適用任務更換職責")
+            raise ItemChangeError(
+                "content_change_without_new_duty", location="content_changes"
+            )
         fields["placement"] = {"destination_duty_id": duty_id, "before_id": before}
     elif changes:
-        raise InvalidJobDescriptionInputError("伴隨修改僅適用任務更換職責")
+        raise ItemChangeError(
+            "content_change_without_new_duty", location="content_changes"
+        )
     elif target.resource_kind in ("outcome", "requirement"):
         owner = context.detail_owner(target)
         change = (
@@ -727,6 +770,4 @@ def delete_item(context: WriteContext, read_ref: str) -> JobDescriptionResult:
                 **context.parameters, supplementary_note_id=target.resource_id
             )
         case _:
-            raise InvalidJobDescriptionInputError(
-                "刪除工作產出／行為指標請選所屬任務及 remove_detail"
-            )
+            raise ItemChangeError("detail_deleted_directly", location="read_ref")

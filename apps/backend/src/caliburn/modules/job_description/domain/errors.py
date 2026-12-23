@@ -63,6 +63,10 @@ class InvalidTaskReferenceError(DomainError):
     """任務分類或引用目標不存在於此 JD 的對應種類。"""
 
 
+class CapabilityNotLinkedError(InvalidTaskReferenceError):
+    """要排序的知識或技能沒有連到此任務。"""
+
+
 class AttitudeNotFoundError(DomainError):
     """指定態度不存在於此 JD。"""
 
@@ -89,3 +93,7 @@ class CitationNotFoundError(DomainError):
 
 class InvalidCitationError(DomainError):
     """引用歸屬、來源身分或唯一性不符。"""
+
+
+class DuplicateCitationError(InvalidCitationError):
+    """同一目標已經引用這個來源。"""

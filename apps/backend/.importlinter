@@ -99,7 +99,6 @@ source_modules =
     caliburn.modules.plan.presentation
     caliburn.modules.interview.presentation
     caliburn.modules.memory.presentation
-    caliburn.modules.occupation_reference.presentation
 forbidden_modules =
     caliburn.shared.infrastructure
     caliburn.modules.workspace.infrastructure
@@ -467,6 +466,19 @@ forbidden_modules =
     caliburn.modules.model_references
     caliburn.bundles
 
+[importlinter:contract:reference_cli]
+name = Reference CLI uses the module composition only
+type = forbidden
+source_modules =
+    caliburn.modules.occupation_reference.presentation
+forbidden_modules =
+    caliburn.modules.occupation_reference.infrastructure
+    qdrant_client
+    pdfplumber
+    torch
+    transformers
+allow_indirect_imports = true
+
 [importlinter:contract:job_reference_bundle]
 name = Job Reference Bundle uses public reference and plugin contracts
 type = forbidden
@@ -475,6 +487,7 @@ source_modules =
 forbidden_modules =
     caliburn.modules.occupation_reference.infrastructure
     caliburn.modules.occupation_reference.presentation
+    caliburn.modules.occupation_reference.bootstrap
     caliburn.modules.agent.infrastructure
     caliburn.modules.agent.application
     caliburn.modules.agent.bootstrap

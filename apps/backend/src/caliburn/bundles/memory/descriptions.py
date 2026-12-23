@@ -30,4 +30,19 @@ INTERVIEW_REFERENCES_DESCRIPTION = (
     "支持這篇的訪談訊息編號，例如 message_12；沒有填 []。"
 )
 SITUATION_REFERENCES_DESCRIPTION = "用到的工作情境標題，照原樣填。"
+MESSAGE_REFERENCE_DESCRIPTION = "訊息編號，照原樣填，例如 message_12。"
+CHANGES_DESCRIPTION = "要改的欄位，每個欄位只列一次；沒有要改的不用列。"
+CHANGE_FIELD_DESCRIPTION = "title 是標題；description 是摘要。"
+CHANGE_TEXT_DESCRIPTION = "改好後的完整文字，會取代原文。"
+ADD_REFERENCES_DESCRIPTION = "要增加的來源；原有的來源保留。"
+REMOVE_REFERENCES_DESCRIPTION = "要移除的來源；其他來源保留。"
+BODY_DIFF_DESCRIPTION = """\
+要改正文的哪些行（V4A 格式）。
+每段以獨立一行 @@ 開始。段裡每一行的第一個字元是記號：- 刪除，+ 新增，空白是保留、只用來定位；記號後面接整行文字。
+刪除和保留的行，要和現在的正文完全相同，並且足以分辨是哪一處。每段至少有一行刪除或新增。
+要改正文結尾時，在該段最後寫 *** End of File，前面不加記號。
+不寫行號、檔名或程式碼框。例如：
+@@
+-現在的整行文字
++改好的整行文字"""
 TARGET_TITLE_DESCRIPTION = "要讀或要改的那一篇的標題，照原樣填。"

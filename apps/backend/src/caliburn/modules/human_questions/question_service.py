@@ -94,17 +94,6 @@ class QuestionService:
         )
         return question_exchanges(execution, turn_id)
 
-    async def pending_questions(
-        self, *, workspace_id: UUID, turn_id: UUID
-    ) -> list[QuestionExchange]:
-        return [
-            exchange
-            for exchange in await self.list_questions(
-                workspace_id=workspace_id, turn_id=turn_id
-            )
-            if exchange.status == "waiting"
-        ]
-
     async def submit_answers(
         self,
         *,

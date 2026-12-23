@@ -16,7 +16,7 @@
 
 | Plugin | 責任 | 必要 Plugin | 必要服務 |
 |---|---|---|---|
-| `plan_tools` | read／edit 工具及模型錯誤投影 | `plan_lifecycle` | Plan queries、UoW |
+| `plan_tools` | read／edit 工具及模型錯誤投影（[編修遭拒的原因與改法](edit_rejections.py)） | `plan_lifecycle` | Plan queries、UoW |
 | `plan_lifecycle` | 初始化輪前基準／已見版本、State、取消恢復 | 無 | Plan queries、UoW |
 | `plan_prompt` | 現行工作安排提示 | `plan_tools` | 無 |
 | `plan_context` | 提供窗口正文／已見版回呼 | `plan_lifecycle` | Plan queries |

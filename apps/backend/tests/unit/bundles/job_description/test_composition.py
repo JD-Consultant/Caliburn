@@ -36,10 +36,10 @@ def test_combined_instructions_keep_pause_and_partial_delivery_compatible() -> N
         )
     )
     instructions = str(request_for(plugins)["instructions"])
-    assert "員工要停就停：不再提問" in instructions
+    assert "員工要停就停，不再提問" in instructions
     assert "有根據就寫，不等員工要求，也不等訪談結束" in instructions
     assert "看不出目的時，先放在「未分類」" in instructions
-    assert "員工說沒有固定分工，或說不準由誰做的步驟，不寫成這個職位做" in instructions
+    assert "說不準由誰做的步驟，不寫成這個職位做" in instructions
 
 
 def test_interview_and_jd_distinguish_task_scope_from_authority() -> None:
@@ -53,8 +53,9 @@ def test_interview_and_jd_distinguish_task_scope_from_authority() -> None:
     )
     instructions = str(request_for(plugins)["instructions"])
     assert "遇到規定沒寫的情況，你自己決定，還是要問別人？" in instructions
-    assert "一年一次的也可能重要" in instructions
-    assert "任務寫的是一種工作，不是一個案子" in instructions
+    assert "一年一次的也可能是" in instructions
+    assert "有開始、有結束的一件工作，做完有自己的結果" in instructions
+    assert "這個職位長期負責的一塊範圍" in instructions
     assert "把雙方的分工寫進行為指標" in instructions
 
 
@@ -67,17 +68,17 @@ def test_interview_covers_every_work_item_and_keeps_answered_unknowns() -> None:
         )
     )
     instructions = str(request_for(plugins)["instructions"])
-    assert "員工說沒有了、想不到了，才往下走" in instructions
+    assert "每種線索都用過，員工仍說沒有或想不到" in instructions
     assert "就換到還沒談的工作" in instructions
-    assert "先問平常怎麼做，再問最近一次的情況" in instructions
+    assert "先問平常怎麼做，再問最近一次" in instructions
     assert "員工提過的每一件工作都有一行，只聽到名稱也算" in instructions
-    assert "這一段一直保留到 JD 完成" in instructions
-    assert "各種線索都問過、公版也查過" in instructions
+    assert "這一段保留到 JD 完成" in instructions
+    assert "寫出還沒用過的線索" in instructions
 
 
 def test_jd_request_keeps_level_and_reference_decisions_explicit() -> None:
     instructions = str(request_for(create_bundle({}).plugins)["instructions"])
-    assert "為了同一個結果的前後步驟，寫在同一項任務的行為指標" in instructions
+    assert "為了同一個結果的動作，合成一項任務；這些動作寫進行為指標" in instructions
     assert "基準級別取最主要任務的級別" in instructions
     assert "還沒定級的任務可能改變結果，或兩個級別一樣多時，留空" in instructions
     assert "只改文字不會解除標示；核對過才確認" in instructions

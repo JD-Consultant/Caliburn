@@ -10,7 +10,6 @@ HTTP、模型工具與內部用例是不同邊界。它們共用能力模組的�
 | Web | [生成程式](../../apps/frontend/scripts/generate-contracts.mjs)產生 SDK、TypeScript 及 Ajv runtime guards；不手改生成物。 |
 | Agent 工具 | 各 Bundle 的 StructuredTool、參數型別、description 及結果投影；以實際組裝結果作契約測試。 |
 | 公版文件 | [ocs-contract](../../packages/ocs-contract/README.md) 的 JSON Schema 產生 Python model。 |
-| 公版 HTTP 形狀 | [indexer-contract](../../packages/indexer-contract/README.md) 的 Pydantic models。 |
 
 在 repository 根目錄執行：
 

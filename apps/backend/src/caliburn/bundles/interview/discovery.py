@@ -32,7 +32,7 @@ async def discover_interview_sources(
         "data_kind": "interview_navigation",
         "first_ref": refs[endpoints[0]] if endpoints else None,
         "last_ref": refs[endpoints[-1]] if endpoints else None,
-        "scope": "目前有效訪談，含本輪已保存原話；空集合兩端為 null。",
+        "scope": ("目前可以讀的訪談範圍，包含這一輪；兩個都是 null 表示沒有。"),
     }
     request = state["model_request"]
     return {

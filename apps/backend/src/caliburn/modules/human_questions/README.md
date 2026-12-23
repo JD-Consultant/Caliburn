@@ -44,7 +44,6 @@ Host 建立 `QuestionService(agent_service)`，共用 Agent 的准入、執行�
 Python 入口如下；HTTP 的完整 DTO 以 [api.py](api.py)與應用 `/openapi.json` 為準。
 
 - `list_questions(workspace_id, turn_id)` 回 `list[QuestionExchange]`，包含每次提問的 `model_step`、`call_id`、`questions`、`answers` 與 `status`。
-- `pending_questions(workspace_id, turn_id)` 篩出目前 `waiting` 的提問；實際受理仍須通過 Agent 准入。
 - `submit_answers(workspace_id, turn_id, model_step, call_id, answers)` 接受 `AnswerBatch`，回 Agent 的 `TurnSubmission`；HTTP 只回其中的 `TurnView`。
 
 HTTP 路徑前綴為 `/workspaces/{workspace_id}/agent/turns/{turn_id}`：`GET /questions` 查問答投影，`POST /answers` 提交整批。通用 `/steps` 另保留任意工具的原參數、輸出與原生 interrupt JSON，供查執行經過。

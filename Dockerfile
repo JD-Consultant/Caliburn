@@ -12,7 +12,6 @@ FROM python:3.14.8-slim-trixie@sha256:89fb7d3da20043c370643435258bdd7ab755d326d3
 COPY --from=ghcr.io/astral-sh/uv:0.12.20@sha256:100047e74f30778ab704942321a09750d6158739573ff58bf3924085cc6cd2d8 /uv /usr/local/bin/uv
 ENV UV_PYTHON_DOWNLOADS=0 UV_LINK_MODE=copy UV_PROJECT_ENVIRONMENT=/opt/caliburn/venv
 WORKDIR /build/apps/backend
-COPY packages/indexer-contract/ /build/packages/indexer-contract/
 COPY packages/ocs-contract/ /build/packages/ocs-contract/
 COPY apps/backend/pyproject.toml apps/backend/uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --extra local-models --no-install-project --no-editable

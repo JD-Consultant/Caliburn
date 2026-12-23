@@ -76,7 +76,7 @@ def bounded_interview(
         return encoded
     if len(messages) == 1:
         next_action = (
-            "單則完整原話已超出容量，請由應用調整讀取容量；不要重試相同參數或要求截斷。"
+            "這一則太長，讀不出來。不要用同樣的參數重試，用已經看得到的內容繼續。"
         )
     else:
         split = _split_index(items, len(encoded), limit)
@@ -99,6 +99,6 @@ def bounded_interview(
         )
     raise rejection(
         "read_limit_exceeded",
-        "指定訪談的完整結果超過讀取容量，未回傳部分正文。",
+        "這次要讀的內容太長，沒有回傳任何內容。",
         next_action,
     )

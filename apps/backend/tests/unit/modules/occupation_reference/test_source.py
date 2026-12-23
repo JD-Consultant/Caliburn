@@ -6,6 +6,9 @@ from uuid import NAMESPACE_URL, uuid5
 
 import pytest
 
+from caliburn.modules.occupation_reference.domain.errors import (
+    InvalidReferenceSourceError,
+)
 from caliburn.modules.occupation_reference.domain.source import (
     PREPROCESSING,
     build_reference,
@@ -74,7 +77,6 @@ def test_source_embeds_cleaned_groups_and_keeps_raw_tasks() -> None:
             "task_group": group_json,
             "notes": cleaned["notes"],
         }
-        assert chunk.task_id == chunk.chunk_id
 
 
 def test_retrieval_json_preserves_profile_notes_models_and_repeated_groups() -> None:
@@ -237,5 +239,5 @@ def test_overview_wrapping_keeps_word_boundaries_without_changing_source(
 
 @pytest.mark.parametrize("code", ["", " ", "Unknown"])
 def test_source_requires_a_usable_ocs_code(code: str) -> None:
-    with pytest.raises(ValueError, match="OCS code"):
+    with pytest.raises(InvalidReferenceSourceError, match="OCS code"):
         source_document(code)

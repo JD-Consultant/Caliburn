@@ -2,7 +2,11 @@
 
 from rapidfuzz.distance import Levenshtein
 
-from caliburn.shared.domain.text_editing.errors import TextEditError, TextMatch
+from caliburn.shared.domain.text_editing.errors import (
+    TextEditError,
+    TextMatch,
+    TextMismatchReason,
+)
 from caliburn.shared.domain.text_editing.patches import V4AHunk
 
 
@@ -39,7 +43,7 @@ def locate_hunk(
         if position is None:
             raise TextEditError(
                 "patch_context_not_found",
-                "Source anchor was not found",
+                "anchor_not_found",
                 hunk_number=hunk_number,
             )
         cursor = position + 1
@@ -63,17 +67,45 @@ def locate_hunk(
             if len(matches) == 2:
                 raise TextEditError(
                     "ambiguous_patch_context",
-                    "Multiple source contexts qualify",
+                    "multiple_matches",
                     hunk_number=hunk_number,
                     candidates=tuple(matches),
                 )
     if not matches:
+        reason, line_number = _explain_mismatch(normalized, target, hunk.end_of_file)
         raise TextEditError(
             "patch_context_not_found",
-            "No source context qualifies",
+            reason,
             hunk_number=hunk_number,
+            source_line_number=line_number,
         )
     return matches[0].start_line - 1
+
+
+def _explain_mismatch(
+    lines: tuple[str, ...], target: tuple[str, ...], end_of_file: bool
+) -> tuple[TextMismatchReason, int | None]:
+    """Name the real cause so the caller can state one specific repair."""
+    for number, expected in enumerate(target, 1):
+        if any(_qualifies(expected, line) for line in lines):
+            continue
+        other_marker = (
+            expected.removeprefix("- ")
+            if expected.startswith("- ")
+            else f"- {expected}"
+        )
+        if other_marker in lines:
+            return "wrong_list_marker", number
+        return "line_not_found", number
+    for start in range(len(lines) - len(target) + 1):
+        if all(
+            _qualifies(expected, lines[start + offset])
+            for offset, expected in enumerate(target)
+        ):
+            return (
+                "context_not_at_end" if end_of_file else "context_out_of_order"
+            ), None
+    return "lines_not_adjacent", None
 
 
 def _qualifies(expected: str, actual: str) -> bool:

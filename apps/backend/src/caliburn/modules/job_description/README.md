@@ -105,7 +105,7 @@ Workspace 至多一份 JD；Task 可不分類。Duty 分類與 K/S 引用的兩�
 
 每筆引用必屬同一 JD 與 Workspace，來源只能是訪談訊息，或固定 Memory 發布版中的項目。兩條來源線各自為可選，`CHECK` 再要求恰選一種：訪談填 `message_id`；Memory 同時填 `published_version` 與 `item_id`。`item_id` 從該版快照 JSON 解析，不指向目前的 `memory_items`。訪談 FK 只保護訊息 UUID 存在，同 Workspace、有效性與撤回資格由來源公開查詢核對。
 
-為聚焦來源，圖中省略 `duty_id`、`task_id`、`knowledge_id`、`skill_id`、`attitude_id`、`supplementary_note_id` 與排序欄。六個可空目標欄位各與 `job_description_id` 組成同 JD 內容外鍵；最多選一個，皆空代表基本資訊整區。完整儲存定義見 [citation_rows](infrastructure/persistence/citation_rows.py)與 [migration 0009](../../migrations/versions/0009_jd_citations.py)、[0010](../../migrations/versions/0010_jd_icap_structure.py)。
+為聚焦來源，圖中省略 `duty_id`、`task_id`、`knowledge_id`、`skill_id`、`attitude_id`、`supplementary_note_id` 與排序欄。六個可空目標欄位各與 `job_description_id` 組成同 JD 內容外鍵；最多選一個，皆空代表基本資訊整區。完整儲存定義見 [citation_rows](infrastructure/persistence/citation_rows.py)與[初始遷移](../../migrations/versions/0001_initial_schema.py)。
 
 ## 正文與快照欄位
 
@@ -145,7 +145,7 @@ K/S 比照 iCAP 只有名稱，具體做法與標準寫在 Task 的行為指標�
 
 快照以 `(job_description_id, version)` 定位。`content` 是完整業務內容、原 UUID、分類、引用及邏輯順序；`schema_version` 是 JSON 格式版號。`recorded_at` 供顯示，歷史依 `version` 排序。來源識別可重用，不是冪等鍵或權限憑證；`restored_from_version` 指向同 JD 的舊快照。
 
-快照格式為 v3，必須包含完整 `citations`；其他版號或缺少引用欄位都視為損毀，不當成空內容。目前的內容結構由 migration `0010_jd_icap_structure` 建立，不轉換舊結構：資料庫已有 JD 時會停止並保留原資料，須改用新的資料庫，或先刪除既有工作區。啟動不自動升級。
+快照格式為 v3，必須包含完整 `citations`；其他版號或缺少引用欄位都視為損毀，不當成空內容。內容結構由初始遷移建立，不轉換更早版本的資料，見[更新與備份](../../../../../../docs/operations/README.md#更新與備份)。啟動不自動升級。
 
 成功建立 JD 時，根與 created v1 快照一起提交；一般有效編修保存 edited，明確恢復保存 restored。圖中零到多描述 FK 基數，不表示成功建立可缺少首版快照。
 

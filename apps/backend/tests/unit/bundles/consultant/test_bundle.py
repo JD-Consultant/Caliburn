@@ -13,7 +13,6 @@ from caliburn.bundles.job_reference.instructions import (
 )
 from caliburn.bundles.job_reference.services import (
     REFERENCE_IDS,
-    REFERENCE_RUNNER,
     REFERENCE_SEARCH,
 )
 from caliburn.modules.agent.bootstrap import BundleConfig, open_agent
@@ -63,7 +62,6 @@ def test_selected_roles_and_tools_reach_the_model(
                     INTERVIEW_QUERIES.bind(Mock()),
                     REFERENCE_IDS.bind(Mock()),
                     REFERENCE_SEARCH.bind(Mock()),
-                    REFERENCE_RUNNER.bind(Mock()),
                 ),
                 agent_id="test-consultant",
                 resume_version="v1",

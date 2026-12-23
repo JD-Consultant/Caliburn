@@ -31,7 +31,7 @@
 
 `selected=[]` 且 `custom` 省略／為 null 才表示明確略過；略過仍建立答案訊息，不表示同意、拒絕或授權補造內容。空字串與空白自填保留原文。正常答案回原 `function_call_output`，不另複製為 user message；wrapper 改題時，以實際保存並交付的題目為準。
 
-[ask_user_question.py](ask_user_question.py)集中工具 docstring、Pydantic 欄位說明、Schema 接線與修正提示。`StructuredTool` 處理參數驗證及 runtime 注入；參數錯誤回「questions 無效」及最多五個欄位／陣列位置與修正方法，不回顯原始輸入或未知鍵名。未處理的資料保存／執行例外沿 Agent 故障流程，不冒充可修正的模型參數錯誤。
+[ask_user_question.py](ask_user_question.py)集中工具 docstring、Pydantic 欄位說明、Schema 接線與修正提示。`StructuredTool` 處理參數驗證及 runtime 注入；參數錯誤回最多五個欄位／陣列位置與修正方法，不回顯原始輸入或未知鍵名。未處理的資料保存／執行例外沿 Agent 故障流程，不冒充可修正的模型參數錯誤。
 
 模型 Schema 的四個文字欄位（題幹、標題、選項名稱及說明）透過 `json_schema_extra` 移除儲存專用的 NUL／surrogate 字元 pattern，保留其餘長度與 nullable 等結構限制。原 Domain `AfterValidator` 仍在工具執行前拒絕不可儲存文字；HTTP／Domain 契約不變，此投影也不移除其他工具的格式限制。Bundle 選取入口則在 [__init__.py](__init__.py)。
 

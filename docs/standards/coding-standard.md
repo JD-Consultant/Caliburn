@@ -153,6 +153,8 @@ async def rename_job_file(
 ### 錯誤契約與轉譯
 
 - 輸入不合法用明確驗證／typed error；領域不 raise HTTPException。Transport 再映射 HTTP／模型可見錯誤，不在領域混入 UI 文案。`assert` 用測試／內部開發檢查，不作資料安全／權限檢查。
+- 需要分辨原因時，用具名例外型別或有型別的 `reason`，由擁有規則的一層產生；接入層不比對例外的訊息文字。訊息可以改寫，型別才是契約（[RFC 9457 §3.1](https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1)對 HTTP 錯誤採同一原則）。
+- 模型工具是給模型用的展示層，與 HTTP 並列，直接呼叫同一套 Application 用例。工具名稱、欄位說明、錯誤句子及下一步都留在 Plugin；[代理人介面](https://arxiv.org/abs/2405.15793)與人用的介面一樣，要指出是哪個欄位、為什麼、怎麼改。
 - 只 catch 能處理的錯誤，縮小 try 範圍；轉譯例外用 `raise ... from error` 保留原因。最外層隔離可以 catch `Exception`，但須記失敗並清理，不能吞成空清單或 success。錯誤訊息與一般 log 都不得洩露敏感 payload。
 - 回傳 union 適合正常可預期分支；exception 適合異常中斷。每個邊界只選清楚的一種契約，不同一個失敗有時回 `None`、有時 dict、有時 throw。不自行創建全產品 `Result<T>`／錯誤框架。
 

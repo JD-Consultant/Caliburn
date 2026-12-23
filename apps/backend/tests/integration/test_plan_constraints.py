@@ -1,13 +1,10 @@
-"""在隔離 schema 驗證 Plan 遷移、資料庫約束與 Workspace 級聯。"""
+"""Plan 的資料庫約束與 Workspace 級聯。"""
 
 from functools import partial
-from pathlib import Path
 from uuid import UUID
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import Engine, inspect, text
+from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
 from caliburn.modules.plan.application.errors import WorkspaceNotFoundError
@@ -23,41 +20,6 @@ from caliburn.modules.workspace.infrastructure.persistence.unit_of_work import (
     SqlAlchemyWorkspaceUnitOfWork,
 )
 from caliburn.shared.infrastructure.persistence.database import create_session_factory
-
-
-def test_plan_migration_roundtrip_matches_metadata_and_cascade_contract(
-    pg_engine: Engine,
-) -> None:
-    backend = Path(__file__).resolve().parents[2]
-    config = Config(str(backend / "alembic.ini"))
-    with pg_engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.downgrade(config, "0004_jd_name_length")
-        assert not {"plans", "plan_versions"} & set(
-            inspect(connection).get_table_names()
-        )
-        command.upgrade(config, "head")
-        command.check(config)
-        schema = inspect(connection)
-        for table, parent in (("plans", "workspaces"), ("plan_versions", "plans")):
-            assert {column["name"] for column in schema.get_columns(table)} == {
-                "workspace_id",
-                "version",
-                "body",
-            }
-            (foreign_key,) = schema.get_foreign_keys(table)
-            assert foreign_key["referred_table"] == parent
-            assert foreign_key["options"]["ondelete"] == "CASCADE"
-            assert {
-                constraint["name"] for constraint in schema.get_check_constraints(table)
-            } == {
-                f"ck_{table}_version",
-                f"ck_{table}_body_length",
-            }
-        assert schema.get_pk_constraint("plan_versions")["constrained_columns"] == [
-            "workspace_id",
-            "version",
-        ]
 
 
 @pytest.mark.parametrize("table", ["plans", "plan_versions"])

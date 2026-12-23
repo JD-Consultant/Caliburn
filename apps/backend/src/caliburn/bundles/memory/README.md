@@ -12,7 +12,7 @@ Memory Bundle 將顧問 A 的查讀與整理意圖、B1 情境分析、B2 理解
 | A 固定發布版、B1／B2 起始材料與提示 | [Initialization](initialization.py)、[B1 提示](situation_instructions.py)、[B2 提示](understanding_instructions.py) |
 | 顧問使用工作記憶的提示 | [顧問提示](consultant_instructions.py) |
 | 工具與欄位說明的文字 | [Descriptions](descriptions.py) |
-| 模型參數、查讀、編修及回傳 | [Tool contracts](tool_contracts.py)、[Reads](reads.py)、[Writes](writes.py)、[Tool output](tool_output.py) |
+| 模型參數、查讀、編修及回傳 | [Tool contracts](tool_contracts.py)、[Reads](reads.py)、[Writes](writes.py)、[Tool output](tool_output.py)、[編修遭拒的原因與改法](edit_rejections.py) |
 | 完成判定、階段接續與角色組裝 | [Completion](completion.py)、[Coordinator](coordinator.py)、[Factory](factory.py) |
 | 選用的換窗材料 | [Window](window.py) |
 | 完成後通知、重新發現工作與關閉 | [Host 的 Memory 接線](../../host/memory.py) |

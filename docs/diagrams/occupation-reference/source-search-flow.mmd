@@ -13,7 +13,7 @@ config:
     padding: 12
 ---
 %% title: 公版模組（現行）｜索引與查詢兩條獨立路徑
-%% legend: 左右兩欄是分別觸發的用例，不是單次串行流程。欄內實線箭頭是控制順序；跨欄虛線只表示對外部 Qdrant 的資料寫入／讀取。CLI 與 FastAPI 分別啟動、共用模組程式。D 為全文路徑，T 為概述／任務路徑；搜尋結果是模組回傳，Bundle 另作模型投影。
+%% legend: 左右兩欄是分別觸發的用例，不是單次串行流程。欄內實線箭頭是控制順序；跨欄虛線只表示對外部 Qdrant 的資料寫入／讀取。CLI 與 FastAPI 分別啟動、共用模組程式。D 為全文路徑，T 為概述／任務路徑；搜尋結果由應用層回傳，Bundle 另作模型投影。
 flowchart LR
   subgraph maintenance["路徑一 · 維護 CLI 程序<br/>由管理者明示啟動"]
     direction TB
@@ -21,7 +21,7 @@ flowchart LR
     prepare["PDF 轉換／驗證<br/>已有完整 JSON 可直接驗證"]
     select["選定來源<br/>每個 OCS code 一份完整 JSON"]
     build["建立新的 Qdrant collection<br/>固定來源 bytes／ID，清洗投影並 embedding"]
-    ready["寫入成功並核對點數<br/>最後保存 ready manifest"]
+    ready["全部寫入成功<br/>最後保存 ready manifest"]
     activate["管理者切換後端配置並重啟<br/>不覆寫舊 collection"]
     done(["維護用例完成"])
     source --> prepare --> select --> build --> ready --> activate --> done
@@ -29,15 +29,15 @@ flowchart LR
 
   store[("Qdrant collection<br/>完整固定來源、D/T 向量、ready manifest<br/>跨 Workspace 共用，不是 PostgreSQL 業務表")]
 
-  subgraph search["路徑二 · FastAPI 後端內的搜尋<br/>由 HTTP／Bundle 獨立呼叫"]
+  subgraph search["路徑二 · FastAPI 後端內的搜尋<br/>由 Bundle 直接呼叫應用層"]
     direction TB
-    query[/"query 與 limit<br/>HTTP 可指定上限<br/>Bundle 固定五份"/]
+    query[/"query<br/>員工說過的全部原話"/]
     validate["核對索引 ready<br/>及 embedding／前處理身分"]
-    embed["本機 embedding<br/>產生查詢向量"]
-    retrieve["三路各取候選<br/>BM25 詞彙、全文 D、概述／任務 T<br/>D/T 按公版分組"]
+    embed["本機 embedding<br/>超過 8,192 tokens 時切段<br/>相鄰兩段重疊 10%"]
+    retrieve["三路各取候選<br/>BM25 詞彙、全文 D、概述／任務 T<br/>D/T 按公版分組<br/>多段查詢依段長加權相加"]
     candidates{"有候選？"}
     rerank["RRF（k=60）合併三路名次<br/>不重排"]
-    quota["合併後才套回傳上限<br/>讀回最多五份原始來源<br/>保留檢索證據"]
+    quota["讀回名次最前的<br/>最多五份固定來源"]
     result[/"搜尋結果；無候選則回空清單"/]
     query --> validate --> embed --> retrieve --> candidates
     candidates -->|"有"| rerank --> quota --> result

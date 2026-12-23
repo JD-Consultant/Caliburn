@@ -34,7 +34,7 @@ Workspace 存在但未初始化時，查詢回 `version=None, body=None`。初�
 
 [放大 SVG](../../../../../../docs/diagrams/plan/plan-storage.svg) · [圖源](../../../../../../docs/diagrams/plan/plan-storage.mmd)
 
-模組擁有 `plans` 與 `plan_versions` 兩表。ER 呈現實表與外鍵基數，省略長度及版本檢查；零到多不代表成功初始化可缺少首版快照。建立及每次實質修改，均在同一交易保存目前列與完整快照。`plans.version` 沒有指向快照的外鍵，目前列與同版快照一致由用例交易及查讀完整性核對維持。Workspace 刪除沿外鍵級聯清理。版本上限為 9007199254740991，沿 HTTP 的精確整數界線。正式型別及約束見 [ORM](infrastructure/persistence/orm_models.py) 與 [migration](../../migrations/versions/0005_plans.py)。
+模組擁有 `plans` 與 `plan_versions` 兩表。ER 呈現實表與外鍵基數，省略長度及版本檢查；零到多不代表成功初始化可缺少首版快照。建立及每次實質修改，均在同一交易保存目前列與完整快照。`plans.version` 沒有指向快照的外鍵，目前列與同版快照一致由用例交易及查讀完整性核對維持。Workspace 刪除沿外鍵級聯清理。版本上限為 9007199254740991，沿 HTTP 的精確整數界線。正式型別及約束見 [ORM](infrastructure/persistence/orm_models.py) 與[初始遷移](../../migrations/versions/0001_initial_schema.py)。
 
 初始化鎖定 Workspace 以處理首次建立競爭；修改鎖定 Plan 並核對 `expected_version`。鎖等待預設 5,000ms，衝突不自動重套 patch。查詢用同一次資料庫視圖分辨不存在的 Workspace、尚無 Plan 與不完整內容。
 

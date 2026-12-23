@@ -69,7 +69,7 @@ class BM25Index:
             for term, count in document_frequency.items()
         }
 
-    def search(self, query: str, *, limit: int) -> list[tuple[str, float]]:
+    def search(self, query: str, *, limit: int) -> list[str]:
         scores = [0.0] * len(self._ids)
         for term, query_count in Counter(character_bigrams(query)).items():
             idf = self._idf.get(term)
@@ -86,18 +86,15 @@ class BM25Index:
                         / (frequency + self._norms[position])
                     )
         ranked = sorted(
-            (
-                (reference_id, score)
-                for reference_id, score in zip(self._ids, scores, strict=True)
-                if score > 0
-            ),
-            key=lambda hit: (-hit[1], hit[0]),
+            (-score, reference_id)
+            for reference_id, score in zip(self._ids, scores, strict=True)
+            if score > 0
         )
-        return ranked[:limit]
+        return [reference_id for _, reference_id in ranked[:limit]]
 
 
 class SourceCorpus(Protocol):
-    def documents(self) -> list[ReferenceDocument]: ...
+    def documents(self) -> Iterable[ReferenceDocument]: ...
 
 
 class StoredLexicalIndex:
@@ -108,7 +105,7 @@ class StoredLexicalIndex:
         self._lock = threading.Lock()
         self._index: BM25Index | None = None
 
-    def search(self, query: str, *, limit: int) -> list[tuple[str, float]]:
+    def search(self, query: str, *, limit: int) -> list[str]:
         with self._lock:
             if self._index is None:
                 self._index = BM25Index(

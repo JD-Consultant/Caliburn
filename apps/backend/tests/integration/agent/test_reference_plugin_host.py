@@ -3,8 +3,8 @@
 import asyncio
 import json
 import re
-from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager, closing
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import asynccontextmanager, closing, contextmanager
 from uuid import UUID, uuid4
 
 import httpx2
@@ -24,9 +24,6 @@ from caliburn.modules.model_references.contracts import ReferenceTarget
 from caliburn.modules.model_references.persistence import SqlAlchemyModelReferences
 from caliburn.modules.occupation_reference.application.search import ReferenceSearch
 from caliburn.modules.occupation_reference.configuration import ReferenceConfiguration
-from caliburn.modules.occupation_reference.infrastructure.execution import (
-    RetrievalWorker,
-)
 from caliburn.modules.occupation_reference.infrastructure.qdrant.store import (
     QdrantReferenceStore,
     index_references,
@@ -71,7 +68,7 @@ def agent_configuration(
 
 
 @pytest.mark.filterwarnings("error:Pydantic serializer warnings:UserWarning")
-def test_host_shares_reference_resources_for_sdk_tools_and_http(
+def test_host_opens_reference_queries_for_sdk_tools(
     monkeypatch: pytest.MonkeyPatch,
     pg_engine: Engine,
     jd_workspace_id: UUID,
@@ -123,10 +120,10 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             model_calls.extend(output)
         return sse_response(EventStream(response_events(response_payload(output))))
 
-    @asynccontextmanager
-    async def references(
+    @contextmanager
+    def references(
         config: ReferenceConfiguration,
-    ) -> AsyncIterator[tuple[ReferenceSearch, RetrievalWorker]]:
+    ) -> Iterator[ReferenceSearch]:
         assert config.collection == "reference_test"
         with closing(QdrantClient(":memory:")) as database:
             index_references(database, config.collection, [document], embedder)
@@ -136,12 +133,8 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
                 embedder,
                 FixedLexical(),
             )
-            worker = RetrievalWorker()
-            try:
-                yield service, worker
-            finally:
-                await worker.aclose()
-                lifetime.append("reference_closed")
+            yield service
+            lifetime.append("reference_closed")
 
     monkeypatch.setattr(host, "open_reference", references)
 
@@ -173,14 +166,6 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
                         break
                     await asyncio.sleep(0.01)
             assert turn["status"] == "completed", turn
-            catalog = (
-                await client.get(f"/occupation-references/{document.reference_id}")
-            ).json()
-            detail = (
-                await client.get(
-                    f"/occupation-references/{document.reference_id}/tasks/u1-t1"
-                )
-            ).json()
 
         declarations = {tool["name"]: tool for tool in sent[0]["tools"]}
         assert set(declarations) == {
@@ -206,12 +191,8 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             for item in sent[-1]["input"]
             if item.get("type") == "function_call_output"
         }
-        assert catalog["reference_id"] == document.reference_id
-        assert detail["reference_id"] == document.reference_id
         model_catalog: dict[str, object] = {
             "reference_id": model_reference_id,
-            "source_sha256": document.source_sha256,
-            "source_file": "selected.json",
             "ocs_code": "OC1",
             "title": "職位標題",
             "overview": "工作內容## 網頁服務",
@@ -219,7 +200,6 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             "ocs_level": None,
             "attitudes": [],
             "notes": {"prerequisites": [], "supplements": []},
-            "catalog_scope": "all_parsed_task_groups",
             "units": [
                 {
                     "unit_id": "u1",
@@ -266,7 +246,6 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
         assert replies["catalog"] == model_catalog
         assert replies["task"] == {
             "reference_id": model_reference_id,
-            "source_sha256": document.source_sha256,
             "task_id": "u1-t1",
             "unit_id": "u1",
             "names": [
@@ -293,26 +272,6 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             "notes": {"prerequisites": [], "supplements": []},
         }
         assert document.reference_id not in json.dumps(replies)
-        assert catalog["overview"] == "工作內容\n## 網頁服務"
-        assert catalog["units"][0]["code"] == "U1"
-        assert (
-            catalog["units"][0]["tasks"][0]["names"]
-            == detail["names"]
-            == [
-                {"code": "T1", "name": "介面製作"},
-                {"code": "T2", "name": "流程整合"},
-                {"code": None, "name": "資料串接"},
-            ]
-        )
-        assert detail["competency_blocks"][0]["outputs"] == [
-            {"code": "O1", "name": "O1 網頁"}
-        ]
-        assert detail["competency_blocks"][0]["indicators"] == [
-            {"code": "P1", "text": "P1 顯示資料"}
-        ]
-        assert len(catalog["units"][0]["tasks"]) == 3
-        assert len(detail["names"]) == 3
-        assert len(detail["competency_blocks"]) == 2
         assert "retrieval_policy" not in replies["search"]
         persisted = SqlAlchemyModelReferences(create_session_factory(pg_engine))
         assert persisted.resolve_refs(jd_workspace_id, [model_reference_id]) == {
@@ -321,23 +280,8 @@ def test_host_shares_reference_resources_for_sdk_tools_and_http(
             )
         }
 
-        # 關閉 Agent 後，模組仍可由同一 Host 獨立開啟及查讀。
-        reader_app = host.build_app(
-            database_url=pg_engine.url.render_as_string(hide_password=False),
-            reference_configuration=ReferenceConfiguration(collection="reference_test"),
-        )
-        async with (
-            reader_app.router.lifespan_context(reader_app),
-            httpx2.AsyncClient(
-                transport=httpx2.ASGITransport(reader_app), base_url="http://testserver"
-            ) as reader,
-        ):
-            assert (
-                await reader.get(f"/occupation-references/{document.reference_id}")
-            ).json() == catalog
-
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
-    assert lifetime == ["reference_closed", "reference_closed"]
+    assert lifetime == ["reference_closed"]
 
 
 def test_enabled_reference_bundle_starts_with_lazy_reference_resources(
@@ -364,8 +308,6 @@ def test_enabled_reference_bundle_starts_with_lazy_reference_resources(
                 transport=httpx2.ASGITransport(app), base_url="http://testserver"
             ) as client,
         ):
-            response = await client.get("/openapi.json")
-            assert response.status_code == 200
-            assert "/occupation-references:search" in response.json()["paths"]
+            assert (await client.get("/openapi.json")).status_code == 200
 
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)

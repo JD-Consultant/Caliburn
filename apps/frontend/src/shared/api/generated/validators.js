@@ -50,7 +50,7 @@ var e = (e, t) => () => (
         /^(?=.{1,253}\.?$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[-0-9a-z]{0,61}[0-9a-z])?)*\.?$/i,
       ipv4: /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/,
       ipv6: /^((([0-9a-f]{1,4}:){7}([0-9a-f]{1,4}|:))|(([0-9a-f]{1,4}:){6}(:[0-9a-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9a-f]{1,4}:){5}(((:[0-9a-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9a-f]{1,4}:){4}(((:[0-9a-f]{1,4}){1,3})|((:[0-9a-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){3}(((:[0-9a-f]{1,4}){1,4})|((:[0-9a-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){2}(((:[0-9a-f]{1,4}){1,5})|((:[0-9a-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){1}(((:[0-9a-f]{1,4}){1,6})|((:[0-9a-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9a-f]{1,4}){1,7})|((:[0-9a-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))$/i,
-      regex: te,
+      regex: ne,
       uuid: /^(?:urn:uuid:)?[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i,
       'json-pointer': /^(?:\/(?:[^~/]|~0|~1)*)*$/,
       'json-pointer-uri-fragment':
@@ -63,15 +63,15 @@ var e = (e, t) => () => (
       },
       int64: {
         type: 'number',
-        validate: C,
+        validate: ee,
       },
       float: {
         type: 'number',
-        validate: w,
+        validate: C,
       },
       double: {
         type: 'number',
-        validate: w,
+        validate: C,
       },
       password: !0,
       binary: !0,
@@ -190,15 +190,15 @@ var e = (e, t) => () => (
     function S(e) {
       return Number.isInteger(e) && e <= x && e >= b;
     }
-    function C(e) {
+    function ee(e) {
       return Number.isInteger(e);
     }
-    function w() {
+    function C() {
       return !0;
     }
-    var ee = /[^\\]\\Z/;
-    function te(e) {
-      if (ee.test(e)) return !1;
+    var te = /[^\\]\\Z/;
+    function ne(e) {
+      if (te.test(e)) return !1;
       try {
         return (new RegExp(e), !0);
       } catch {
@@ -2899,8 +2899,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateAddSkillRequest = C));
-    function C(
+      (e.validateAddSkillRequest = ee));
+    function ee(
       e,
       {
         instancePath: t = '',
@@ -2912,7 +2912,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = C.evaluated;
+        d = ee.evaluated;
       if (
         (d.dynamicProps && (d.props = void 0),
         d.dynamicItems && (d.items = void 0),
@@ -2925,7 +2925,7 @@ var e = (e, t) => () => (
             (e.name === void 0 && (n = 'name'))
           )
             return (
-              (C.errors = [
+              (ee.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -2946,7 +2946,7 @@ var e = (e, t) => () => (
                 n !== 'name'
               )
                 return (
-                  (C.errors = [
+                  (ee.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -2963,7 +2963,7 @@ var e = (e, t) => () => (
                   r = u;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (C.errors = [
+                    (ee.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -2977,7 +2977,7 @@ var e = (e, t) => () => (
                 if (u === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (C.errors = [
+                      (ee.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -2993,7 +2993,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (C.errors = [
+                      (ee.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -3086,7 +3086,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (C.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (ee.errors = l), !1);
                   }
                   var f = a === u;
                 } else var f = !0;
@@ -3111,7 +3111,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (!a.test(n))
                             return (
-                              (C.errors = [
+                              (ee.errors = [
                                 {
                                   instancePath: t + '/name',
                                   schemaPath: '#/properties/name/pattern',
@@ -3128,7 +3128,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (C.errors = [
+                            (ee.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/type',
@@ -3149,7 +3149,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (C.errors = [
+            (ee.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -3161,15 +3161,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((C.errors = l), u === 0);
+      return ((ee.errors = l), u === 0);
     }
-    ((C.evaluated = {
+    ((ee.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateAddSupplementaryNoteRequest = w));
-    function w(
+      (e.validateAddSupplementaryNoteRequest = C));
+    function C(
       e,
       {
         instancePath: t = '',
@@ -3181,7 +3181,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = w.evaluated;
+        u = C.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -3194,7 +3194,7 @@ var e = (e, t) => () => (
             (e.text === void 0 && (n = 'text'))
           )
             return (
-              (w.errors = [
+              (C.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -3215,7 +3215,7 @@ var e = (e, t) => () => (
                 n !== 'text'
               )
                 return (
-                  (w.errors = [
+                  (C.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -3232,7 +3232,7 @@ var e = (e, t) => () => (
                   r = l;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (w.errors = [
+                    (C.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -3246,7 +3246,7 @@ var e = (e, t) => () => (
                 if (l === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (w.errors = [
+                      (C.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -3262,7 +3262,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (w.errors = [
+                      (C.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -3355,7 +3355,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (w.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (C.errors = c), !1);
                   }
                   var d = a === l;
                 } else var d = !0;
@@ -3380,7 +3380,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (r(n) < 1)
                             return (
-                              (w.errors = [
+                              (C.errors = [
                                 {
                                   instancePath: t + '/text',
                                   schemaPath: '#/properties/text/minLength',
@@ -3393,7 +3393,7 @@ var e = (e, t) => () => (
                             );
                           if (!i.test(n))
                             return (
-                              (w.errors = [
+                              (C.errors = [
                                 {
                                   instancePath: t + '/text',
                                   schemaPath: '#/properties/text/pattern',
@@ -3410,7 +3410,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (w.errors = [
+                            (C.errors = [
                               {
                                 instancePath: t + '/text',
                                 schemaPath: '#/properties/text/type',
@@ -3431,7 +3431,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (w.errors = [
+            (C.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -3443,15 +3443,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((w.errors = c), l === 0);
+      return ((C.errors = c), l === 0);
     }
-    ((w.evaluated = {
+    ((C.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateAddTaskRequest = D));
-    var ee = {
+      (e.validateAddTaskRequest = E));
+    var te = {
         properties: {
           expected_version: {
             type: 'integer',
@@ -3587,8 +3587,8 @@ var e = (e, t) => () => (
           },
         ],
       },
-      te = Object.prototype.hasOwnProperty;
-    function T(
+      ne = Object.prototype.hasOwnProperty;
+    function w(
       e,
       {
         instancePath: t = '',
@@ -3598,7 +3598,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let l = T.evaluated;
+      let l = w.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -3606,6 +3606,176 @@ var e = (e, t) => () => (
       ) {
         let n;
         if ((e.kind === void 0 && (n = 'kind')) || (e.id === void 0 && (n = 'id')))
+          return (
+            (w.errors = [
+              {
+                instancePath: t,
+                schemaPath: '#/required',
+                keyword: 'required',
+                params: { missingProperty: n },
+                message: "must have required property '" + n + "'",
+              },
+            ]),
+            !1
+          );
+        for (let n in e)
+          if (n !== 'kind' && n !== 'id')
+            return (
+              (w.errors = [
+                {
+                  instancePath: t,
+                  schemaPath: '#/additionalProperties',
+                  keyword: 'additionalProperties',
+                  params: { additionalProperty: n },
+                  message: 'must NOT have additional properties',
+                },
+              ]),
+              !1
+            );
+        if (e.kind !== void 0) {
+          let n = e.kind;
+          if (typeof n != 'string')
+            return (
+              (w.errors = [
+                {
+                  instancePath: t + '/kind',
+                  schemaPath: '#/properties/kind/type',
+                  keyword: 'type',
+                  params: { type: 'string' },
+                  message: 'must be string',
+                },
+              ]),
+              !1
+            );
+          if (n !== 'existing')
+            return (
+              (w.errors = [
+                {
+                  instancePath: t + '/kind',
+                  schemaPath: '#/properties/kind/const',
+                  keyword: 'const',
+                  params: { allowedValue: 'existing' },
+                  message: 'must be equal to constant',
+                },
+              ]),
+              !1
+            );
+          var u = !0;
+        } else var u = !0;
+        if (u) {
+          if (e.id !== void 0) {
+            let n = e.id;
+            if (typeof n == 'string') {
+              if (r(n) > 36)
+                return (
+                  (w.errors = [
+                    {
+                      instancePath: t + '/id',
+                      schemaPath: '#/properties/id/maxLength',
+                      keyword: 'maxLength',
+                      params: { limit: 36 },
+                      message: 'must NOT have more than 36 characters',
+                    },
+                  ]),
+                  !1
+                );
+              if (r(n) < 36)
+                return (
+                  (w.errors = [
+                    {
+                      instancePath: t + '/id',
+                      schemaPath: '#/properties/id/minLength',
+                      keyword: 'minLength',
+                      params: { limit: 36 },
+                      message: 'must NOT have fewer than 36 characters',
+                    },
+                  ]),
+                  !1
+                );
+              if (!c.test(n))
+                return (
+                  (w.errors = [
+                    {
+                      instancePath: t + '/id',
+                      schemaPath: '#/properties/id/pattern',
+                      keyword: 'pattern',
+                      params: {
+                        pattern:
+                          '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+                      },
+                      message:
+                        'must match pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"',
+                    },
+                  ]),
+                  !1
+                );
+              if (!s.test(n))
+                return (
+                  (w.errors = [
+                    {
+                      instancePath: t + '/id',
+                      schemaPath: '#/properties/id/format',
+                      keyword: 'format',
+                      params: { format: 'uuid' },
+                      message: 'must match format "uuid"',
+                    },
+                  ]),
+                  !1
+                );
+            } else
+              return (
+                (w.errors = [
+                  {
+                    instancePath: t + '/id',
+                    schemaPath: '#/properties/id/type',
+                    keyword: 'type',
+                    params: { type: 'string' },
+                    message: 'must be string',
+                  },
+                ]),
+                !1
+              );
+            var u = !0;
+          } else var u = !0;
+        }
+      } else
+        return (
+          (w.errors = [
+            {
+              instancePath: t,
+              schemaPath: '#/type',
+              keyword: 'type',
+              params: { type: 'object' },
+              message: 'must be object',
+            },
+          ]),
+          !1
+        );
+      return ((w.errors = null), !0);
+    }
+    w.evaluated = {
+      props: !0,
+      dynamicProps: !1,
+      dynamicItems: !1,
+    };
+    function T(
+      e,
+      {
+        instancePath: t = '',
+        parentData: n,
+        parentDataProperty: r,
+        rootData: i = e,
+        dynamicAnchors: o = {},
+      } = {},
+    ) {
+      let s = T.evaluated;
+      if (
+        (s.dynamicProps && (s.props = void 0),
+        s.dynamicItems && (s.items = void 0),
+        e && typeof e == 'object' && !Array.isArray(e))
+      ) {
+        let n;
+        if ((e.kind === void 0 && (n = 'kind')) || (e.name === void 0 && (n = 'name')))
           return (
             (T.errors = [
               {
@@ -3619,7 +3789,7 @@ var e = (e, t) => () => (
             !1
           );
         for (let n in e)
-          if (n !== 'kind' && n !== 'id')
+          if (n !== 'kind' && n !== 'name')
             return (
               (T.errors = [
                 {
@@ -3647,77 +3817,38 @@ var e = (e, t) => () => (
               ]),
               !1
             );
-          if (n !== 'existing')
+          if (n !== 'new')
             return (
               (T.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/const',
                   keyword: 'const',
-                  params: { allowedValue: 'existing' },
+                  params: { allowedValue: 'new' },
                   message: 'must be equal to constant',
                 },
               ]),
               !1
             );
-          var u = !0;
-        } else var u = !0;
-        if (u) {
-          if (e.id !== void 0) {
-            let n = e.id;
+          var c = !0;
+        } else var c = !0;
+        if (c) {
+          if (e.name !== void 0) {
+            let n = e.name;
             if (typeof n == 'string') {
-              if (r(n) > 36)
+              if (!a.test(n))
                 return (
                   (T.errors = [
                     {
-                      instancePath: t + '/id',
-                      schemaPath: '#/properties/id/maxLength',
-                      keyword: 'maxLength',
-                      params: { limit: 36 },
-                      message: 'must NOT have more than 36 characters',
-                    },
-                  ]),
-                  !1
-                );
-              if (r(n) < 36)
-                return (
-                  (T.errors = [
-                    {
-                      instancePath: t + '/id',
-                      schemaPath: '#/properties/id/minLength',
-                      keyword: 'minLength',
-                      params: { limit: 36 },
-                      message: 'must NOT have fewer than 36 characters',
-                    },
-                  ]),
-                  !1
-                );
-              if (!c.test(n))
-                return (
-                  (T.errors = [
-                    {
-                      instancePath: t + '/id',
-                      schemaPath: '#/properties/id/pattern',
+                      instancePath: t + '/name',
+                      schemaPath: '#/properties/name/pattern',
                       keyword: 'pattern',
                       params: {
                         pattern:
-                          '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+                          '^[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000](?:[^\\u0000\\uD800-\\uDFFF]{0,253}[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000])?[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*(?![\\s\\S])',
                       },
                       message:
-                        'must match pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"',
-                    },
-                  ]),
-                  !1
-                );
-              if (!s.test(n))
-                return (
-                  (T.errors = [
-                    {
-                      instancePath: t + '/id',
-                      schemaPath: '#/properties/id/format',
-                      keyword: 'format',
-                      params: { format: 'uuid' },
-                      message: 'must match format "uuid"',
+                        'must match pattern "^[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000](?:[^\\u0000\\uD800-\\uDFFF]{0,253}[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000])?[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*(?![\\s\\S])"',
                     },
                   ]),
                   !1
@@ -3726,8 +3857,8 @@ var e = (e, t) => () => (
               return (
                 (T.errors = [
                   {
-                    instancePath: t + '/id',
-                    schemaPath: '#/properties/id/type',
+                    instancePath: t + '/name',
+                    schemaPath: '#/properties/name/type',
                     keyword: 'type',
                     params: { type: 'string' },
                     message: 'must be string',
@@ -3735,8 +3866,8 @@ var e = (e, t) => () => (
                 ]),
                 !1
               );
-            var u = !0;
-          } else var u = !0;
+            var c = !0;
+          } else var c = !0;
         }
       } else
         return (
@@ -3763,137 +3894,6 @@ var e = (e, t) => () => (
       {
         instancePath: t = '',
         parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: o = {},
-      } = {},
-    ) {
-      let s = E.evaluated;
-      if (
-        (s.dynamicProps && (s.props = void 0),
-        s.dynamicItems && (s.items = void 0),
-        e && typeof e == 'object' && !Array.isArray(e))
-      ) {
-        let n;
-        if ((e.kind === void 0 && (n = 'kind')) || (e.name === void 0 && (n = 'name')))
-          return (
-            (E.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/required',
-                keyword: 'required',
-                params: { missingProperty: n },
-                message: "must have required property '" + n + "'",
-              },
-            ]),
-            !1
-          );
-        for (let n in e)
-          if (n !== 'kind' && n !== 'name')
-            return (
-              (E.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/additionalProperties',
-                  keyword: 'additionalProperties',
-                  params: { additionalProperty: n },
-                  message: 'must NOT have additional properties',
-                },
-              ]),
-              !1
-            );
-        if (e.kind !== void 0) {
-          let n = e.kind;
-          if (typeof n != 'string')
-            return (
-              (E.errors = [
-                {
-                  instancePath: t + '/kind',
-                  schemaPath: '#/properties/kind/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                },
-              ]),
-              !1
-            );
-          if (n !== 'new')
-            return (
-              (E.errors = [
-                {
-                  instancePath: t + '/kind',
-                  schemaPath: '#/properties/kind/const',
-                  keyword: 'const',
-                  params: { allowedValue: 'new' },
-                  message: 'must be equal to constant',
-                },
-              ]),
-              !1
-            );
-          var c = !0;
-        } else var c = !0;
-        if (c) {
-          if (e.name !== void 0) {
-            let n = e.name;
-            if (typeof n == 'string') {
-              if (!a.test(n))
-                return (
-                  (E.errors = [
-                    {
-                      instancePath: t + '/name',
-                      schemaPath: '#/properties/name/pattern',
-                      keyword: 'pattern',
-                      params: {
-                        pattern:
-                          '^[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000](?:[^\\u0000\\uD800-\\uDFFF]{0,253}[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000])?[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*(?![\\s\\S])',
-                      },
-                      message:
-                        'must match pattern "^[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000](?:[^\\u0000\\uD800-\\uDFFF]{0,253}[^\\u0000\\uD800-\\uDFFF\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000])?[\\t\\n\\u000b\\f\\r\\u001c\\u001d\\u001e\\u001f \\u0085\\u00a0\\u1680\\u2000\\u2001\\u2002\\u2003\\u2004\\u2005\\u2006\\u2007\\u2008\\u2009\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]*(?![\\s\\S])"',
-                    },
-                  ]),
-                  !1
-                );
-            } else
-              return (
-                (E.errors = [
-                  {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var c = !0;
-          } else var c = !0;
-        }
-      } else
-        return (
-          (E.errors = [
-            {
-              instancePath: t,
-              schemaPath: '#/type',
-              keyword: 'type',
-              params: { type: 'object' },
-              message: 'must be object',
-            },
-          ]),
-          !1
-        );
-      return ((E.errors = null), !0);
-    }
-    E.evaluated = {
-      props: !0,
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function D(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
         parentDataProperty: o,
         rootData: l = e,
         dynamicAnchors: u = {},
@@ -3901,7 +3901,7 @@ var e = (e, t) => () => (
     ) {
       let d = null,
         f = 0,
-        p = D.evaluated;
+        p = E.evaluated;
       if (
         (p.dynamicProps && (p.props = void 0),
         p.dynamicItems && (p.items = void 0),
@@ -3914,7 +3914,7 @@ var e = (e, t) => () => (
             (e.name === void 0 && (n = 'name'))
           )
             return (
-              (D.errors = [
+              (E.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -3928,9 +3928,9 @@ var e = (e, t) => () => (
           {
             let n = f;
             for (let n in e)
-              if (!te.call(ee.properties, n))
+              if (!ne.call(te.properties, n))
                 return (
-                  (D.errors = [
+                  (E.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -3947,7 +3947,7 @@ var e = (e, t) => () => (
                   r = f;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (D.errors = [
+                    (E.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -3961,7 +3961,7 @@ var e = (e, t) => () => (
                 if (f === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (D.errors = [
+                      (E.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -3977,7 +3977,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (D.errors = [
+                      (E.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -4070,7 +4070,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (d === null ? (d = [e]) : d.push(e), f++, (D.errors = d), !1);
+                    return (d === null ? (d = [e]) : d.push(e), f++, (E.errors = d), !1);
                   }
                   var m = a === f;
                 } else var m = !0;
@@ -4082,7 +4082,7 @@ var e = (e, t) => () => (
                       if (typeof n == 'string') {
                         if (!a.test(n))
                           return (
-                            (D.errors = [
+                            (E.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/pattern',
@@ -4099,7 +4099,7 @@ var e = (e, t) => () => (
                           );
                       } else
                         return (
-                          (D.errors = [
+                          (E.errors = [
                             {
                               instancePath: t + '/name',
                               schemaPath: '#/properties/name/type',
@@ -4201,7 +4201,7 @@ var e = (e, t) => () => (
                         return (
                           d === null ? (d = [e]) : d.push(e),
                           f++,
-                          (D.errors = d),
+                          (E.errors = d),
                           !1
                         );
                       }
@@ -4278,7 +4278,7 @@ var e = (e, t) => () => (
                           return (
                             d === null ? (d = [e]) : d.push(e),
                             f++,
-                            (D.errors = d),
+                            (E.errors = d),
                             !1
                           );
                         }
@@ -4298,7 +4298,7 @@ var e = (e, t) => () => (
                                   if (typeof e == 'string') {
                                     if (r(e) < 1)
                                       return (
-                                        (D.errors = [
+                                        (E.errors = [
                                           {
                                             instancePath: t + '/outcomes/' + a,
                                             schemaPath:
@@ -4313,7 +4313,7 @@ var e = (e, t) => () => (
                                       );
                                     if (!i.test(e))
                                       return (
-                                        (D.errors = [
+                                        (E.errors = [
                                           {
                                             instancePath: t + '/outcomes/' + a,
                                             schemaPath:
@@ -4331,7 +4331,7 @@ var e = (e, t) => () => (
                                       );
                                   } else
                                     return (
-                                      (D.errors = [
+                                      (E.errors = [
                                         {
                                           instancePath: t + '/outcomes/' + a,
                                           schemaPath: '#/properties/outcomes/items/type',
@@ -4347,7 +4347,7 @@ var e = (e, t) => () => (
                               }
                             } else
                               return (
-                                (D.errors = [
+                                (E.errors = [
                                   {
                                     instancePath: t + '/outcomes',
                                     schemaPath: '#/properties/outcomes/type',
@@ -4375,7 +4375,7 @@ var e = (e, t) => () => (
                                     if (typeof e == 'string') {
                                       if (r(e) < 1)
                                         return (
-                                          (D.errors = [
+                                          (E.errors = [
                                             {
                                               instancePath: t + '/requirements/' + a,
                                               schemaPath:
@@ -4390,7 +4390,7 @@ var e = (e, t) => () => (
                                         );
                                       if (!i.test(e))
                                         return (
-                                          (D.errors = [
+                                          (E.errors = [
                                             {
                                               instancePath: t + '/requirements/' + a,
                                               schemaPath:
@@ -4408,7 +4408,7 @@ var e = (e, t) => () => (
                                         );
                                     } else
                                       return (
-                                        (D.errors = [
+                                        (E.errors = [
                                           {
                                             instancePath: t + '/requirements/' + a,
                                             schemaPath:
@@ -4425,7 +4425,7 @@ var e = (e, t) => () => (
                                 }
                               } else
                                 return (
-                                  (D.errors = [
+                                  (E.errors = [
                                     {
                                       instancePath: t + '/requirements',
                                       schemaPath: '#/properties/requirements/type',
@@ -4453,6 +4453,21 @@ var e = (e, t) => () => (
                                       o = !1,
                                       s = null,
                                       c = f;
+                                    w(e, {
+                                      instancePath: t + '/knowledge/' + r,
+                                      parentData: n,
+                                      parentDataProperty: r,
+                                      rootData: l,
+                                      dynamicAnchors: u,
+                                    }) ||
+                                      ((d = d === null ? w.errors : d.concat(w.errors)),
+                                      (f = d.length));
+                                    var y = c === f;
+                                    if (y) {
+                                      ((o = !0), (s = 0));
+                                      var b = !0;
+                                    }
+                                    let p = f;
                                     T(e, {
                                       instancePath: t + '/knowledge/' + r,
                                       parentData: n,
@@ -4461,21 +4476,6 @@ var e = (e, t) => () => (
                                       dynamicAnchors: u,
                                     }) ||
                                       ((d = d === null ? T.errors : d.concat(T.errors)),
-                                      (f = d.length));
-                                    var y = c === f;
-                                    if (y) {
-                                      ((o = !0), (s = 0));
-                                      var b = !0;
-                                    }
-                                    let p = f;
-                                    E(e, {
-                                      instancePath: t + '/knowledge/' + r,
-                                      parentData: n,
-                                      parentDataProperty: r,
-                                      rootData: l,
-                                      dynamicAnchors: u,
-                                    }) ||
-                                      ((d = d === null ? E.errors : d.concat(E.errors)),
                                       (f = d.length));
                                     var y = p === f;
                                     if (
@@ -4497,7 +4497,7 @@ var e = (e, t) => () => (
                                       return (
                                         d === null ? (d = [e]) : d.push(e),
                                         f++,
-                                        (D.errors = d),
+                                        (E.errors = d),
                                         !1
                                       );
                                     }
@@ -4505,7 +4505,7 @@ var e = (e, t) => () => (
                                   }
                                 } else
                                   return (
-                                    (D.errors = [
+                                    (E.errors = [
                                       {
                                         instancePath: t + '/knowledge',
                                         schemaPath: '#/properties/knowledge/type',
@@ -4533,6 +4533,21 @@ var e = (e, t) => () => (
                                         o = !1,
                                         s = null,
                                         c = f;
+                                      w(e, {
+                                        instancePath: t + '/skills/' + r,
+                                        parentData: n,
+                                        parentDataProperty: r,
+                                        rootData: l,
+                                        dynamicAnchors: u,
+                                      }) ||
+                                        ((d = d === null ? w.errors : d.concat(w.errors)),
+                                        (f = d.length));
+                                      var x = c === f;
+                                      if (x) {
+                                        ((o = !0), (s = 0));
+                                        var S = !0;
+                                      }
+                                      let p = f;
                                       T(e, {
                                         instancePath: t + '/skills/' + r,
                                         parentData: n,
@@ -4541,21 +4556,6 @@ var e = (e, t) => () => (
                                         dynamicAnchors: u,
                                       }) ||
                                         ((d = d === null ? T.errors : d.concat(T.errors)),
-                                        (f = d.length));
-                                      var x = c === f;
-                                      if (x) {
-                                        ((o = !0), (s = 0));
-                                        var S = !0;
-                                      }
-                                      let p = f;
-                                      E(e, {
-                                        instancePath: t + '/skills/' + r,
-                                        parentData: n,
-                                        parentDataProperty: r,
-                                        rootData: l,
-                                        dynamicAnchors: u,
-                                      }) ||
-                                        ((d = d === null ? E.errors : d.concat(E.errors)),
                                         (f = d.length));
                                       var x = p === f;
                                       if (
@@ -4580,7 +4580,7 @@ var e = (e, t) => () => (
                                         return (
                                           d === null ? (d = [e]) : d.push(e),
                                           f++,
-                                          (D.errors = d),
+                                          (E.errors = d),
                                           !1
                                         );
                                       }
@@ -4588,7 +4588,7 @@ var e = (e, t) => () => (
                                     }
                                   } else
                                     return (
-                                      (D.errors = [
+                                      (E.errors = [
                                         {
                                           instancePath: t + '/skills',
                                           schemaPath: '#/properties/skills/type',
@@ -4629,7 +4629,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (D.errors = [
+            (E.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -4641,15 +4641,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((D.errors = d), f === 0);
+      return ((E.errors = d), f === 0);
     }
-    ((D.evaluated = {
+    ((E.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateAnswer = ne));
-    function ne(
+      (e.validateAnswer = re));
+    function re(
       e,
       {
         instancePath: t = '',
@@ -4661,7 +4661,7 @@ var e = (e, t) => () => (
     ) {
       let s = null,
         c = 0,
-        l = ne.evaluated;
+        l = re.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -4672,7 +4672,7 @@ var e = (e, t) => () => (
           for (let n in e)
             if (n !== 'selected' && n !== 'custom')
               return (
-                (ne.errors = [
+                (re.errors = [
                   {
                     instancePath: t,
                     schemaPath: '#/additionalProperties',
@@ -4697,7 +4697,7 @@ var e = (e, t) => () => (
                       if (typeof e == 'string') {
                         if (!o.test(e))
                           return (
-                            (ne.errors = [
+                            (re.errors = [
                               {
                                 instancePath: t + '/selected/' + r,
                                 schemaPath: '#/properties/selected/items/pattern',
@@ -4711,7 +4711,7 @@ var e = (e, t) => () => (
                           );
                       } else
                         return (
-                          (ne.errors = [
+                          (re.errors = [
                             {
                               instancePath: t + '/selected/' + r,
                               schemaPath: '#/properties/selected/items/type',
@@ -4727,7 +4727,7 @@ var e = (e, t) => () => (
                   }
                 } else
                   return (
-                    (ne.errors = [
+                    (re.errors = [
                       {
                         instancePath: t + '/selected',
                         schemaPath: '#/properties/selected/type',
@@ -4795,7 +4795,7 @@ var e = (e, t) => () => (
                     params: {},
                     message: 'must match a schema in anyOf',
                   };
-                  return (s === null ? (s = [e]) : s.push(e), c++, (ne.errors = s), !1);
+                  return (s === null ? (s = [e]) : s.push(e), c++, (re.errors = s), !1);
                 }
                 var u = r === c;
               } else var u = !0;
@@ -4803,7 +4803,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (ne.errors = [
+            (re.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -4815,15 +4815,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((ne.errors = s), c === 0);
+      return ((re.errors = s), c === 0);
     }
-    ((ne.evaluated = {
+    ((re.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateAnswerInput = re));
-    function re(
+      (e.validateAnswerInput = ie));
+    function ie(
       e,
       {
         instancePath: t = '',
@@ -4835,7 +4835,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = re.evaluated;
+        u = ie.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -4845,7 +4845,7 @@ var e = (e, t) => () => (
           let n;
           if (e.question_message_id === void 0 && (n = 'question_message_id'))
             return (
-              (re.errors = [
+              (ie.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -4861,7 +4861,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'selected' && n !== 'custom' && n !== 'question_message_id')
                 return (
-                  (re.errors = [
+                  (ie.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -4886,7 +4886,7 @@ var e = (e, t) => () => (
                         if (typeof e == 'string') {
                           if (!o.test(e))
                             return (
-                              (re.errors = [
+                              (ie.errors = [
                                 {
                                   instancePath: t + '/selected/' + r,
                                   schemaPath: '#/properties/selected/items/pattern',
@@ -4900,7 +4900,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (re.errors = [
+                            (ie.errors = [
                               {
                                 instancePath: t + '/selected/' + r,
                                 schemaPath: '#/properties/selected/items/type',
@@ -4916,7 +4916,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (re.errors = [
+                      (ie.errors = [
                         {
                           instancePath: t + '/selected',
                           schemaPath: '#/properties/selected/type',
@@ -4984,7 +4984,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (re.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (ie.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -4996,7 +4996,7 @@ var e = (e, t) => () => (
                       if (typeof n == 'string') {
                         if (!s.test(n))
                           return (
-                            (re.errors = [
+                            (ie.errors = [
                               {
                                 instancePath: t + '/question_message_id',
                                 schemaPath: '#/properties/question_message_id/format',
@@ -5009,7 +5009,7 @@ var e = (e, t) => () => (
                           );
                       } else
                         return (
-                          (re.errors = [
+                          (ie.errors = [
                             {
                               instancePath: t + '/question_message_id',
                               schemaPath: '#/properties/question_message_id/type',
@@ -5029,7 +5029,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (re.errors = [
+            (ie.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -5041,15 +5041,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((re.errors = c), l === 0);
+      return ((ie.errors = c), l === 0);
     }
-    ((re.evaluated = {
+    ((ie.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateAnswerRequest = ie));
-    function ie(
+      (e.validateAnswerRequest = D));
+    function D(
       e,
       {
         instancePath: t = '',
@@ -5061,7 +5061,7 @@ var e = (e, t) => () => (
     ) {
       let u = null,
         d = 0,
-        f = ie.evaluated;
+        f = D.evaluated;
       if (
         (f.dynamicProps && (f.props = void 0),
         f.dynamicItems && (f.items = void 0),
@@ -5074,7 +5074,7 @@ var e = (e, t) => () => (
             (e.question_message_id === void 0 && (n = 'question_message_id'))
           )
             return (
-              (ie.errors = [
+              (D.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -5090,7 +5090,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'selected' && n !== 'custom' && n !== 'question_message_id')
                 return (
-                  (ie.errors = [
+                  (D.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -5115,7 +5115,7 @@ var e = (e, t) => () => (
                         if (typeof e == 'string') {
                           if (!o.test(e))
                             return (
-                              (ie.errors = [
+                              (D.errors = [
                                 {
                                   instancePath: t + '/selected/' + r,
                                   schemaPath: '#/properties/selected/items/pattern',
@@ -5129,7 +5129,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (ie.errors = [
+                            (D.errors = [
                               {
                                 instancePath: t + '/selected/' + r,
                                 schemaPath: '#/properties/selected/items/type',
@@ -5145,7 +5145,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (ie.errors = [
+                      (D.errors = [
                         {
                           instancePath: t + '/selected',
                           schemaPath: '#/properties/selected/type',
@@ -5213,7 +5213,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (u === null ? (u = [e]) : u.push(e), d++, (ie.errors = u), !1);
+                    return (u === null ? (u = [e]) : u.push(e), d++, (D.errors = u), !1);
                   }
                   var p = r === d;
                 } else var p = !0;
@@ -5225,7 +5225,7 @@ var e = (e, t) => () => (
                       if (typeof n == 'string') {
                         if (r(n) > 36)
                           return (
-                            (ie.errors = [
+                            (D.errors = [
                               {
                                 instancePath: t + '/question_message_id',
                                 schemaPath: '#/properties/question_message_id/maxLength',
@@ -5238,7 +5238,7 @@ var e = (e, t) => () => (
                           );
                         if (r(n) < 36)
                           return (
-                            (ie.errors = [
+                            (D.errors = [
                               {
                                 instancePath: t + '/question_message_id',
                                 schemaPath: '#/properties/question_message_id/minLength',
@@ -5251,7 +5251,7 @@ var e = (e, t) => () => (
                           );
                         if (!c.test(n))
                           return (
-                            (ie.errors = [
+                            (D.errors = [
                               {
                                 instancePath: t + '/question_message_id',
                                 schemaPath: '#/properties/question_message_id/pattern',
@@ -5268,7 +5268,7 @@ var e = (e, t) => () => (
                           );
                         if (!s.test(n))
                           return (
-                            (ie.errors = [
+                            (D.errors = [
                               {
                                 instancePath: t + '/question_message_id',
                                 schemaPath: '#/properties/question_message_id/format',
@@ -5281,7 +5281,7 @@ var e = (e, t) => () => (
                           );
                       } else
                         return (
-                          (ie.errors = [
+                          (D.errors = [
                             {
                               instancePath: t + '/question_message_id',
                               schemaPath: '#/properties/question_message_id/type',
@@ -5301,7 +5301,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (ie.errors = [
+            (D.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -5313,9 +5313,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((ie.errors = u), d === 0);
+      return ((D.errors = u), d === 0);
     }
-    ((ie.evaluated = {
+    ((D.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
@@ -5384,14 +5384,14 @@ var e = (e, t) => () => (
                     for (let r = 0; r < e; r++) {
                       let e = c;
                       if (
-                        (ie(n[r], {
+                        (D(n[r], {
                           instancePath: t + '/answers/' + r,
                           parentData: n,
                           parentDataProperty: r,
                           rootData: a,
                           dynamicAnchors: o,
                         }) ||
-                          ((s = s === null ? ie.errors : s.concat(ie.errors)),
+                          ((s = s === null ? D.errors : s.concat(D.errors)),
                           (c = s.length)),
                         e !== c)
                       )
@@ -14053,7 +14053,7 @@ var e = (e, t) => () => (
           {
             let n = c;
             for (let n in e)
-              if (!te.call(Xe.properties, n))
+              if (!ne.call(Xe.properties, n))
                 return (
                   (z.errors = [
                     {
@@ -15715,7 +15715,7 @@ var e = (e, t) => () => (
           {
             let n = c;
             for (let n in e)
-              if (!te.call(Xe.properties, n))
+              if (!ne.call(Xe.properties, n))
                 return (
                   (V.errors = [
                     {
@@ -17160,7 +17160,7 @@ var e = (e, t) => () => (
           {
             let n = c;
             for (let n in e)
-              if (!te.call(dt.properties, n))
+              if (!ne.call(dt.properties, n))
                 return (
                   (U.errors = [
                     {
@@ -19289,7 +19289,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMemoryItemResponse = bt));
+      (e.validateMemoryItemResponse = K));
     var vt = {
       properties: {
         item_id: {
@@ -19414,7 +19414,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function bt(
+    function K(
       e,
       {
         instancePath: t = '',
@@ -19426,7 +19426,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = bt.evaluated;
+        l = K.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -19446,7 +19446,7 @@ var e = (e, t) => () => (
             (e.source_ids === void 0 && (n = 'source_ids'))
           )
             return (
-              (bt.errors = [
+              (K.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -19460,9 +19460,9 @@ var e = (e, t) => () => (
           {
             let n = c;
             for (let n in e)
-              if (!te.call(vt.properties, n))
+              if (!ne.call(vt.properties, n))
                 return (
-                  (bt.errors = [
+                  (K.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -19481,7 +19481,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (!s.test(n))
                       return (
-                        (bt.errors = [
+                        (K.errors = [
                           {
                             instancePath: t + '/item_id',
                             schemaPath: '#/properties/item_id/format',
@@ -19494,7 +19494,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (bt.errors = [
+                      (K.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/type',
@@ -19514,7 +19514,7 @@ var e = (e, t) => () => (
                     r = c;
                   if (typeof n != 'string')
                     return (
-                      (bt.errors = [
+                      (K.errors = [
                         {
                           instancePath: t + '/kind',
                           schemaPath: '#/properties/kind/type',
@@ -19527,7 +19527,7 @@ var e = (e, t) => () => (
                     );
                   if (n !== 'situation' && n !== 'understanding')
                     return (
-                      (bt.errors = [
+                      (K.errors = [
                         {
                           instancePath: t + '/kind',
                           schemaPath: '#/properties/kind/enum',
@@ -19545,7 +19545,7 @@ var e = (e, t) => () => (
                     let n = c;
                     if (typeof e.title != 'string')
                       return (
-                        (bt.errors = [
+                        (K.errors = [
                           {
                             instancePath: t + '/title',
                             schemaPath: '#/properties/title/type',
@@ -19563,7 +19563,7 @@ var e = (e, t) => () => (
                       let n = c;
                       if (typeof e.description != 'string')
                         return (
-                          (bt.errors = [
+                          (K.errors = [
                             {
                               instancePath: t + '/description',
                               schemaPath: '#/properties/description/type',
@@ -19598,7 +19598,7 @@ var e = (e, t) => () => (
                             if (typeof n == 'string') {
                               if (!s.test(n))
                                 return (
-                                  (bt.errors = [
+                                  (K.errors = [
                                     {
                                       instancePath: t + '/workspace_id',
                                       schemaPath: '#/properties/workspace_id/format',
@@ -19611,7 +19611,7 @@ var e = (e, t) => () => (
                                 );
                             } else
                               return (
-                                (bt.errors = [
+                                (K.errors = [
                                   {
                                     instancePath: t + '/workspace_id',
                                     schemaPath: '#/properties/workspace_id/type',
@@ -19644,7 +19644,7 @@ var e = (e, t) => () => (
                               let n = c;
                               if (typeof e.body != 'string')
                                 return (
-                                  (bt.errors = [
+                                  (K.errors = [
                                     {
                                       instancePath: t + '/body',
                                       schemaPath: '#/properties/body/type',
@@ -19671,7 +19671,7 @@ var e = (e, t) => () => (
                                         if (typeof e == 'string') {
                                           if (!s.test(e))
                                             return (
-                                              (bt.errors = [
+                                              (K.errors = [
                                                 {
                                                   instancePath: t + '/source_ids/' + r,
                                                   schemaPath:
@@ -19685,7 +19685,7 @@ var e = (e, t) => () => (
                                             );
                                         } else
                                           return (
-                                            (bt.errors = [
+                                            (K.errors = [
                                               {
                                                 instancePath: t + '/source_ids/' + r,
                                                 schemaPath:
@@ -19702,7 +19702,7 @@ var e = (e, t) => () => (
                                     }
                                   } else
                                     return (
-                                      (bt.errors = [
+                                      (K.errors = [
                                         {
                                           instancePath: t + '/source_ids',
                                           schemaPath: '#/properties/source_ids/type',
@@ -19728,7 +19728,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (bt.errors = [
+            (K.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -19740,15 +19740,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((bt.errors = o), c === 0);
+      return ((K.errors = o), c === 0);
     }
-    ((bt.evaluated = {
+    ((K.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMemoryMapEntryResponse = St));
-    var xt = {
+      (e.validateMemoryMapEntryResponse = xt));
+    var bt = {
       properties: {
         item_id: {
           type: 'string',
@@ -19775,7 +19775,7 @@ var e = (e, t) => () => (
       required: ['item_id', 'kind', 'title', 'description', 'changed_version'],
       title: 'MemoryMapEntryResponse',
     };
-    function St(
+    function xt(
       e,
       {
         instancePath: t = '',
@@ -19787,7 +19787,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = St.evaluated;
+        l = xt.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -19803,7 +19803,7 @@ var e = (e, t) => () => (
             (e.changed_version === void 0 && (n = 'changed_version'))
           )
             return (
-              (St.errors = [
+              (xt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -19825,7 +19825,7 @@ var e = (e, t) => () => (
                 n !== 'changed_version'
               )
                 return (
-                  (St.errors = [
+                  (xt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -19844,7 +19844,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (!s.test(n))
                       return (
-                        (St.errors = [
+                        (xt.errors = [
                           {
                             instancePath: t + '/item_id',
                             schemaPath: '#/properties/item_id/format',
@@ -19857,7 +19857,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (St.errors = [
+                      (xt.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/type',
@@ -19877,7 +19877,7 @@ var e = (e, t) => () => (
                     r = c;
                   if (typeof n != 'string')
                     return (
-                      (St.errors = [
+                      (xt.errors = [
                         {
                           instancePath: t + '/kind',
                           schemaPath: '#/properties/kind/type',
@@ -19890,12 +19890,12 @@ var e = (e, t) => () => (
                     );
                   if (n !== 'situation' && n !== 'understanding')
                     return (
-                      (St.errors = [
+                      (xt.errors = [
                         {
                           instancePath: t + '/kind',
                           schemaPath: '#/properties/kind/enum',
                           keyword: 'enum',
-                          params: { allowedValues: xt.properties.kind.enum },
+                          params: { allowedValues: bt.properties.kind.enum },
                           message: 'must be equal to one of the allowed values',
                         },
                       ]),
@@ -19908,7 +19908,7 @@ var e = (e, t) => () => (
                     let n = c;
                     if (typeof e.title != 'string')
                       return (
-                        (St.errors = [
+                        (xt.errors = [
                           {
                             instancePath: t + '/title',
                             schemaPath: '#/properties/title/type',
@@ -19926,7 +19926,7 @@ var e = (e, t) => () => (
                       let n = c;
                       if (typeof e.description != 'string')
                         return (
-                          (St.errors = [
+                          (xt.errors = [
                             {
                               instancePath: t + '/description',
                               schemaPath: '#/properties/description/type',
@@ -19961,7 +19961,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (St.errors = [
+            (xt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -19973,15 +19973,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((St.errors = o), c === 0);
+      return ((xt.errors = o), c === 0);
     }
-    ((St.evaluated = {
+    ((xt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMemoryMapResponse = Ct));
-    function Ct(
+      (e.validateMemoryMapResponse = St));
+    function St(
       e,
       {
         instancePath: t = '',
@@ -19993,7 +19993,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = Ct.evaluated;
+        l = St.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -20009,7 +20009,7 @@ var e = (e, t) => () => (
             (e.items === void 0 && (n = 'items'))
           )
             return (
-              (Ct.errors = [
+              (St.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -20030,7 +20030,7 @@ var e = (e, t) => () => (
                 n !== 'items'
               )
                 return (
-                  (Ct.errors = [
+                  (St.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -20049,7 +20049,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (!s.test(n))
                       return (
-                        (Ct.errors = [
+                        (St.errors = [
                           {
                             instancePath: t + '/workspace_id',
                             schemaPath: '#/properties/workspace_id/format',
@@ -20062,7 +20062,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (Ct.errors = [
+                      (St.errors = [
                         {
                           instancePath: t + '/workspace_id',
                           schemaPath: '#/properties/workspace_id/type',
@@ -20115,7 +20115,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), c++, (Ct.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), c++, (St.errors = o), !1);
                   }
                   var u = r === c;
                 } else var u = !0;
@@ -20179,7 +20179,7 @@ var e = (e, t) => () => (
                       return (
                         o === null ? (o = [e]) : o.push(e),
                         c++,
-                        (Ct.errors = o),
+                        (St.errors = o),
                         !1
                       );
                     }
@@ -20195,14 +20195,14 @@ var e = (e, t) => () => (
                           for (let r = 0; r < e; r++) {
                             let e = c;
                             if (
-                              (St(n[r], {
+                              (xt(n[r], {
                                 instancePath: t + '/items/' + r,
                                 parentData: n,
                                 parentDataProperty: r,
                                 rootData: i,
                                 dynamicAnchors: a,
                               }) ||
-                                ((o = o === null ? St.errors : o.concat(St.errors)),
+                                ((o = o === null ? xt.errors : o.concat(xt.errors)),
                                 (c = o.length)),
                               e !== c)
                             )
@@ -20210,7 +20210,7 @@ var e = (e, t) => () => (
                           }
                         } else
                           return (
-                            (Ct.errors = [
+                            (St.errors = [
                               {
                                 instancePath: t + '/items',
                                 schemaPath: '#/properties/items/type',
@@ -20231,7 +20231,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Ct.errors = [
+            (St.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -20243,15 +20243,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Ct.errors = o), c === 0);
+      return ((St.errors = o), c === 0);
     }
-    ((Ct.evaluated = {
+    ((St.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMemoryReferenceRequest = K));
-    function K(
+      (e.validateMemoryReferenceRequest = q));
+    function q(
       e,
       {
         instancePath: t = '',
@@ -20261,7 +20261,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let l = K.evaluated;
+      let l = q.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -20275,7 +20275,7 @@ var e = (e, t) => () => (
           (e.item_id === void 0 && (n = 'item_id'))
         )
           return (
-            (K.errors = [
+            (q.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -20294,7 +20294,7 @@ var e = (e, t) => () => (
             n !== 'item_id'
           )
             return (
-              (K.errors = [
+              (q.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -20309,7 +20309,7 @@ var e = (e, t) => () => (
           let n = e.kind;
           if (typeof n != 'string')
             return (
-              (K.errors = [
+              (q.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/type',
@@ -20322,7 +20322,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'memory')
             return (
-              (K.errors = [
+              (q.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/const',
@@ -20341,7 +20341,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (r(n) > 36)
                 return (
-                  (K.errors = [
+                  (q.errors = [
                     {
                       instancePath: t + '/workspace_id',
                       schemaPath: '#/properties/workspace_id/maxLength',
@@ -20354,7 +20354,7 @@ var e = (e, t) => () => (
                 );
               if (r(n) < 36)
                 return (
-                  (K.errors = [
+                  (q.errors = [
                     {
                       instancePath: t + '/workspace_id',
                       schemaPath: '#/properties/workspace_id/minLength',
@@ -20367,7 +20367,7 @@ var e = (e, t) => () => (
                 );
               if (!c.test(n))
                 return (
-                  (K.errors = [
+                  (q.errors = [
                     {
                       instancePath: t + '/workspace_id',
                       schemaPath: '#/properties/workspace_id/pattern',
@@ -20384,7 +20384,7 @@ var e = (e, t) => () => (
                 );
               if (!s.test(n))
                 return (
-                  (K.errors = [
+                  (q.errors = [
                     {
                       instancePath: t + '/workspace_id',
                       schemaPath: '#/properties/workspace_id/format',
@@ -20397,7 +20397,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (K.errors = [
+                (q.errors = [
                   {
                     instancePath: t + '/workspace_id',
                     schemaPath: '#/properties/workspace_id/type',
@@ -20415,7 +20415,7 @@ var e = (e, t) => () => (
               let n = e.published_version;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  (K.errors = [
+                  (q.errors = [
                     {
                       instancePath: t + '/published_version',
                       schemaPath: '#/properties/published_version/type',
@@ -20429,7 +20429,7 @@ var e = (e, t) => () => (
               if (typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    (K.errors = [
+                    (q.errors = [
                       {
                         instancePath: t + '/published_version',
                         schemaPath: '#/properties/published_version/maximum',
@@ -20445,7 +20445,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 1 || isNaN(n))
                   return (
-                    (K.errors = [
+                    (q.errors = [
                       {
                         instancePath: t + '/published_version',
                         schemaPath: '#/properties/published_version/minimum',
@@ -20468,7 +20468,7 @@ var e = (e, t) => () => (
                 if (typeof n == 'string') {
                   if (r(n) > 36)
                     return (
-                      (K.errors = [
+                      (q.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/maxLength',
@@ -20481,7 +20481,7 @@ var e = (e, t) => () => (
                     );
                   if (r(n) < 36)
                     return (
-                      (K.errors = [
+                      (q.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/minLength',
@@ -20494,7 +20494,7 @@ var e = (e, t) => () => (
                     );
                   if (!c.test(n))
                     return (
-                      (K.errors = [
+                      (q.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/pattern',
@@ -20511,7 +20511,7 @@ var e = (e, t) => () => (
                     );
                   if (!s.test(n))
                     return (
-                      (K.errors = [
+                      (q.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/format',
@@ -20524,7 +20524,7 @@ var e = (e, t) => () => (
                     );
                 } else
                   return (
-                    (K.errors = [
+                    (q.errors = [
                       {
                         instancePath: t + '/item_id',
                         schemaPath: '#/properties/item_id/type',
@@ -20542,7 +20542,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (K.errors = [
+          (q.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -20553,15 +20553,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((K.errors = null), !0);
+      return ((q.errors = null), !0);
     }
-    ((K.evaluated = {
+    ((q.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMemoryReferenceResponse = wt));
-    function wt(
+      (e.validateMemoryReferenceResponse = Ct));
+    function Ct(
       e,
       {
         instancePath: t = '',
@@ -20571,7 +20571,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = wt.evaluated;
+      let o = Ct.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -20585,7 +20585,7 @@ var e = (e, t) => () => (
           (e.item_id === void 0 && (n = 'item_id'))
         )
           return (
-            (wt.errors = [
+            (Ct.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -20604,7 +20604,7 @@ var e = (e, t) => () => (
             n !== 'item_id'
           )
             return (
-              (wt.errors = [
+              (Ct.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -20619,7 +20619,7 @@ var e = (e, t) => () => (
           let n = e.kind;
           if (typeof n != 'string')
             return (
-              (wt.errors = [
+              (Ct.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/type',
@@ -20632,7 +20632,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'memory')
             return (
-              (wt.errors = [
+              (Ct.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/const',
@@ -20651,7 +20651,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (!s.test(n))
                 return (
-                  (wt.errors = [
+                  (Ct.errors = [
                     {
                       instancePath: t + '/workspace_id',
                       schemaPath: '#/properties/workspace_id/format',
@@ -20664,7 +20664,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (wt.errors = [
+                (Ct.errors = [
                   {
                     instancePath: t + '/workspace_id',
                     schemaPath: '#/properties/workspace_id/type',
@@ -20682,7 +20682,7 @@ var e = (e, t) => () => (
               let n = e.published_version;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  (wt.errors = [
+                  (Ct.errors = [
                     {
                       instancePath: t + '/published_version',
                       schemaPath: '#/properties/published_version/type',
@@ -20696,7 +20696,7 @@ var e = (e, t) => () => (
               if (typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    (wt.errors = [
+                    (Ct.errors = [
                       {
                         instancePath: t + '/published_version',
                         schemaPath: '#/properties/published_version/maximum',
@@ -20712,7 +20712,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 1 || isNaN(n))
                   return (
-                    (wt.errors = [
+                    (Ct.errors = [
                       {
                         instancePath: t + '/published_version',
                         schemaPath: '#/properties/published_version/minimum',
@@ -20735,7 +20735,7 @@ var e = (e, t) => () => (
                 if (typeof n == 'string') {
                   if (!s.test(n))
                     return (
-                      (wt.errors = [
+                      (Ct.errors = [
                         {
                           instancePath: t + '/item_id',
                           schemaPath: '#/properties/item_id/format',
@@ -20748,7 +20748,7 @@ var e = (e, t) => () => (
                     );
                 } else
                   return (
-                    (wt.errors = [
+                    (Ct.errors = [
                       {
                         instancePath: t + '/item_id',
                         schemaPath: '#/properties/item_id/type',
@@ -20766,7 +20766,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (wt.errors = [
+          (Ct.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -20777,15 +20777,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((wt.errors = null), !0);
+      return ((Ct.errors = null), !0);
     }
-    ((wt.evaluated = {
+    ((Ct.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMessageContent = Dt));
-    function Tt(
+      (e.validateMessageContent = Et));
+    function wt(
       e,
       {
         instancePath: t = '',
@@ -20795,7 +20795,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let s = Tt.evaluated;
+      let s = wt.evaluated;
       if (
         (s.dynamicProps && (s.props = void 0),
         s.dynamicItems && (s.items = void 0),
@@ -20804,7 +20804,7 @@ var e = (e, t) => () => (
         let n;
         if (e.text === void 0 && (n = 'text'))
           return (
-            (Tt.errors = [
+            (wt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -20818,7 +20818,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'text')
             return (
-              (Tt.errors = [
+              (wt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -20834,7 +20834,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!o.test(n))
               return (
-                (Tt.errors = [
+                (wt.errors = [
                   {
                     instancePath: t + '/text',
                     schemaPath: '#/properties/text/pattern',
@@ -20847,7 +20847,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (Tt.errors = [
+              (wt.errors = [
                 {
                   instancePath: t + '/text',
                   schemaPath: '#/properties/text/type',
@@ -20861,7 +20861,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Tt.errors = [
+          (wt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -20872,14 +20872,14 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Tt.errors = null), !0);
+      return ((wt.errors = null), !0);
     }
-    Tt.evaluated = {
+    wt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function q(
+    function J(
       e,
       {
         instancePath: t = '',
@@ -20891,7 +20891,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = q.evaluated;
+        u = J.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -20901,7 +20901,7 @@ var e = (e, t) => () => (
           let n;
           if (e.label === void 0 && (n = 'label'))
             return (
-              (q.errors = [
+              (J.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -20917,7 +20917,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'label' && n !== 'description')
                 return (
-                  (q.errors = [
+                  (J.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -20936,7 +20936,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (q.errors = [
+                        (J.errors = [
                           {
                             instancePath: t + '/label',
                             schemaPath: '#/properties/label/minLength',
@@ -20949,7 +20949,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (q.errors = [
+                        (J.errors = [
                           {
                             instancePath: t + '/label',
                             schemaPath: '#/properties/label/pattern',
@@ -20962,7 +20962,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (q.errors = [
+                      (J.errors = [
                         {
                           instancePath: t + '/label',
                           schemaPath: '#/properties/label/type',
@@ -21030,7 +21030,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (q.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (J.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -21039,7 +21039,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (q.errors = [
+            (J.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -21051,14 +21051,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((q.errors = c), l === 0);
+      return ((J.errors = c), l === 0);
     }
-    q.evaluated = {
+    J.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Et(
+    function Tt(
       e,
       {
         instancePath: t = '',
@@ -21070,7 +21070,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = Et.evaluated;
+        u = Tt.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -21080,7 +21080,7 @@ var e = (e, t) => () => (
           let n;
           if (e.question === void 0 && (n = 'question'))
             return (
-              (Et.errors = [
+              (Tt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -21101,7 +21101,7 @@ var e = (e, t) => () => (
                 n !== 'multi_select'
               )
                 return (
-                  (Et.errors = [
+                  (Tt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -21120,7 +21120,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (Et.errors = [
+                        (Tt.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/minLength',
@@ -21133,7 +21133,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (Et.errors = [
+                        (Tt.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/pattern',
@@ -21146,7 +21146,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (Et.errors = [
+                      (Tt.errors = [
                         {
                           instancePath: t + '/question',
                           schemaPath: '#/properties/question/type',
@@ -21214,7 +21214,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (Et.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (Tt.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -21228,14 +21228,14 @@ var e = (e, t) => () => (
                         for (let r = 0; r < e; r++) {
                           let e = l;
                           if (
-                            (q(n[r], {
+                            (J(n[r], {
                               instancePath: t + '/options/' + r,
                               parentData: n,
                               parentDataProperty: r,
                               rootData: a,
                               dynamicAnchors: s,
                             }) ||
-                              ((c = c === null ? q.errors : c.concat(q.errors)),
+                              ((c = c === null ? J.errors : c.concat(J.errors)),
                               (l = c.length)),
                             e !== l)
                           )
@@ -21243,7 +21243,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (Et.errors = [
+                          (Tt.errors = [
                             {
                               instancePath: t + '/options',
                               schemaPath: '#/properties/options/type',
@@ -21262,7 +21262,7 @@ var e = (e, t) => () => (
                       let n = l;
                       if (typeof e.multi_select != 'boolean')
                         return (
-                          (Et.errors = [
+                          (Tt.errors = [
                             {
                               instancePath: t + '/multi_select',
                               schemaPath: '#/properties/multi_select/type',
@@ -21282,7 +21282,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Et.errors = [
+            (Tt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -21294,14 +21294,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Et.errors = c), l === 0);
+      return ((Tt.errors = c), l === 0);
     }
-    Et.evaluated = {
+    Tt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Dt(
+    function Et(
       e,
       {
         instancePath: t = '',
@@ -21313,11 +21313,21 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Dt.evaluated;
+        c = Et.evaluated;
       (c.dynamicProps && (c.props = void 0), c.dynamicItems && (c.items = void 0));
       let l = s,
         u = !1,
         d = s;
+      wt(e, {
+        instancePath: t,
+        parentData: n,
+        parentDataProperty: r,
+        rootData: i,
+        dynamicAnchors: a,
+      }) || ((o = o === null ? wt.errors : o.concat(wt.errors)), (s = o.length));
+      var f = d === s;
+      if (((u ||= f), f)) var p = !0;
+      let m = s;
       Tt(e, {
         instancePath: t,
         parentData: n,
@@ -21325,26 +21335,16 @@ var e = (e, t) => () => (
         rootData: i,
         dynamicAnchors: a,
       }) || ((o = o === null ? Tt.errors : o.concat(Tt.errors)), (s = o.length));
-      var f = d === s;
-      if (((u ||= f), f)) var p = !0;
-      let m = s;
-      Et(e, {
-        instancePath: t,
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i,
-        dynamicAnchors: a,
-      }) || ((o = o === null ? Et.errors : o.concat(Et.errors)), (s = o.length));
       var f = m === s;
       ((u ||= f), f && p !== !0 && (p = !0));
       let h = s;
-      ne(e, {
+      re(e, {
         instancePath: t,
         parentData: n,
         parentDataProperty: r,
         rootData: i,
         dynamicAnchors: a,
-      }) || ((o = o === null ? ne.errors : o.concat(ne.errors)), (s = o.length));
+      }) || ((o = o === null ? re.errors : o.concat(re.errors)), (s = o.length));
       var f = h === s;
       if (((u ||= f), f && p !== !0 && (p = !0), u))
         ((s = l), o !== null && (l ? (o.length = l) : (o = null)));
@@ -21356,20 +21356,20 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (o === null ? (o = [e]) : o.push(e), s++, (Dt.errors = o), !1);
+        return (o === null ? (o = [e]) : o.push(e), s++, (Et.errors = o), !1);
       }
-      return ((Dt.errors = o), (c.props = p), s === 0);
+      return ((Et.errors = o), (c.props = p), s === 0);
     }
-    ((Dt.evaluated = {
+    ((Et.evaluated = {
       dynamicProps: !0,
       dynamicItems: !1,
     }),
-      (e.validateMessageKind = kt));
-    var Ot = {
+      (e.validateMessageKind = Ot));
+    var Dt = {
       type: 'string',
       enum: ['text', 'question', 'answer'],
     };
-    function kt(
+    function Ot(
       e,
       {
         instancePath: t = '',
@@ -21379,24 +21379,24 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = kt.evaluated;
+      let o = Ot.evaluated;
       return (
         o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string'
           ? e !== 'text' && e !== 'question' && e !== 'answer'
-            ? ((kt.errors = [
+            ? ((Ot.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/enum',
                   keyword: 'enum',
-                  params: { allowedValues: Ot.enum },
+                  params: { allowedValues: Dt.enum },
                   message: 'must be equal to one of the allowed values',
                 },
               ]),
               !1)
-            : ((kt.errors = null), !0)
-          : ((kt.errors = [
+            : ((Ot.errors = null), !0)
+          : ((Ot.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -21408,14 +21408,57 @@ var e = (e, t) => () => (
             !1)
       );
     }
-    ((kt.evaluated = {
+    ((Ot.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMessageView = Mt));
-    var At = {
+      (e.validateMessageView = jt));
+    var kt = {
       type: 'string',
       enum: ['app', 'employee', 'consultant'],
+    };
+    function At(
+      e,
+      {
+        instancePath: t = '',
+        parentData: n,
+        parentDataProperty: r,
+        rootData: i = e,
+        dynamicAnchors: a = {},
+      } = {},
+    ) {
+      let o = At.evaluated;
+      return (
+        o.dynamicProps && (o.props = void 0),
+        o.dynamicItems && (o.items = void 0),
+        typeof e == 'string'
+          ? e !== 'app' && e !== 'employee' && e !== 'consultant'
+            ? ((At.errors = [
+                {
+                  instancePath: t,
+                  schemaPath: '#/enum',
+                  keyword: 'enum',
+                  params: { allowedValues: kt.enum },
+                  message: 'must be equal to one of the allowed values',
+                },
+              ]),
+              !1)
+            : ((At.errors = null), !0)
+          : ((At.errors = [
+              {
+                instancePath: t,
+                schemaPath: '#/type',
+                keyword: 'type',
+                params: { type: 'string' },
+                message: 'must be string',
+              },
+            ]),
+            !1)
+      );
+    }
+    At.evaluated = {
+      dynamicProps: !1,
+      dynamicItems: !1,
     };
     function jt(
       e,
@@ -21427,52 +21470,9 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = jt.evaluated;
-      return (
-        o.dynamicProps && (o.props = void 0),
-        o.dynamicItems && (o.items = void 0),
-        typeof e == 'string'
-          ? e !== 'app' && e !== 'employee' && e !== 'consultant'
-            ? ((jt.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/enum',
-                  keyword: 'enum',
-                  params: { allowedValues: At.enum },
-                  message: 'must be equal to one of the allowed values',
-                },
-              ]),
-              !1)
-            : ((jt.errors = null), !0)
-          : ((jt.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              },
-            ]),
-            !1)
-      );
-    }
-    jt.evaluated = {
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function Mt(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
       let o = null,
         c = 0,
-        l = Mt.evaluated;
+        l = jt.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -21491,7 +21491,7 @@ var e = (e, t) => () => (
             (e.created_at === void 0 && (n = 'created_at'))
           )
             return (
-              (Mt.errors = [
+              (jt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -21509,7 +21509,7 @@ var e = (e, t) => () => (
               if (typeof n == 'string') {
                 if (!s.test(n))
                   return (
-                    (Mt.errors = [
+                    (jt.errors = [
                       {
                         instancePath: t + '/message_id',
                         schemaPath: '#/properties/message_id/format',
@@ -21522,7 +21522,7 @@ var e = (e, t) => () => (
                   );
               } else
                 return (
-                  (Mt.errors = [
+                  (jt.errors = [
                     {
                       instancePath: t + '/message_id',
                       schemaPath: '#/properties/message_id/type',
@@ -21544,7 +21544,7 @@ var e = (e, t) => () => (
                 if (typeof n == 'string') {
                   if (!s.test(n))
                     return (
-                      (Mt.errors = [
+                      (jt.errors = [
                         {
                           instancePath: t + '/turn_id',
                           schemaPath: '#/properties/turn_id/format',
@@ -21557,7 +21557,7 @@ var e = (e, t) => () => (
                     );
                 } else
                   return (
-                    (Mt.errors = [
+                    (jt.errors = [
                       {
                         instancePath: t + '/turn_id',
                         schemaPath: '#/properties/turn_id/type',
@@ -21577,7 +21577,7 @@ var e = (e, t) => () => (
                   r = c;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Mt.errors = [
+                    (jt.errors = [
                       {
                         instancePath: t + '/position',
                         schemaPath: '#/properties/position/type',
@@ -21593,41 +21593,41 @@ var e = (e, t) => () => (
               if (u) {
                 if (e.speaker !== void 0) {
                   let n = c;
-                  jt(e.speaker, {
+                  At(e.speaker, {
                     instancePath: t + '/speaker',
                     parentData: e,
                     parentDataProperty: 'speaker',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? jt.errors : o.concat(jt.errors)), (c = o.length));
+                    ((o = o === null ? At.errors : o.concat(At.errors)), (c = o.length));
                   var u = n === c;
                 } else var u = !0;
                 if (u) {
                   if (e.kind !== void 0) {
                     let n = c;
-                    kt(e.kind, {
+                    Ot(e.kind, {
                       instancePath: t + '/kind',
                       parentData: e,
                       parentDataProperty: 'kind',
                       rootData: i,
                       dynamicAnchors: a,
                     }) ||
-                      ((o = o === null ? kt.errors : o.concat(kt.errors)),
+                      ((o = o === null ? Ot.errors : o.concat(Ot.errors)),
                       (c = o.length));
                     var u = n === c;
                   } else var u = !0;
                   if (u) {
                     if (e.content !== void 0) {
                       let n = c;
-                      Dt(e.content, {
+                      Et(e.content, {
                         instancePath: t + '/content',
                         parentData: e,
                         parentDataProperty: 'content',
                         rootData: i,
                         dynamicAnchors: a,
                       }) ||
-                        ((o = o === null ? Dt.errors : o.concat(Dt.errors)),
+                        ((o = o === null ? Et.errors : o.concat(Et.errors)),
                         (c = o.length));
                       var u = n === c;
                     } else var u = !0;
@@ -21689,7 +21689,7 @@ var e = (e, t) => () => (
                           return (
                             o === null ? (o = [e]) : o.push(e),
                             c++,
-                            (Mt.errors = o),
+                            (jt.errors = o),
                             !1
                           );
                         }
@@ -21703,7 +21703,7 @@ var e = (e, t) => () => (
                             if (typeof n == 'string') {
                               if (!Je.validate(n))
                                 return (
-                                  (Mt.errors = [
+                                  (jt.errors = [
                                     {
                                       instancePath: t + '/created_at',
                                       schemaPath: '#/properties/created_at/format',
@@ -21716,7 +21716,7 @@ var e = (e, t) => () => (
                                 );
                             } else
                               return (
-                                (Mt.errors = [
+                                (jt.errors = [
                                   {
                                     instancePath: t + '/created_at',
                                     schemaPath: '#/properties/created_at/type',
@@ -21739,7 +21739,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Mt.errors = [
+            (jt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -21751,9 +21751,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Mt.errors = o), c === 0);
+      return ((jt.errors = o), c === 0);
     }
-    ((Mt.evaluated = {
+    ((jt.evaluated = {
       props: {
         message_id: !0,
         turn_id: !0,
@@ -21767,8 +21767,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateModelDeltaData = Nt));
-    function Nt(
+      (e.validateModelDeltaData = Mt));
+    function Mt(
       e,
       {
         instancePath: t = '',
@@ -21778,7 +21778,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Nt.evaluated;
+      let o = Mt.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -21790,7 +21790,7 @@ var e = (e, t) => () => (
           (e.delta === void 0 && (n = 'delta'))
         )
           return (
-            (Nt.errors = [
+            (Mt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -21804,7 +21804,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'model_step' && n !== 'delta')
             return (
-              (Nt.errors = [
+              (Mt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -21819,7 +21819,7 @@ var e = (e, t) => () => (
           let n = e.model_step;
           if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
             return (
-              (Nt.errors = [
+              (Mt.errors = [
                 {
                   instancePath: t + '/model_step',
                   schemaPath: '#/properties/model_step/type',
@@ -21833,7 +21833,7 @@ var e = (e, t) => () => (
           if (typeof n == 'number' && isFinite(n)) {
             if (n > 9007199254740991 || isNaN(n))
               return (
-                (Nt.errors = [
+                (Mt.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/maximum',
@@ -21849,7 +21849,7 @@ var e = (e, t) => () => (
               );
             if (n < 1 || isNaN(n))
               return (
-                (Nt.errors = [
+                (Mt.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/minimum',
@@ -21870,7 +21870,7 @@ var e = (e, t) => () => (
           if (e.delta !== void 0) {
             if (typeof e.delta != 'string')
               return (
-                (Nt.errors = [
+                (Mt.errors = [
                   {
                     instancePath: t + '/delta',
                     schemaPath: '#/properties/delta/type',
@@ -21886,7 +21886,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Nt.errors = [
+          (Mt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -21897,14 +21897,293 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Nt.errors = null), !0);
+      return ((Mt.errors = null), !0);
+    }
+    ((Mt.evaluated = {
+      props: !0,
+      dynamicProps: !1,
+      dynamicItems: !1,
+    }),
+      (e.validateMoveKnowledgeReferenceChange = Nt));
+    function Nt(
+      e,
+      {
+        instancePath: t = '',
+        parentData: n,
+        parentDataProperty: i,
+        rootData: a = e,
+        dynamicAnchors: o = {},
+      } = {},
+    ) {
+      let l = null,
+        u = 0,
+        d = Nt.evaluated;
+      if (
+        (d.dynamicProps && (d.props = void 0),
+        d.dynamicItems && (d.items = void 0),
+        u === 0)
+      ) {
+        if (e && typeof e == 'object' && !Array.isArray(e)) {
+          let n;
+          if ((e.action === void 0 && (n = 'action')) || (e.id === void 0 && (n = 'id')))
+            return (
+              (Nt.errors = [
+                {
+                  instancePath: t,
+                  schemaPath: '#/required',
+                  keyword: 'required',
+                  params: { missingProperty: n },
+                  message: "must have required property '" + n + "'",
+                },
+              ]),
+              !1
+            );
+          {
+            let n = u;
+            for (let n in e)
+              if (n !== 'action' && n !== 'id' && n !== 'before_id')
+                return (
+                  (Nt.errors = [
+                    {
+                      instancePath: t,
+                      schemaPath: '#/additionalProperties',
+                      keyword: 'additionalProperties',
+                      params: { additionalProperty: n },
+                      message: 'must NOT have additional properties',
+                    },
+                  ]),
+                  !1
+                );
+            if (n === u) {
+              if (e.action !== void 0) {
+                let n = e.action,
+                  r = u;
+                if (typeof n != 'string')
+                  return (
+                    (Nt.errors = [
+                      {
+                        instancePath: t + '/action',
+                        schemaPath: '#/properties/action/type',
+                        keyword: 'type',
+                        params: { type: 'string' },
+                        message: 'must be string',
+                      },
+                    ]),
+                    !1
+                  );
+                if (n !== 'move_knowledge_reference')
+                  return (
+                    (Nt.errors = [
+                      {
+                        instancePath: t + '/action',
+                        schemaPath: '#/properties/action/const',
+                        keyword: 'const',
+                        params: { allowedValue: 'move_knowledge_reference' },
+                        message: 'must be equal to constant',
+                      },
+                    ]),
+                    !1
+                  );
+                var f = r === u;
+              } else var f = !0;
+              if (f) {
+                if (e.id !== void 0) {
+                  let n = e.id,
+                    i = u;
+                  if (u === i && u === i) {
+                    if (typeof n == 'string') {
+                      if (r(n) > 36)
+                        return (
+                          (Nt.errors = [
+                            {
+                              instancePath: t + '/id',
+                              schemaPath: '#/properties/id/maxLength',
+                              keyword: 'maxLength',
+                              params: { limit: 36 },
+                              message: 'must NOT have more than 36 characters',
+                            },
+                          ]),
+                          !1
+                        );
+                      if (r(n) < 36)
+                        return (
+                          (Nt.errors = [
+                            {
+                              instancePath: t + '/id',
+                              schemaPath: '#/properties/id/minLength',
+                              keyword: 'minLength',
+                              params: { limit: 36 },
+                              message: 'must NOT have fewer than 36 characters',
+                            },
+                          ]),
+                          !1
+                        );
+                      if (!c.test(n))
+                        return (
+                          (Nt.errors = [
+                            {
+                              instancePath: t + '/id',
+                              schemaPath: '#/properties/id/pattern',
+                              keyword: 'pattern',
+                              params: {
+                                pattern:
+                                  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+                              },
+                              message:
+                                'must match pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"',
+                            },
+                          ]),
+                          !1
+                        );
+                      if (!s.test(n))
+                        return (
+                          (Nt.errors = [
+                            {
+                              instancePath: t + '/id',
+                              schemaPath: '#/properties/id/format',
+                              keyword: 'format',
+                              params: { format: 'uuid' },
+                              message: 'must match format "uuid"',
+                            },
+                          ]),
+                          !1
+                        );
+                    } else
+                      return (
+                        (Nt.errors = [
+                          {
+                            instancePath: t + '/id',
+                            schemaPath: '#/properties/id/type',
+                            keyword: 'type',
+                            params: { type: 'string' },
+                            message: 'must be string',
+                          },
+                        ]),
+                        !1
+                      );
+                  }
+                  var f = i === u;
+                } else var f = !0;
+                if (f) {
+                  if (e.before_id !== void 0) {
+                    let n = e.before_id,
+                      i = u,
+                      a = u,
+                      o = !1,
+                      d = u;
+                    if (u === d && u === d) {
+                      if (typeof n == 'string') {
+                        if (r(n) > 36) {
+                          let e = {
+                            instancePath: t + '/before_id',
+                            schemaPath: '#/properties/before_id/anyOf/0/maxLength',
+                            keyword: 'maxLength',
+                            params: { limit: 36 },
+                            message: 'must NOT have more than 36 characters',
+                          };
+                          (l === null ? (l = [e]) : l.push(e), u++);
+                        } else if (r(n) < 36) {
+                          let e = {
+                            instancePath: t + '/before_id',
+                            schemaPath: '#/properties/before_id/anyOf/0/minLength',
+                            keyword: 'minLength',
+                            params: { limit: 36 },
+                            message: 'must NOT have fewer than 36 characters',
+                          };
+                          (l === null ? (l = [e]) : l.push(e), u++);
+                        } else if (!c.test(n)) {
+                          let e = {
+                            instancePath: t + '/before_id',
+                            schemaPath: '#/properties/before_id/anyOf/0/pattern',
+                            keyword: 'pattern',
+                            params: {
+                              pattern:
+                                '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+                            },
+                            message:
+                              'must match pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"',
+                          };
+                          (l === null ? (l = [e]) : l.push(e), u++);
+                        } else if (!s.test(n)) {
+                          let e = {
+                            instancePath: t + '/before_id',
+                            schemaPath: '#/properties/before_id/anyOf/0/format',
+                            keyword: 'format',
+                            params: { format: 'uuid' },
+                            message: 'must match format "uuid"',
+                          };
+                          (l === null ? (l = [e]) : l.push(e), u++);
+                        }
+                      } else {
+                        let e = {
+                          instancePath: t + '/before_id',
+                          schemaPath: '#/properties/before_id/anyOf/0/type',
+                          keyword: 'type',
+                          params: { type: 'string' },
+                          message: 'must be string',
+                        };
+                        (l === null ? (l = [e]) : l.push(e), u++);
+                      }
+                    }
+                    var p = d === u;
+                    o ||= p;
+                    let m = u;
+                    if (n !== null) {
+                      let e = {
+                        instancePath: t + '/before_id',
+                        schemaPath: '#/properties/before_id/anyOf/1/type',
+                        keyword: 'type',
+                        params: { type: 'null' },
+                        message: 'must be null',
+                      };
+                      (l === null ? (l = [e]) : l.push(e), u++);
+                    }
+                    var p = m === u;
+                    if (((o ||= p), o))
+                      ((u = a), l !== null && (a ? (l.length = a) : (l = null)));
+                    else {
+                      let e = {
+                        instancePath: t + '/before_id',
+                        schemaPath: '#/properties/before_id/anyOf',
+                        keyword: 'anyOf',
+                        params: {},
+                        message: 'must match a schema in anyOf',
+                      };
+                      return (
+                        l === null ? (l = [e]) : l.push(e),
+                        u++,
+                        (Nt.errors = l),
+                        !1
+                      );
+                    }
+                    var f = i === u;
+                  } else var f = !0;
+                }
+              }
+            }
+          }
+        } else
+          return (
+            (Nt.errors = [
+              {
+                instancePath: t,
+                schemaPath: '#/type',
+                keyword: 'type',
+                params: { type: 'object' },
+                message: 'must be object',
+              },
+            ]),
+            !1
+          );
+      }
+      return ((Nt.errors = l), u === 0);
     }
     ((Nt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMoveKnowledgeReferenceChange = Pt));
+      (e.validateMoveOutcomeChange = Pt));
     function Pt(
       e,
       {
@@ -21971,14 +22250,14 @@ var e = (e, t) => () => (
                     ]),
                     !1
                   );
-                if (n !== 'move_knowledge_reference')
+                if (n !== 'move_outcome')
                   return (
                     (Pt.errors = [
                       {
                         instancePath: t + '/action',
                         schemaPath: '#/properties/action/const',
                         keyword: 'const',
-                        params: { allowedValue: 'move_knowledge_reference' },
+                        params: { allowedValue: 'move_outcome' },
                         message: 'must be equal to constant',
                       },
                     ]),
@@ -22183,7 +22462,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMoveOutcomeChange = Ft));
+      (e.validateMoveRequirementChange = Ft));
     function Ft(
       e,
       {
@@ -22250,14 +22529,14 @@ var e = (e, t) => () => (
                     ]),
                     !1
                   );
-                if (n !== 'move_outcome')
+                if (n !== 'move_requirement')
                   return (
                     (Ft.errors = [
                       {
                         instancePath: t + '/action',
                         schemaPath: '#/properties/action/const',
                         keyword: 'const',
-                        params: { allowedValue: 'move_outcome' },
+                        params: { allowedValue: 'move_requirement' },
                         message: 'must be equal to constant',
                       },
                     ]),
@@ -22462,7 +22741,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMoveRequirementChange = It));
+      (e.validateMoveSkillReferenceChange = It));
     function It(
       e,
       {
@@ -22529,14 +22808,14 @@ var e = (e, t) => () => (
                     ]),
                     !1
                   );
-                if (n !== 'move_requirement')
+                if (n !== 'move_skill_reference')
                   return (
                     (It.errors = [
                       {
                         instancePath: t + '/action',
                         schemaPath: '#/properties/action/const',
                         keyword: 'const',
-                        params: { allowedValue: 'move_requirement' },
+                        params: { allowedValue: 'move_skill_reference' },
                         message: 'must be equal to constant',
                       },
                     ]),
@@ -22741,287 +23020,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateMoveSkillReferenceChange = Lt));
+      (e.validateNewDefinitionRequest = Lt));
     function Lt(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: i,
-        rootData: a = e,
-        dynamicAnchors: o = {},
-      } = {},
-    ) {
-      let l = null,
-        u = 0,
-        d = Lt.evaluated;
-      if (
-        (d.dynamicProps && (d.props = void 0),
-        d.dynamicItems && (d.items = void 0),
-        u === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.action === void 0 && (n = 'action')) || (e.id === void 0 && (n = 'id')))
-            return (
-              (Lt.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          {
-            let n = u;
-            for (let n in e)
-              if (n !== 'action' && n !== 'id' && n !== 'before_id')
-                return (
-                  (Lt.errors = [
-                    {
-                      instancePath: t,
-                      schemaPath: '#/additionalProperties',
-                      keyword: 'additionalProperties',
-                      params: { additionalProperty: n },
-                      message: 'must NOT have additional properties',
-                    },
-                  ]),
-                  !1
-                );
-            if (n === u) {
-              if (e.action !== void 0) {
-                let n = e.action,
-                  r = u;
-                if (typeof n != 'string')
-                  return (
-                    (Lt.errors = [
-                      {
-                        instancePath: t + '/action',
-                        schemaPath: '#/properties/action/type',
-                        keyword: 'type',
-                        params: { type: 'string' },
-                        message: 'must be string',
-                      },
-                    ]),
-                    !1
-                  );
-                if (n !== 'move_skill_reference')
-                  return (
-                    (Lt.errors = [
-                      {
-                        instancePath: t + '/action',
-                        schemaPath: '#/properties/action/const',
-                        keyword: 'const',
-                        params: { allowedValue: 'move_skill_reference' },
-                        message: 'must be equal to constant',
-                      },
-                    ]),
-                    !1
-                  );
-                var f = r === u;
-              } else var f = !0;
-              if (f) {
-                if (e.id !== void 0) {
-                  let n = e.id,
-                    i = u;
-                  if (u === i && u === i) {
-                    if (typeof n == 'string') {
-                      if (r(n) > 36)
-                        return (
-                          (Lt.errors = [
-                            {
-                              instancePath: t + '/id',
-                              schemaPath: '#/properties/id/maxLength',
-                              keyword: 'maxLength',
-                              params: { limit: 36 },
-                              message: 'must NOT have more than 36 characters',
-                            },
-                          ]),
-                          !1
-                        );
-                      if (r(n) < 36)
-                        return (
-                          (Lt.errors = [
-                            {
-                              instancePath: t + '/id',
-                              schemaPath: '#/properties/id/minLength',
-                              keyword: 'minLength',
-                              params: { limit: 36 },
-                              message: 'must NOT have fewer than 36 characters',
-                            },
-                          ]),
-                          !1
-                        );
-                      if (!c.test(n))
-                        return (
-                          (Lt.errors = [
-                            {
-                              instancePath: t + '/id',
-                              schemaPath: '#/properties/id/pattern',
-                              keyword: 'pattern',
-                              params: {
-                                pattern:
-                                  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-                              },
-                              message:
-                                'must match pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"',
-                            },
-                          ]),
-                          !1
-                        );
-                      if (!s.test(n))
-                        return (
-                          (Lt.errors = [
-                            {
-                              instancePath: t + '/id',
-                              schemaPath: '#/properties/id/format',
-                              keyword: 'format',
-                              params: { format: 'uuid' },
-                              message: 'must match format "uuid"',
-                            },
-                          ]),
-                          !1
-                        );
-                    } else
-                      return (
-                        (Lt.errors = [
-                          {
-                            instancePath: t + '/id',
-                            schemaPath: '#/properties/id/type',
-                            keyword: 'type',
-                            params: { type: 'string' },
-                            message: 'must be string',
-                          },
-                        ]),
-                        !1
-                      );
-                  }
-                  var f = i === u;
-                } else var f = !0;
-                if (f) {
-                  if (e.before_id !== void 0) {
-                    let n = e.before_id,
-                      i = u,
-                      a = u,
-                      o = !1,
-                      d = u;
-                    if (u === d && u === d) {
-                      if (typeof n == 'string') {
-                        if (r(n) > 36) {
-                          let e = {
-                            instancePath: t + '/before_id',
-                            schemaPath: '#/properties/before_id/anyOf/0/maxLength',
-                            keyword: 'maxLength',
-                            params: { limit: 36 },
-                            message: 'must NOT have more than 36 characters',
-                          };
-                          (l === null ? (l = [e]) : l.push(e), u++);
-                        } else if (r(n) < 36) {
-                          let e = {
-                            instancePath: t + '/before_id',
-                            schemaPath: '#/properties/before_id/anyOf/0/minLength',
-                            keyword: 'minLength',
-                            params: { limit: 36 },
-                            message: 'must NOT have fewer than 36 characters',
-                          };
-                          (l === null ? (l = [e]) : l.push(e), u++);
-                        } else if (!c.test(n)) {
-                          let e = {
-                            instancePath: t + '/before_id',
-                            schemaPath: '#/properties/before_id/anyOf/0/pattern',
-                            keyword: 'pattern',
-                            params: {
-                              pattern:
-                                '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-                            },
-                            message:
-                              'must match pattern "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"',
-                          };
-                          (l === null ? (l = [e]) : l.push(e), u++);
-                        } else if (!s.test(n)) {
-                          let e = {
-                            instancePath: t + '/before_id',
-                            schemaPath: '#/properties/before_id/anyOf/0/format',
-                            keyword: 'format',
-                            params: { format: 'uuid' },
-                            message: 'must match format "uuid"',
-                          };
-                          (l === null ? (l = [e]) : l.push(e), u++);
-                        }
-                      } else {
-                        let e = {
-                          instancePath: t + '/before_id',
-                          schemaPath: '#/properties/before_id/anyOf/0/type',
-                          keyword: 'type',
-                          params: { type: 'string' },
-                          message: 'must be string',
-                        };
-                        (l === null ? (l = [e]) : l.push(e), u++);
-                      }
-                    }
-                    var p = d === u;
-                    o ||= p;
-                    let m = u;
-                    if (n !== null) {
-                      let e = {
-                        instancePath: t + '/before_id',
-                        schemaPath: '#/properties/before_id/anyOf/1/type',
-                        keyword: 'type',
-                        params: { type: 'null' },
-                        message: 'must be null',
-                      };
-                      (l === null ? (l = [e]) : l.push(e), u++);
-                    }
-                    var p = m === u;
-                    if (((o ||= p), o))
-                      ((u = a), l !== null && (a ? (l.length = a) : (l = null)));
-                    else {
-                      let e = {
-                        instancePath: t + '/before_id',
-                        schemaPath: '#/properties/before_id/anyOf',
-                        keyword: 'anyOf',
-                        params: {},
-                        message: 'must match a schema in anyOf',
-                      };
-                      return (
-                        l === null ? (l = [e]) : l.push(e),
-                        u++,
-                        (Lt.errors = l),
-                        !1
-                      );
-                    }
-                    var f = i === u;
-                  } else var f = !0;
-                }
-              }
-            }
-          }
-        } else
-          return (
-            (Lt.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((Lt.errors = l), u === 0);
-    }
-    ((Lt.evaluated = {
-      props: !0,
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateNewDefinitionRequest = Rt));
-    function Rt(
       e,
       {
         instancePath: t = '',
@@ -23031,7 +23031,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let s = Rt.evaluated;
+      let s = Lt.evaluated;
       if (
         (s.dynamicProps && (s.props = void 0),
         s.dynamicItems && (s.items = void 0),
@@ -23040,7 +23040,7 @@ var e = (e, t) => () => (
         let n;
         if ((e.kind === void 0 && (n = 'kind')) || (e.name === void 0 && (n = 'name')))
           return (
-            (Rt.errors = [
+            (Lt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -23054,7 +23054,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'kind' && n !== 'name')
             return (
-              (Rt.errors = [
+              (Lt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -23069,7 +23069,7 @@ var e = (e, t) => () => (
           let n = e.kind;
           if (typeof n != 'string')
             return (
-              (Rt.errors = [
+              (Lt.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/type',
@@ -23082,7 +23082,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'new')
             return (
-              (Rt.errors = [
+              (Lt.errors = [
                 {
                   instancePath: t + '/kind',
                   schemaPath: '#/properties/kind/const',
@@ -23101,7 +23101,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (!a.test(n))
                 return (
-                  (Rt.errors = [
+                  (Lt.errors = [
                     {
                       instancePath: t + '/name',
                       schemaPath: '#/properties/name/pattern',
@@ -23118,7 +23118,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (Rt.errors = [
+                (Lt.errors = [
                   {
                     instancePath: t + '/name',
                     schemaPath: '#/properties/name/type',
@@ -23134,7 +23134,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Rt.errors = [
+          (Lt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -23145,1174 +23145,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Rt.errors = null), !0);
+      return ((Lt.errors = null), !0);
     }
-    ((Rt.evaluated = {
+    ((Lt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateOccupationReference = Ht));
-    function zt(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = zt.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.code === void 0 && (n = 'code')) || (e.name === void 0 && (n = 'name')))
-            return (
-              (zt.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.code !== void 0) {
-            let n = e.code,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'string') {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (zt.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.name !== void 0) {
-              let n = e.name,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (zt.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-          }
-        } else
-          return (
-            (zt.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((zt.errors = o), s === 0);
-    }
-    zt.evaluated = {
-      props: {
-        code: !0,
-        name: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function Bt(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = Bt.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.task_id === void 0 && (n = 'task_id')) ||
-            (e.names === void 0 && (n = 'names')) ||
-            (e.competency_block_count === void 0 && (n = 'competency_block_count'))
-          )
-            return (
-              (Bt.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.task_id !== void 0) {
-            let n = s;
-            if (typeof e.task_id != 'string')
-              return (
-                (Bt.errors = [
-                  {
-                    instancePath: t + '/task_id',
-                    schemaPath: '#/properties/task_id/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.names !== void 0) {
-              let n = e.names,
-                r = s;
-              if (s === r) {
-                if (Array.isArray(n)) {
-                  let e = n.length;
-                  for (let r = 0; r < e; r++) {
-                    let e = s;
-                    if (
-                      (zt(n[r], {
-                        instancePath: t + '/names/' + r,
-                        parentData: n,
-                        parentDataProperty: r,
-                        rootData: i,
-                        dynamicAnchors: a,
-                      }) ||
-                        ((o = o === null ? zt.errors : o.concat(zt.errors)),
-                        (s = o.length)),
-                      e !== s)
-                    )
-                      break;
-                  }
-                } else
-                  return (
-                    (Bt.errors = [
-                      {
-                        instancePath: t + '/names',
-                        schemaPath: '#/properties/names/type',
-                        keyword: 'type',
-                        params: { type: 'array' },
-                        message: 'must be array',
-                      },
-                    ]),
-                    !1
-                  );
-              }
-              var l = r === s;
-            } else var l = !0;
-            if (l) {
-              if (e.competency_block_count !== void 0) {
-                let n = e.competency_block_count,
-                  r = s;
-                if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-                  return (
-                    (Bt.errors = [
-                      {
-                        instancePath: t + '/competency_block_count',
-                        schemaPath: '#/properties/competency_block_count/type',
-                        keyword: 'type',
-                        params: { type: 'integer' },
-                        message: 'must be integer',
-                      },
-                    ]),
-                    !1
-                  );
-                var l = r === s;
-              } else var l = !0;
-            }
-          }
-        } else
-          return (
-            (Bt.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((Bt.errors = o), s === 0);
-    }
-    Bt.evaluated = {
-      props: {
-        task_id: !0,
-        names: !0,
-        competency_block_count: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function Vt(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = Vt.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.unit_id === void 0 && (n = 'unit_id')) ||
-            (e.code === void 0 && (n = 'code')) ||
-            (e.name === void 0 && (n = 'name')) ||
-            (e.tasks === void 0 && (n = 'tasks'))
-          )
-            return (
-              (Vt.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.unit_id !== void 0) {
-            let n = s;
-            if (typeof e.unit_id != 'string')
-              return (
-                (Vt.errors = [
-                  {
-                    instancePath: t + '/unit_id',
-                    schemaPath: '#/properties/unit_id/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.code !== void 0) {
-              let n = e.code,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/code',
-                  schemaPath: '#/properties/code/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var u = c === s;
-              a ||= u;
-              let d = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/code',
-                  schemaPath: '#/properties/code/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var u = d === s;
-              if (((a ||= u), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/code',
-                  schemaPath: '#/properties/code/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (Vt.errors = o), !1);
-              }
-              var l = r === s;
-            } else var l = !0;
-            if (l) {
-              if (e.name !== void 0) {
-                let n = e.name,
-                  r = s,
-                  i = s,
-                  a = !1,
-                  c = s;
-                if (typeof n != 'string') {
-                  let e = {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/anyOf/0/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var d = c === s;
-                a ||= d;
-                let u = s;
-                if (n !== null) {
-                  let e = {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/anyOf/1/type',
-                    keyword: 'type',
-                    params: { type: 'null' },
-                    message: 'must be null',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var d = u === s;
-                if (((a ||= d), a))
-                  ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-                else {
-                  let e = {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/anyOf',
-                    keyword: 'anyOf',
-                    params: {},
-                    message: 'must match a schema in anyOf',
-                  };
-                  return (o === null ? (o = [e]) : o.push(e), s++, (Vt.errors = o), !1);
-                }
-                var l = r === s;
-              } else var l = !0;
-              if (l) {
-                if (e.tasks !== void 0) {
-                  let n = e.tasks,
-                    r = s;
-                  if (s === r) {
-                    if (Array.isArray(n)) {
-                      let e = n.length;
-                      for (let r = 0; r < e; r++) {
-                        let e = s;
-                        if (
-                          (Bt(n[r], {
-                            instancePath: t + '/tasks/' + r,
-                            parentData: n,
-                            parentDataProperty: r,
-                            rootData: i,
-                            dynamicAnchors: a,
-                          }) ||
-                            ((o = o === null ? Bt.errors : o.concat(Bt.errors)),
-                            (s = o.length)),
-                          e !== s)
-                        )
-                          break;
-                      }
-                    } else
-                      return (
-                        (Vt.errors = [
-                          {
-                            instancePath: t + '/tasks',
-                            schemaPath: '#/properties/tasks/type',
-                            keyword: 'type',
-                            params: { type: 'array' },
-                            message: 'must be array',
-                          },
-                        ]),
-                        !1
-                      );
-                  }
-                  var l = r === s;
-                } else var l = !0;
-              }
-            }
-          }
-        } else
-          return (
-            (Vt.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((Vt.errors = o), s === 0);
-    }
-    Vt.evaluated = {
-      props: {
-        unit_id: !0,
-        code: !0,
-        name: !0,
-        tasks: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function Ht(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = Ht.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.reference_id === void 0 && (n = 'reference_id')) ||
-            (e.source_sha256 === void 0 && (n = 'source_sha256')) ||
-            (e.source_file === void 0 && (n = 'source_file')) ||
-            (e.ocs_code === void 0 && (n = 'ocs_code')) ||
-            (e.title === void 0 && (n = 'title')) ||
-            (e.overview === void 0 && (n = 'overview')) ||
-            (e.units === void 0 && (n = 'units'))
-          )
-            return (
-              (Ht.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.reference_id !== void 0) {
-            let n = s;
-            if (typeof e.reference_id != 'string')
-              return (
-                (Ht.errors = [
-                  {
-                    instancePath: t + '/reference_id',
-                    schemaPath: '#/properties/reference_id/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.source_sha256 !== void 0) {
-              let n = s;
-              if (typeof e.source_sha256 != 'string')
-                return (
-                  (Ht.errors = [
-                    {
-                      instancePath: t + '/source_sha256',
-                      schemaPath: '#/properties/source_sha256/type',
-                      keyword: 'type',
-                      params: { type: 'string' },
-                      message: 'must be string',
-                    },
-                  ]),
-                  !1
-                );
-              var l = n === s;
-            } else var l = !0;
-            if (l) {
-              if (e.source_file !== void 0) {
-                let n = s;
-                if (typeof e.source_file != 'string')
-                  return (
-                    (Ht.errors = [
-                      {
-                        instancePath: t + '/source_file',
-                        schemaPath: '#/properties/source_file/type',
-                        keyword: 'type',
-                        params: { type: 'string' },
-                        message: 'must be string',
-                      },
-                    ]),
-                    !1
-                  );
-                var l = n === s;
-              } else var l = !0;
-              if (l) {
-                if (e.ocs_code !== void 0) {
-                  let n = s;
-                  if (typeof e.ocs_code != 'string')
-                    return (
-                      (Ht.errors = [
-                        {
-                          instancePath: t + '/ocs_code',
-                          schemaPath: '#/properties/ocs_code/type',
-                          keyword: 'type',
-                          params: { type: 'string' },
-                          message: 'must be string',
-                        },
-                      ]),
-                      !1
-                    );
-                  var l = n === s;
-                } else var l = !0;
-                if (l) {
-                  if (e.title !== void 0) {
-                    let n = s;
-                    if (typeof e.title != 'string')
-                      return (
-                        (Ht.errors = [
-                          {
-                            instancePath: t + '/title',
-                            schemaPath: '#/properties/title/type',
-                            keyword: 'type',
-                            params: { type: 'string' },
-                            message: 'must be string',
-                          },
-                        ]),
-                        !1
-                      );
-                    var l = n === s;
-                  } else var l = !0;
-                  if (l) {
-                    if (e.overview !== void 0) {
-                      let n = s;
-                      if (typeof e.overview != 'string')
-                        return (
-                          (Ht.errors = [
-                            {
-                              instancePath: t + '/overview',
-                              schemaPath: '#/properties/overview/type',
-                              keyword: 'type',
-                              params: { type: 'string' },
-                              message: 'must be string',
-                            },
-                          ]),
-                          !1
-                        );
-                      var l = n === s;
-                    } else var l = !0;
-                    if (l) {
-                      if (e.catalog_scope !== void 0) {
-                        let n = e.catalog_scope,
-                          r = s;
-                        if (typeof n != 'string')
-                          return (
-                            (Ht.errors = [
-                              {
-                                instancePath: t + '/catalog_scope',
-                                schemaPath: '#/properties/catalog_scope/type',
-                                keyword: 'type',
-                                params: { type: 'string' },
-                                message: 'must be string',
-                              },
-                            ]),
-                            !1
-                          );
-                        if (n !== 'all_parsed_task_groups')
-                          return (
-                            (Ht.errors = [
-                              {
-                                instancePath: t + '/catalog_scope',
-                                schemaPath: '#/properties/catalog_scope/const',
-                                keyword: 'const',
-                                params: { allowedValue: 'all_parsed_task_groups' },
-                                message: 'must be equal to constant',
-                              },
-                            ]),
-                            !1
-                          );
-                        var l = r === s;
-                      } else var l = !0;
-                      if (l) {
-                        if (e.units !== void 0) {
-                          let n = e.units,
-                            r = s;
-                          if (s === r) {
-                            if (Array.isArray(n)) {
-                              let e = n.length;
-                              for (let r = 0; r < e; r++) {
-                                let e = s;
-                                if (
-                                  (Vt(n[r], {
-                                    instancePath: t + '/units/' + r,
-                                    parentData: n,
-                                    parentDataProperty: r,
-                                    rootData: i,
-                                    dynamicAnchors: a,
-                                  }) ||
-                                    ((o = o === null ? Vt.errors : o.concat(Vt.errors)),
-                                    (s = o.length)),
-                                  e !== s)
-                                )
-                                  break;
-                              }
-                            } else
-                              return (
-                                (Ht.errors = [
-                                  {
-                                    instancePath: t + '/units',
-                                    schemaPath: '#/properties/units/type',
-                                    keyword: 'type',
-                                    params: { type: 'array' },
-                                    message: 'must be array',
-                                  },
-                                ]),
-                                !1
-                              );
-                          }
-                          var l = r === s;
-                        } else var l = !0;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        } else
-          return (
-            (Ht.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((Ht.errors = o), s === 0);
-    }
-    ((Ht.evaluated = {
-      props: {
-        reference_id: !0,
-        source_sha256: !0,
-        source_file: !0,
-        ocs_code: !0,
-        title: !0,
-        overview: !0,
-        catalog_scope: !0,
-        units: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateOccupationReferenceHit = Wt));
-    function Ut(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = Ut.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.lexical_score === void 0 && (n = 'lexical_score')) ||
-            (e.document_cosine === void 0 && (n = 'document_cosine')) ||
-            (e.task_cosine === void 0 && (n = 'task_cosine')) ||
-            (e.matched_task_ids === void 0 && (n = 'matched_task_ids')) ||
-            (e.overview_matched === void 0 && (n = 'overview_matched'))
-          )
-            return (
-              (Ut.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.lexical_score !== void 0) {
-            let n = e.lexical_score,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (!(typeof n == 'number' && isFinite(n))) {
-              let e = {
-                instancePath: t + '/lexical_score',
-                schemaPath: '#/properties/lexical_score/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'number' },
-                message: 'must be number',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/lexical_score',
-                schemaPath: '#/properties/lexical_score/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/lexical_score',
-                schemaPath: '#/properties/lexical_score/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (Ut.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.document_cosine !== void 0) {
-              let n = e.document_cosine,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (!(typeof n == 'number' && isFinite(n))) {
-                let e = {
-                  instancePath: t + '/document_cosine',
-                  schemaPath: '#/properties/document_cosine/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'number' },
-                  message: 'must be number',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/document_cosine',
-                  schemaPath: '#/properties/document_cosine/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/document_cosine',
-                  schemaPath: '#/properties/document_cosine/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (Ut.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-            if (u) {
-              if (e.task_cosine !== void 0) {
-                let n = e.task_cosine,
-                  r = s,
-                  i = s,
-                  a = !1,
-                  c = s;
-                if (!(typeof n == 'number' && isFinite(n))) {
-                  let e = {
-                    instancePath: t + '/task_cosine',
-                    schemaPath: '#/properties/task_cosine/anyOf/0/type',
-                    keyword: 'type',
-                    params: { type: 'number' },
-                    message: 'must be number',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var f = c === s;
-                a ||= f;
-                let l = s;
-                if (n !== null) {
-                  let e = {
-                    instancePath: t + '/task_cosine',
-                    schemaPath: '#/properties/task_cosine/anyOf/1/type',
-                    keyword: 'type',
-                    params: { type: 'null' },
-                    message: 'must be null',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var f = l === s;
-                if (((a ||= f), a))
-                  ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-                else {
-                  let e = {
-                    instancePath: t + '/task_cosine',
-                    schemaPath: '#/properties/task_cosine/anyOf',
-                    keyword: 'anyOf',
-                    params: {},
-                    message: 'must match a schema in anyOf',
-                  };
-                  return (o === null ? (o = [e]) : o.push(e), s++, (Ut.errors = o), !1);
-                }
-                var u = r === s;
-              } else var u = !0;
-              if (u) {
-                if (e.matched_task_ids !== void 0) {
-                  let n = e.matched_task_ids,
-                    r = s;
-                  if (s === r) {
-                    if (Array.isArray(n)) {
-                      let e = n.length;
-                      for (let r = 0; r < e; r++) {
-                        let e = s;
-                        if (typeof n[r] != 'string')
-                          return (
-                            (Ut.errors = [
-                              {
-                                instancePath: t + '/matched_task_ids/' + r,
-                                schemaPath: '#/properties/matched_task_ids/items/type',
-                                keyword: 'type',
-                                params: { type: 'string' },
-                                message: 'must be string',
-                              },
-                            ]),
-                            !1
-                          );
-                        if (e !== s) break;
-                      }
-                    } else
-                      return (
-                        (Ut.errors = [
-                          {
-                            instancePath: t + '/matched_task_ids',
-                            schemaPath: '#/properties/matched_task_ids/type',
-                            keyword: 'type',
-                            params: { type: 'array' },
-                            message: 'must be array',
-                          },
-                        ]),
-                        !1
-                      );
-                  }
-                  var u = r === s;
-                } else var u = !0;
-                if (u) {
-                  if (e.overview_matched !== void 0) {
-                    let n = s;
-                    if (typeof e.overview_matched != 'boolean')
-                      return (
-                        (Ut.errors = [
-                          {
-                            instancePath: t + '/overview_matched',
-                            schemaPath: '#/properties/overview_matched/type',
-                            keyword: 'type',
-                            params: { type: 'boolean' },
-                            message: 'must be boolean',
-                          },
-                        ]),
-                        !1
-                      );
-                    var u = n === s;
-                  } else var u = !0;
-                  if (u) {
-                    if (e.task_applicability !== void 0) {
-                      let n = e.task_applicability,
-                        r = s;
-                      if (typeof n != 'string')
-                        return (
-                          (Ut.errors = [
-                            {
-                              instancePath: t + '/task_applicability',
-                              schemaPath: '#/properties/task_applicability/type',
-                              keyword: 'type',
-                              params: { type: 'string' },
-                              message: 'must be string',
-                            },
-                          ]),
-                          !1
-                        );
-                      if (n !== 'not_evaluated')
-                        return (
-                          (Ut.errors = [
-                            {
-                              instancePath: t + '/task_applicability',
-                              schemaPath: '#/properties/task_applicability/const',
-                              keyword: 'const',
-                              params: { allowedValue: 'not_evaluated' },
-                              message: 'must be equal to constant',
-                            },
-                          ]),
-                          !1
-                        );
-                      var u = r === s;
-                    } else var u = !0;
-                  }
-                }
-              }
-            }
-          }
-        } else
-          return (
-            (Ut.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((Ut.errors = o), s === 0);
-    }
-    Ut.evaluated = {
-      props: {
-        lexical_score: !0,
-        document_cosine: !0,
-        task_cosine: !0,
-        matched_task_ids: !0,
-        overview_matched: !0,
-        task_applicability: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function Wt(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = Wt.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.reference === void 0 && (n = 'reference')) ||
-            (e.retrieval_evidence === void 0 && (n = 'retrieval_evidence')) ||
-            (e.fused_score === void 0 && (n = 'fused_score'))
-          )
-            return (
-              (Wt.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.reference !== void 0) {
-            let n = s;
-            Ht(e.reference, {
-              instancePath: t + '/reference',
-              parentData: e,
-              parentDataProperty: 'reference',
-              rootData: i,
-              dynamicAnchors: a,
-            }) || ((o = o === null ? Ht.errors : o.concat(Ht.errors)), (s = o.length));
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.retrieval_evidence !== void 0) {
-              let n = s;
-              Ut(e.retrieval_evidence, {
-                instancePath: t + '/retrieval_evidence',
-                parentData: e,
-                parentDataProperty: 'retrieval_evidence',
-                rootData: i,
-                dynamicAnchors: a,
-              }) || ((o = o === null ? Ut.errors : o.concat(Ut.errors)), (s = o.length));
-              var l = n === s;
-            } else var l = !0;
-            if (l) {
-              if (e.fused_score !== void 0) {
-                let n = e.fused_score,
-                  r = s;
-                if (!(typeof n == 'number' && isFinite(n)))
-                  return (
-                    (Wt.errors = [
-                      {
-                        instancePath: t + '/fused_score',
-                        schemaPath: '#/properties/fused_score/type',
-                        keyword: 'type',
-                        params: { type: 'number' },
-                        message: 'must be number',
-                      },
-                    ]),
-                    !1
-                  );
-                var l = r === s;
-              } else var l = !0;
-            }
-          }
-        } else
-          return (
-            (Wt.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((Wt.errors = o), s === 0);
-    }
-    ((Wt.evaluated = {
-      props: {
-        reference: !0,
-        retrieval_evidence: !0,
-        fused_score: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validatePlacementRequest = J));
-    function J(
+      (e.validatePlacementRequest = Y));
+    function Y(
       e,
       {
         instancePath: t = '',
@@ -24324,7 +23165,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = J.evaluated;
+        d = Y.evaluated;
       if (
         (d.dynamicProps && (d.props = void 0),
         d.dynamicItems && (d.items = void 0),
@@ -24335,7 +23176,7 @@ var e = (e, t) => () => (
           for (let n in e)
             if (n !== 'before_id')
               return (
-                (J.errors = [
+                (Y.errors = [
                   {
                     instancePath: t,
                     schemaPath: '#/additionalProperties',
@@ -24429,12 +23270,12 @@ var e = (e, t) => () => (
                 params: {},
                 message: 'must match a schema in anyOf',
               };
-              return (l === null ? (l = [e]) : l.push(e), u++, (J.errors = l), !1);
+              return (l === null ? (l = [e]) : l.push(e), u++, (Y.errors = l), !1);
             }
           }
         } else
           return (
-            (J.errors = [
+            (Y.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -24446,15 +23287,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((J.errors = l), u === 0);
+      return ((Y.errors = l), u === 0);
     }
-    ((J.evaluated = {
+    ((Y.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validatePlanResponse = Gt));
-    function Gt(
+      (e.validatePlanResponse = Rt));
+    function Rt(
       e,
       {
         instancePath: t = '',
@@ -24466,7 +23307,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = Gt.evaluated;
+        l = Rt.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -24480,7 +23321,7 @@ var e = (e, t) => () => (
             (e.body === void 0 && (n = 'body'))
           )
             return (
-              (Gt.errors = [
+              (Rt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -24496,7 +23337,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'workspace_id' && n !== 'version' && n !== 'body')
                 return (
-                  (Gt.errors = [
+                  (Rt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -24515,7 +23356,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (!s.test(n))
                       return (
-                        (Gt.errors = [
+                        (Rt.errors = [
                           {
                             instancePath: t + '/workspace_id',
                             schemaPath: '#/properties/workspace_id/format',
@@ -24528,7 +23369,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (Gt.errors = [
+                      (Rt.errors = [
                         {
                           instancePath: t + '/workspace_id',
                           schemaPath: '#/properties/workspace_id/type',
@@ -24610,7 +23451,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), c++, (Gt.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), c++, (Rt.errors = o), !1);
                   }
                   var u = r === c;
                 } else var u = !0;
@@ -24658,7 +23499,7 @@ var e = (e, t) => () => (
                       return (
                         o === null ? (o = [e]) : o.push(e),
                         c++,
-                        (Gt.errors = o),
+                        (Rt.errors = o),
                         !1
                       );
                     }
@@ -24670,7 +23511,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Gt.errors = [
+            (Rt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -24682,15 +23523,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Gt.errors = o), c === 0);
+      return ((Rt.errors = o), c === 0);
     }
-    ((Gt.evaluated = {
+    ((Rt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validatePublishedVersion = Kt));
-    function Kt(
+      (e.validatePublishedVersion = zt));
+    function zt(
       e,
       {
         instancePath: t = '',
@@ -24700,14 +23541,14 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Kt.evaluated;
+      let o = zt.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e != 'number' || e % 1 || isNaN(e) || !isFinite(e))
       )
         return (
-          (Kt.errors = [
+          (zt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -24721,7 +23562,7 @@ var e = (e, t) => () => (
       if (typeof e == 'number' && isFinite(e)) {
         if (e > 9007199254740991 || isNaN(e))
           return (
-            (Kt.errors = [
+            (zt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/maximum',
@@ -24737,7 +23578,7 @@ var e = (e, t) => () => (
           );
         if (e < 1 || isNaN(e))
           return (
-            (Kt.errors = [
+            (zt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/minimum',
@@ -24752,14 +23593,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Kt.errors = null), !0);
+      return ((zt.errors = null), !0);
     }
-    ((Kt.evaluated = {
+    ((zt.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateQuestion = qt));
-    function qt(
+      (e.validateQuestion = Bt));
+    function Bt(
       e,
       {
         instancePath: t = '',
@@ -24771,7 +23612,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = qt.evaluated;
+        u = Bt.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -24781,7 +23622,7 @@ var e = (e, t) => () => (
           let n;
           if (e.question === void 0 && (n = 'question'))
             return (
-              (qt.errors = [
+              (Bt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -24802,7 +23643,7 @@ var e = (e, t) => () => (
                 n !== 'multi_select'
               )
                 return (
-                  (qt.errors = [
+                  (Bt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -24821,7 +23662,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (qt.errors = [
+                        (Bt.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/minLength',
@@ -24834,7 +23675,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (qt.errors = [
+                        (Bt.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/pattern',
@@ -24847,7 +23688,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (qt.errors = [
+                      (Bt.errors = [
                         {
                           instancePath: t + '/question',
                           schemaPath: '#/properties/question/type',
@@ -24915,7 +23756,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (qt.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (Bt.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -24929,14 +23770,14 @@ var e = (e, t) => () => (
                         for (let r = 0; r < e; r++) {
                           let e = l;
                           if (
-                            (q(n[r], {
+                            (J(n[r], {
                               instancePath: t + '/options/' + r,
                               parentData: n,
                               parentDataProperty: r,
                               rootData: a,
                               dynamicAnchors: s,
                             }) ||
-                              ((c = c === null ? q.errors : c.concat(q.errors)),
+                              ((c = c === null ? J.errors : c.concat(J.errors)),
                               (l = c.length)),
                             e !== l)
                           )
@@ -24944,7 +23785,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (qt.errors = [
+                          (Bt.errors = [
                             {
                               instancePath: t + '/options',
                               schemaPath: '#/properties/options/type',
@@ -24963,7 +23804,7 @@ var e = (e, t) => () => (
                       let n = l;
                       if (typeof e.multi_select != 'boolean')
                         return (
-                          (qt.errors = [
+                          (Bt.errors = [
                             {
                               instancePath: t + '/multi_select',
                               schemaPath: '#/properties/multi_select/type',
@@ -24983,7 +23824,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (qt.errors = [
+            (Bt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -24995,15 +23836,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((qt.errors = c), l === 0);
+      return ((Bt.errors = c), l === 0);
     }
-    ((qt.evaluated = {
+    ((Bt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateQuestionExchange = Xt));
-    var Jt = {
+      (e.validateQuestionExchange = Ut));
+    var Vt = {
       properties: {
         model_step: {
           type: 'integer',
@@ -25038,7 +23879,7 @@ var e = (e, t) => () => (
       required: ['model_step', 'call_id', 'questions', 'answers', 'status'],
       title: 'QuestionExchange',
     };
-    function Yt(
+    function Ht(
       e,
       {
         instancePath: t = '',
@@ -25050,7 +23891,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Yt.evaluated;
+        d = Ht.evaluated;
       if (
         (d.dynamicProps && (d.props = void 0),
         d.dynamicItems && (d.items = void 0),
@@ -25064,7 +23905,7 @@ var e = (e, t) => () => (
             (e.question_ref === void 0 && (n = 'question_ref'))
           )
             return (
-              (Yt.errors = [
+              (Ht.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -25087,7 +23928,7 @@ var e = (e, t) => () => (
                 n !== 'question_ref'
               )
                 return (
-                  (Yt.errors = [
+                  (Ht.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -25106,7 +23947,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (Yt.errors = [
+                        (Ht.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/minLength',
@@ -25119,7 +23960,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (Yt.errors = [
+                        (Ht.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/pattern',
@@ -25132,7 +23973,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (Yt.errors = [
+                      (Ht.errors = [
                         {
                           instancePath: t + '/question',
                           schemaPath: '#/properties/question/type',
@@ -25200,7 +24041,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Yt.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (Ht.errors = l), !1);
                   }
                   var f = r === u;
                 } else var f = !0;
@@ -25214,14 +24055,14 @@ var e = (e, t) => () => (
                         for (let r = 0; r < e; r++) {
                           let e = u;
                           if (
-                            (q(n[r], {
+                            (J(n[r], {
                               instancePath: t + '/options/' + r,
                               parentData: n,
                               parentDataProperty: r,
                               rootData: a,
                               dynamicAnchors: c,
                             }) ||
-                              ((l = l === null ? q.errors : l.concat(q.errors)),
+                              ((l = l === null ? J.errors : l.concat(J.errors)),
                               (u = l.length)),
                             e !== u)
                           )
@@ -25229,7 +24070,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (Yt.errors = [
+                          (Ht.errors = [
                             {
                               instancePath: t + '/options',
                               schemaPath: '#/properties/options/type',
@@ -25248,7 +24089,7 @@ var e = (e, t) => () => (
                       let n = u;
                       if (typeof e.multi_select != 'boolean')
                         return (
-                          (Yt.errors = [
+                          (Ht.errors = [
                             {
                               instancePath: t + '/multi_select',
                               schemaPath: '#/properties/multi_select/type',
@@ -25269,7 +24110,7 @@ var e = (e, t) => () => (
                           if (typeof n == 'string') {
                             if (!s.test(n))
                               return (
-                                (Yt.errors = [
+                                (Ht.errors = [
                                   {
                                     instancePath: t + '/message_id',
                                     schemaPath: '#/properties/message_id/format',
@@ -25282,7 +24123,7 @@ var e = (e, t) => () => (
                               );
                           } else
                             return (
-                              (Yt.errors = [
+                              (Ht.errors = [
                                 {
                                   instancePath: t + '/message_id',
                                   schemaPath: '#/properties/message_id/type',
@@ -25301,7 +24142,7 @@ var e = (e, t) => () => (
                           let n = u;
                           if (typeof e.question_ref != 'string')
                             return (
-                              (Yt.errors = [
+                              (Ht.errors = [
                                 {
                                   instancePath: t + '/question_ref',
                                   schemaPath: '#/properties/question_ref/type',
@@ -25323,7 +24164,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Yt.errors = [
+            (Ht.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -25335,14 +24176,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Yt.errors = l), u === 0);
+      return ((Ht.errors = l), u === 0);
     }
-    Yt.evaluated = {
+    Ht.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Xt(
+    function Ut(
       e,
       {
         instancePath: t = '',
@@ -25354,7 +24195,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Xt.evaluated;
+        c = Ut.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -25370,7 +24211,7 @@ var e = (e, t) => () => (
             (e.status === void 0 && (n = 'status'))
           )
             return (
-              (Xt.errors = [
+              (Ut.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -25386,7 +24227,7 @@ var e = (e, t) => () => (
               r = s;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                (Xt.errors = [
+                (Ut.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/type',
@@ -25404,7 +24245,7 @@ var e = (e, t) => () => (
               let n = s;
               if (typeof e.call_id != 'string')
                 return (
-                  (Xt.errors = [
+                  (Ut.errors = [
                     {
                       instancePath: t + '/call_id',
                       schemaPath: '#/properties/call_id/type',
@@ -25427,14 +24268,14 @@ var e = (e, t) => () => (
                     for (let r = 0; r < e; r++) {
                       let e = s;
                       if (
-                        (Yt(n[r], {
+                        (Ht(n[r], {
                           instancePath: t + '/questions/' + r,
                           parentData: n,
                           parentDataProperty: r,
                           rootData: i,
                           dynamicAnchors: a,
                         }) ||
-                          ((o = o === null ? Yt.errors : o.concat(Yt.errors)),
+                          ((o = o === null ? Ht.errors : o.concat(Ht.errors)),
                           (s = o.length)),
                         e !== s)
                       )
@@ -25442,7 +24283,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (Xt.errors = [
+                      (Ut.errors = [
                         {
                           instancePath: t + '/questions',
                           schemaPath: '#/properties/questions/type',
@@ -25469,14 +24310,14 @@ var e = (e, t) => () => (
                       for (let r = 0; r < e; r++) {
                         let e = s;
                         if (
-                          (re(n[r], {
+                          (ie(n[r], {
                             instancePath: t + '/answers/' + r,
                             parentData: n,
                             parentDataProperty: r,
                             rootData: i,
                             dynamicAnchors: a,
                           }) ||
-                            ((o = o === null ? re.errors : o.concat(re.errors)),
+                            ((o = o === null ? ie.errors : o.concat(ie.errors)),
                             (s = o.length)),
                           e !== s)
                         )
@@ -25517,7 +24358,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (Xt.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (Ut.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -25527,7 +24368,7 @@ var e = (e, t) => () => (
                       r = s;
                     if (typeof n != 'string')
                       return (
-                        (Xt.errors = [
+                        (Ut.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/type',
@@ -25540,12 +24381,12 @@ var e = (e, t) => () => (
                       );
                     if (n !== 'waiting' && n !== 'answered' && n !== 'unanswered')
                       return (
-                        (Xt.errors = [
+                        (Ut.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/enum',
                             keyword: 'enum',
-                            params: { allowedValues: Jt.properties.status.enum },
+                            params: { allowedValues: Vt.properties.status.enum },
                             message: 'must be equal to one of the allowed values',
                           },
                         ]),
@@ -25559,7 +24400,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Xt.errors = [
+            (Ut.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -25571,9 +24412,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Xt.errors = o), s === 0);
+      return ((Ut.errors = o), s === 0);
     }
-    ((Xt.evaluated = {
+    ((Ut.evaluated = {
       props: {
         model_step: !0,
         call_id: !0,
@@ -25584,8 +24425,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateQuestionOption = Zt));
-    function Zt(
+      (e.validateQuestionOption = Wt));
+    function Wt(
       e,
       {
         instancePath: t = '',
@@ -25597,7 +24438,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = Zt.evaluated;
+        u = Wt.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -25607,7 +24448,7 @@ var e = (e, t) => () => (
           let n;
           if (e.label === void 0 && (n = 'label'))
             return (
-              (Zt.errors = [
+              (Wt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -25623,7 +24464,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'label' && n !== 'description')
                 return (
-                  (Zt.errors = [
+                  (Wt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -25642,7 +24483,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (Zt.errors = [
+                        (Wt.errors = [
                           {
                             instancePath: t + '/label',
                             schemaPath: '#/properties/label/minLength',
@@ -25655,7 +24496,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (Zt.errors = [
+                        (Wt.errors = [
                           {
                             instancePath: t + '/label',
                             schemaPath: '#/properties/label/pattern',
@@ -25668,7 +24509,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (Zt.errors = [
+                      (Wt.errors = [
                         {
                           instancePath: t + '/label',
                           schemaPath: '#/properties/label/type',
@@ -25736,7 +24577,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (Zt.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (Wt.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -25745,7 +24586,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Zt.errors = [
+            (Wt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -25757,15 +24598,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Zt.errors = c), l === 0);
+      return ((Wt.errors = c), l === 0);
     }
-    ((Zt.evaluated = {
+    ((Wt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateReasoningSummaryDeltaEvent = Qt));
-    function Qt(
+      (e.validateReasoningSummaryDeltaEvent = Gt));
+    function Gt(
       e,
       {
         instancePath: t = '',
@@ -25777,7 +24618,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Qt.evaluated;
+        c = Gt.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -25790,7 +24631,7 @@ var e = (e, t) => () => (
             (e.data === void 0 && (n = 'data'))
           )
             return (
-              (Qt.errors = [
+              (Gt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -25806,7 +24647,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'event' && n !== 'data')
                 return (
-                  (Qt.errors = [
+                  (Gt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -25823,7 +24664,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (Qt.errors = [
+                    (Gt.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/type',
@@ -25836,7 +24677,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'reasoning_summary_delta')
                   return (
-                    (Qt.errors = [
+                    (Gt.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/const',
@@ -25852,14 +24693,14 @@ var e = (e, t) => () => (
               if (l) {
                 if (e.data !== void 0) {
                   let n = s;
-                  Nt(e.data, {
+                  Mt(e.data, {
                     instancePath: t + '/data',
                     parentData: e,
                     parentDataProperty: 'data',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? Nt.errors : o.concat(Nt.errors)), (s = o.length));
+                    ((o = o === null ? Mt.errors : o.concat(Mt.errors)), (s = o.length));
                   var l = n === s;
                 } else var l = !0;
               }
@@ -25867,7 +24708,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Qt.errors = [
+            (Gt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -25879,1447 +24720,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Qt.errors = o), s === 0);
+      return ((Gt.errors = o), s === 0);
     }
-    ((Qt.evaluated = {
+    ((Gt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateReferenceCompetencyBlock = tn));
-    function $t(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = $t.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.code === void 0 && (n = 'code')) || (e.name === void 0 && (n = 'name')))
-            return (
-              ($t.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.code !== void 0) {
-            let n = e.code,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'string') {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, ($t.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.name !== void 0) {
-              let n = e.name,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, ($t.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-          }
-        } else
-          return (
-            ($t.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return (($t.errors = o), s === 0);
-    }
-    $t.evaluated = {
-      props: {
-        code: !0,
-        name: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function en(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = en.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.code === void 0 && (n = 'code')) || (e.text === void 0 && (n = 'text')))
-            return (
-              (en.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.code !== void 0) {
-            let n = e.code,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'string') {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (en.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.text !== void 0) {
-              let n = e.text,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/text',
-                  schemaPath: '#/properties/text/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/text',
-                  schemaPath: '#/properties/text/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/text',
-                  schemaPath: '#/properties/text/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (en.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-          }
-        } else
-          return (
-            (en.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((en.errors = o), s === 0);
-    }
-    en.evaluated = {
-      props: {
-        code: !0,
-        text: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    };
-    function tn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = tn.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.competency_level === void 0 && (n = 'competency_level')) ||
-            (e.outputs === void 0 && (n = 'outputs')) ||
-            (e.indicators === void 0 && (n = 'indicators')) ||
-            (e.knowledge === void 0 && (n = 'knowledge')) ||
-            (e.skills === void 0 && (n = 'skills'))
-          )
-            return (
-              (tn.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.competency_level !== void 0) {
-            let n = e.competency_level,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n)) {
-              let e = {
-                instancePath: t + '/competency_level',
-                schemaPath: '#/properties/competency_level/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'integer' },
-                message: 'must be integer',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/competency_level',
-                schemaPath: '#/properties/competency_level/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/competency_level',
-                schemaPath: '#/properties/competency_level/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (tn.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.outputs !== void 0) {
-              let n = e.outputs,
-                r = s;
-              if (s === r) {
-                if (Array.isArray(n)) {
-                  let e = n.length;
-                  for (let r = 0; r < e; r++) {
-                    let e = s;
-                    if (
-                      ($t(n[r], {
-                        instancePath: t + '/outputs/' + r,
-                        parentData: n,
-                        parentDataProperty: r,
-                        rootData: i,
-                        dynamicAnchors: a,
-                      }) ||
-                        ((o = o === null ? $t.errors : o.concat($t.errors)),
-                        (s = o.length)),
-                      e !== s)
-                    )
-                      break;
-                  }
-                } else
-                  return (
-                    (tn.errors = [
-                      {
-                        instancePath: t + '/outputs',
-                        schemaPath: '#/properties/outputs/type',
-                        keyword: 'type',
-                        params: { type: 'array' },
-                        message: 'must be array',
-                      },
-                    ]),
-                    !1
-                  );
-              }
-              var u = r === s;
-            } else var u = !0;
-            if (u) {
-              if (e.indicators !== void 0) {
-                let n = e.indicators,
-                  r = s;
-                if (s === r) {
-                  if (Array.isArray(n)) {
-                    let e = n.length;
-                    for (let r = 0; r < e; r++) {
-                      let e = s;
-                      if (
-                        (en(n[r], {
-                          instancePath: t + '/indicators/' + r,
-                          parentData: n,
-                          parentDataProperty: r,
-                          rootData: i,
-                          dynamicAnchors: a,
-                        }) ||
-                          ((o = o === null ? en.errors : o.concat(en.errors)),
-                          (s = o.length)),
-                        e !== s)
-                      )
-                        break;
-                    }
-                  } else
-                    return (
-                      (tn.errors = [
-                        {
-                          instancePath: t + '/indicators',
-                          schemaPath: '#/properties/indicators/type',
-                          keyword: 'type',
-                          params: { type: 'array' },
-                          message: 'must be array',
-                        },
-                      ]),
-                      !1
-                    );
-                }
-                var u = r === s;
-              } else var u = !0;
-              if (u) {
-                if (e.knowledge !== void 0) {
-                  let n = e.knowledge,
-                    r = s;
-                  if (s === r) {
-                    if (Array.isArray(n)) {
-                      let e = n.length;
-                      for (let r = 0; r < e; r++) {
-                        let e = s;
-                        if (
-                          ($t(n[r], {
-                            instancePath: t + '/knowledge/' + r,
-                            parentData: n,
-                            parentDataProperty: r,
-                            rootData: i,
-                            dynamicAnchors: a,
-                          }) ||
-                            ((o = o === null ? $t.errors : o.concat($t.errors)),
-                            (s = o.length)),
-                          e !== s)
-                        )
-                          break;
-                      }
-                    } else
-                      return (
-                        (tn.errors = [
-                          {
-                            instancePath: t + '/knowledge',
-                            schemaPath: '#/properties/knowledge/type',
-                            keyword: 'type',
-                            params: { type: 'array' },
-                            message: 'must be array',
-                          },
-                        ]),
-                        !1
-                      );
-                  }
-                  var u = r === s;
-                } else var u = !0;
-                if (u) {
-                  if (e.skills !== void 0) {
-                    let n = e.skills,
-                      r = s;
-                    if (s === r) {
-                      if (Array.isArray(n)) {
-                        let e = n.length;
-                        for (let r = 0; r < e; r++) {
-                          let e = s;
-                          if (
-                            ($t(n[r], {
-                              instancePath: t + '/skills/' + r,
-                              parentData: n,
-                              parentDataProperty: r,
-                              rootData: i,
-                              dynamicAnchors: a,
-                            }) ||
-                              ((o = o === null ? $t.errors : o.concat($t.errors)),
-                              (s = o.length)),
-                            e !== s)
-                          )
-                            break;
-                        }
-                      } else
-                        return (
-                          (tn.errors = [
-                            {
-                              instancePath: t + '/skills',
-                              schemaPath: '#/properties/skills/type',
-                              keyword: 'type',
-                              params: { type: 'array' },
-                              message: 'must be array',
-                            },
-                          ]),
-                          !1
-                        );
-                    }
-                    var u = r === s;
-                  } else var u = !0;
-                }
-              }
-            }
-          }
-        } else
-          return (
-            (tn.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((tn.errors = o), s === 0);
-    }
-    ((tn.evaluated = {
-      props: {
-        competency_level: !0,
-        outputs: !0,
-        indicators: !0,
-        knowledge: !0,
-        skills: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceEvidence = nn));
-    function nn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = nn.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.lexical_score === void 0 && (n = 'lexical_score')) ||
-            (e.document_cosine === void 0 && (n = 'document_cosine')) ||
-            (e.task_cosine === void 0 && (n = 'task_cosine')) ||
-            (e.matched_task_ids === void 0 && (n = 'matched_task_ids')) ||
-            (e.overview_matched === void 0 && (n = 'overview_matched'))
-          )
-            return (
-              (nn.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.lexical_score !== void 0) {
-            let n = e.lexical_score,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (!(typeof n == 'number' && isFinite(n))) {
-              let e = {
-                instancePath: t + '/lexical_score',
-                schemaPath: '#/properties/lexical_score/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'number' },
-                message: 'must be number',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/lexical_score',
-                schemaPath: '#/properties/lexical_score/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/lexical_score',
-                schemaPath: '#/properties/lexical_score/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (nn.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.document_cosine !== void 0) {
-              let n = e.document_cosine,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (!(typeof n == 'number' && isFinite(n))) {
-                let e = {
-                  instancePath: t + '/document_cosine',
-                  schemaPath: '#/properties/document_cosine/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'number' },
-                  message: 'must be number',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/document_cosine',
-                  schemaPath: '#/properties/document_cosine/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/document_cosine',
-                  schemaPath: '#/properties/document_cosine/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (nn.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-            if (u) {
-              if (e.task_cosine !== void 0) {
-                let n = e.task_cosine,
-                  r = s,
-                  i = s,
-                  a = !1,
-                  c = s;
-                if (!(typeof n == 'number' && isFinite(n))) {
-                  let e = {
-                    instancePath: t + '/task_cosine',
-                    schemaPath: '#/properties/task_cosine/anyOf/0/type',
-                    keyword: 'type',
-                    params: { type: 'number' },
-                    message: 'must be number',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var f = c === s;
-                a ||= f;
-                let l = s;
-                if (n !== null) {
-                  let e = {
-                    instancePath: t + '/task_cosine',
-                    schemaPath: '#/properties/task_cosine/anyOf/1/type',
-                    keyword: 'type',
-                    params: { type: 'null' },
-                    message: 'must be null',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var f = l === s;
-                if (((a ||= f), a))
-                  ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-                else {
-                  let e = {
-                    instancePath: t + '/task_cosine',
-                    schemaPath: '#/properties/task_cosine/anyOf',
-                    keyword: 'anyOf',
-                    params: {},
-                    message: 'must match a schema in anyOf',
-                  };
-                  return (o === null ? (o = [e]) : o.push(e), s++, (nn.errors = o), !1);
-                }
-                var u = r === s;
-              } else var u = !0;
-              if (u) {
-                if (e.matched_task_ids !== void 0) {
-                  let n = e.matched_task_ids,
-                    r = s;
-                  if (s === r) {
-                    if (Array.isArray(n)) {
-                      let e = n.length;
-                      for (let r = 0; r < e; r++) {
-                        let e = s;
-                        if (typeof n[r] != 'string')
-                          return (
-                            (nn.errors = [
-                              {
-                                instancePath: t + '/matched_task_ids/' + r,
-                                schemaPath: '#/properties/matched_task_ids/items/type',
-                                keyword: 'type',
-                                params: { type: 'string' },
-                                message: 'must be string',
-                              },
-                            ]),
-                            !1
-                          );
-                        if (e !== s) break;
-                      }
-                    } else
-                      return (
-                        (nn.errors = [
-                          {
-                            instancePath: t + '/matched_task_ids',
-                            schemaPath: '#/properties/matched_task_ids/type',
-                            keyword: 'type',
-                            params: { type: 'array' },
-                            message: 'must be array',
-                          },
-                        ]),
-                        !1
-                      );
-                  }
-                  var u = r === s;
-                } else var u = !0;
-                if (u) {
-                  if (e.overview_matched !== void 0) {
-                    let n = s;
-                    if (typeof e.overview_matched != 'boolean')
-                      return (
-                        (nn.errors = [
-                          {
-                            instancePath: t + '/overview_matched',
-                            schemaPath: '#/properties/overview_matched/type',
-                            keyword: 'type',
-                            params: { type: 'boolean' },
-                            message: 'must be boolean',
-                          },
-                        ]),
-                        !1
-                      );
-                    var u = n === s;
-                  } else var u = !0;
-                  if (u) {
-                    if (e.task_applicability !== void 0) {
-                      let n = e.task_applicability,
-                        r = s;
-                      if (typeof n != 'string')
-                        return (
-                          (nn.errors = [
-                            {
-                              instancePath: t + '/task_applicability',
-                              schemaPath: '#/properties/task_applicability/type',
-                              keyword: 'type',
-                              params: { type: 'string' },
-                              message: 'must be string',
-                            },
-                          ]),
-                          !1
-                        );
-                      if (n !== 'not_evaluated')
-                        return (
-                          (nn.errors = [
-                            {
-                              instancePath: t + '/task_applicability',
-                              schemaPath: '#/properties/task_applicability/const',
-                              keyword: 'const',
-                              params: { allowedValue: 'not_evaluated' },
-                              message: 'must be equal to constant',
-                            },
-                          ]),
-                          !1
-                        );
-                      var u = r === s;
-                    } else var u = !0;
-                  }
-                }
-              }
-            }
-          }
-        } else
-          return (
-            (nn.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((nn.errors = o), s === 0);
-    }
-    ((nn.evaluated = {
-      props: {
-        lexical_score: !0,
-        document_cosine: !0,
-        task_cosine: !0,
-        matched_task_ids: !0,
-        overview_matched: !0,
-        task_applicability: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceIndicator = rn));
-    function rn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = rn.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.code === void 0 && (n = 'code')) || (e.text === void 0 && (n = 'text')))
-            return (
-              (rn.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.code !== void 0) {
-            let n = e.code,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'string') {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (rn.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.text !== void 0) {
-              let n = e.text,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/text',
-                  schemaPath: '#/properties/text/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/text',
-                  schemaPath: '#/properties/text/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/text',
-                  schemaPath: '#/properties/text/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (rn.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-          }
-        } else
-          return (
-            (rn.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((rn.errors = o), s === 0);
-    }
-    ((rn.evaluated = {
-      props: {
-        code: !0,
-        text: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceNamedContent = an));
-    function an(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = an.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.code === void 0 && (n = 'code')) || (e.name === void 0 && (n = 'name')))
-            return (
-              (an.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.code !== void 0) {
-            let n = e.code,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'string') {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (an.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.name !== void 0) {
-              let n = e.name,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (an.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-          }
-        } else
-          return (
-            (an.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((an.errors = o), s === 0);
-    }
-    ((an.evaluated = {
-      props: {
-        code: !0,
-        name: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceRetrievalPolicy = Y));
-    function Y(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = Y.evaluated;
-      if (
-        (o.dynamicProps && (o.props = void 0),
-        o.dynamicItems && (o.items = void 0),
-        e && typeof e == 'object' && !Array.isArray(e))
-      ) {
-        let n;
-        if (
-          (e.preprocessing === void 0 && (n = 'preprocessing')) ||
-          (e.candidate_limit_per_route === void 0 && (n = 'candidate_limit_per_route')) ||
-          (e.candidate_count === void 0 && (n = 'candidate_count')) ||
-          (e.rrf_k === void 0 && (n = 'rrf_k')) ||
-          (e.embedding_model === void 0 && (n = 'embedding_model')) ||
-          (e.embedding_dimensions === void 0 && (n = 'embedding_dimensions'))
-        )
-          return (
-            (Y.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/required',
-                keyword: 'required',
-                params: { missingProperty: n },
-                message: "must have required property '" + n + "'",
-              },
-            ]),
-            !1
-          );
-        if (e.preprocessing !== void 0) {
-          if (typeof e.preprocessing != 'string')
-            return (
-              (Y.errors = [
-                {
-                  instancePath: t + '/preprocessing',
-                  schemaPath: '#/properties/preprocessing/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                },
-              ]),
-              !1
-            );
-          var s = !0;
-        } else var s = !0;
-        if (s) {
-          if (e.candidate_limit_per_route !== void 0) {
-            let n = e.candidate_limit_per_route;
-            if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-              return (
-                (Y.errors = [
-                  {
-                    instancePath: t + '/candidate_limit_per_route',
-                    schemaPath: '#/properties/candidate_limit_per_route/type',
-                    keyword: 'type',
-                    params: { type: 'integer' },
-                    message: 'must be integer',
-                  },
-                ]),
-                !1
-              );
-            var s = !0;
-          } else var s = !0;
-          if (s) {
-            if (e.candidate_count !== void 0) {
-              let n = e.candidate_count;
-              if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-                return (
-                  (Y.errors = [
-                    {
-                      instancePath: t + '/candidate_count',
-                      schemaPath: '#/properties/candidate_count/type',
-                      keyword: 'type',
-                      params: { type: 'integer' },
-                      message: 'must be integer',
-                    },
-                  ]),
-                  !1
-                );
-              var s = !0;
-            } else var s = !0;
-            if (s) {
-              if (e.lexical_search !== void 0) {
-                let n = e.lexical_search;
-                if (typeof n != 'string')
-                  return (
-                    (Y.errors = [
-                      {
-                        instancePath: t + '/lexical_search',
-                        schemaPath: '#/properties/lexical_search/type',
-                        keyword: 'type',
-                        params: { type: 'string' },
-                        message: 'must be string',
-                      },
-                    ]),
-                    !1
-                  );
-                if (n !== 'bm25_character_bigram')
-                  return (
-                    (Y.errors = [
-                      {
-                        instancePath: t + '/lexical_search',
-                        schemaPath: '#/properties/lexical_search/const',
-                        keyword: 'const',
-                        params: { allowedValue: 'bm25_character_bigram' },
-                        message: 'must be equal to constant',
-                      },
-                    ]),
-                    !1
-                  );
-                var s = !0;
-              } else var s = !0;
-              if (s) {
-                if (e.dense_search !== void 0) {
-                  let n = e.dense_search;
-                  if (typeof n != 'string')
-                    return (
-                      (Y.errors = [
-                        {
-                          instancePath: t + '/dense_search',
-                          schemaPath: '#/properties/dense_search/type',
-                          keyword: 'type',
-                          params: { type: 'string' },
-                          message: 'must be string',
-                        },
-                      ]),
-                      !1
-                    );
-                  if (n !== 'exact_dense_cosine')
-                    return (
-                      (Y.errors = [
-                        {
-                          instancePath: t + '/dense_search',
-                          schemaPath: '#/properties/dense_search/const',
-                          keyword: 'const',
-                          params: { allowedValue: 'exact_dense_cosine' },
-                          message: 'must be equal to constant',
-                        },
-                      ]),
-                      !1
-                    );
-                  var s = !0;
-                } else var s = !0;
-                if (s) {
-                  if (e.fusion !== void 0) {
-                    let n = e.fusion;
-                    if (typeof n != 'string')
-                      return (
-                        (Y.errors = [
-                          {
-                            instancePath: t + '/fusion',
-                            schemaPath: '#/properties/fusion/type',
-                            keyword: 'type',
-                            params: { type: 'string' },
-                            message: 'must be string',
-                          },
-                        ]),
-                        !1
-                      );
-                    if (n !== 'reciprocal_rank_fusion')
-                      return (
-                        (Y.errors = [
-                          {
-                            instancePath: t + '/fusion',
-                            schemaPath: '#/properties/fusion/const',
-                            keyword: 'const',
-                            params: { allowedValue: 'reciprocal_rank_fusion' },
-                            message: 'must be equal to constant',
-                          },
-                        ]),
-                        !1
-                      );
-                    var s = !0;
-                  } else var s = !0;
-                  if (s) {
-                    if (e.rrf_k !== void 0) {
-                      let n = e.rrf_k;
-                      if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-                        return (
-                          (Y.errors = [
-                            {
-                              instancePath: t + '/rrf_k',
-                              schemaPath: '#/properties/rrf_k/type',
-                              keyword: 'type',
-                              params: { type: 'integer' },
-                              message: 'must be integer',
-                            },
-                          ]),
-                          !1
-                        );
-                      var s = !0;
-                    } else var s = !0;
-                    if (s) {
-                      if (e.embedding_model !== void 0) {
-                        if (typeof e.embedding_model != 'string')
-                          return (
-                            (Y.errors = [
-                              {
-                                instancePath: t + '/embedding_model',
-                                schemaPath: '#/properties/embedding_model/type',
-                                keyword: 'type',
-                                params: { type: 'string' },
-                                message: 'must be string',
-                              },
-                            ]),
-                            !1
-                          );
-                        var s = !0;
-                      } else var s = !0;
-                      if (s) {
-                        if (e.embedding_dimensions !== void 0) {
-                          let n = e.embedding_dimensions;
-                          if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-                            return (
-                              (Y.errors = [
-                                {
-                                  instancePath: t + '/embedding_dimensions',
-                                  schemaPath: '#/properties/embedding_dimensions/type',
-                                  keyword: 'type',
-                                  params: { type: 'integer' },
-                                  message: 'must be integer',
-                                },
-                              ]),
-                              !1
-                            );
-                          var s = !0;
-                        } else var s = !0;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      } else
-        return (
-          (Y.errors = [
-            {
-              instancePath: t,
-              schemaPath: '#/type',
-              keyword: 'type',
-              params: { type: 'object' },
-              message: 'must be object',
-            },
-          ]),
-          !1
-        );
-      return ((Y.errors = null), !0);
-    }
-    ((Y.evaluated = {
-      props: {
-        preprocessing: !0,
-        candidate_limit_per_route: !0,
-        candidate_count: !0,
-        lexical_search: !0,
-        dense_search: !0,
-        fusion: !0,
-        rrf_k: !0,
-        embedding_model: !0,
-        embedding_dimensions: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceSearchRequest = on));
-    function on(
+      (e.validateRemoveCitationRequest = Kt));
+    function Kt(
       e,
       {
         instancePath: t = '',
@@ -27329,1006 +24738,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let s = on.evaluated;
-      if (
-        (s.dynamicProps && (s.props = void 0),
-        s.dynamicItems && (s.items = void 0),
-        e && typeof e == 'object' && !Array.isArray(e))
-      ) {
-        let n;
-        if (e.query === void 0 && (n = 'query'))
-          return (
-            (on.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/required',
-                keyword: 'required',
-                params: { missingProperty: n },
-                message: "must have required property '" + n + "'",
-              },
-            ]),
-            !1
-          );
-        for (let n in e)
-          if (n !== 'query' && n !== 'limit')
-            return (
-              (on.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/additionalProperties',
-                  keyword: 'additionalProperties',
-                  params: { additionalProperty: n },
-                  message: 'must NOT have additional properties',
-                },
-              ]),
-              !1
-            );
-        if (e.query !== void 0) {
-          let n = e.query;
-          if (typeof n == 'string') {
-            if (r(n) > 12e3)
-              return (
-                (on.errors = [
-                  {
-                    instancePath: t + '/query',
-                    schemaPath: '#/properties/query/maxLength',
-                    keyword: 'maxLength',
-                    params: { limit: 12e3 },
-                    message: 'must NOT have more than 12000 characters',
-                  },
-                ]),
-                !1
-              );
-            if (r(n) < 1)
-              return (
-                (on.errors = [
-                  {
-                    instancePath: t + '/query',
-                    schemaPath: '#/properties/query/minLength',
-                    keyword: 'minLength',
-                    params: { limit: 1 },
-                    message: 'must NOT have fewer than 1 characters',
-                  },
-                ]),
-                !1
-              );
-          } else
-            return (
-              (on.errors = [
-                {
-                  instancePath: t + '/query',
-                  schemaPath: '#/properties/query/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                },
-              ]),
-              !1
-            );
-          var c = !0;
-        } else var c = !0;
-        if (c) {
-          if (e.limit !== void 0) {
-            let n = e.limit;
-            if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-              return (
-                (on.errors = [
-                  {
-                    instancePath: t + '/limit',
-                    schemaPath: '#/properties/limit/type',
-                    keyword: 'type',
-                    params: { type: 'integer' },
-                    message: 'must be integer',
-                  },
-                ]),
-                !1
-              );
-            if (typeof n == 'number' && isFinite(n)) {
-              if (n > 5 || isNaN(n))
-                return (
-                  (on.errors = [
-                    {
-                      instancePath: t + '/limit',
-                      schemaPath: '#/properties/limit/maximum',
-                      keyword: 'maximum',
-                      params: {
-                        comparison: '<=',
-                        limit: 5,
-                      },
-                      message: 'must be <= 5',
-                    },
-                  ]),
-                  !1
-                );
-              if (n < 1 || isNaN(n))
-                return (
-                  (on.errors = [
-                    {
-                      instancePath: t + '/limit',
-                      schemaPath: '#/properties/limit/minimum',
-                      keyword: 'minimum',
-                      params: {
-                        comparison: '>=',
-                        limit: 1,
-                      },
-                      message: 'must be >= 1',
-                    },
-                  ]),
-                  !1
-                );
-            }
-            var c = !0;
-          } else var c = !0;
-        }
-      } else
-        return (
-          (on.errors = [
-            {
-              instancePath: t,
-              schemaPath: '#/type',
-              keyword: 'type',
-              params: { type: 'object' },
-              message: 'must be object',
-            },
-          ]),
-          !1
-        );
-      return ((on.errors = null), !0);
-    }
-    ((on.evaluated = {
-      props: !0,
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceSearchResponse = sn));
-    function sn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = sn.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.references === void 0 && (n = 'references')) ||
-            (e.retrieval_policy === void 0 && (n = 'retrieval_policy'))
-          )
-            return (
-              (sn.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.references !== void 0) {
-            let n = e.references,
-              r = s;
-            if (s === r) {
-              if (Array.isArray(n)) {
-                let e = n.length;
-                for (let r = 0; r < e; r++) {
-                  let e = s;
-                  if (
-                    (Wt(n[r], {
-                      instancePath: t + '/references/' + r,
-                      parentData: n,
-                      parentDataProperty: r,
-                      rootData: i,
-                      dynamicAnchors: a,
-                    }) ||
-                      ((o = o === null ? Wt.errors : o.concat(Wt.errors)),
-                      (s = o.length)),
-                    e !== s)
-                  )
-                    break;
-                }
-              } else
-                return (
-                  (sn.errors = [
-                    {
-                      instancePath: t + '/references',
-                      schemaPath: '#/properties/references/type',
-                      keyword: 'type',
-                      params: { type: 'array' },
-                      message: 'must be array',
-                    },
-                  ]),
-                  !1
-                );
-            }
-            var l = r === s;
-          } else var l = !0;
-          if (l) {
-            if (e.retrieval_policy !== void 0) {
-              let n = s;
-              Y(e.retrieval_policy, {
-                instancePath: t + '/retrieval_policy',
-                parentData: e,
-                parentDataProperty: 'retrieval_policy',
-                rootData: i,
-                dynamicAnchors: a,
-              }) || ((o = o === null ? Y.errors : o.concat(Y.errors)), (s = o.length));
-              var l = n === s;
-            } else var l = !0;
-          }
-        } else
-          return (
-            (sn.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((sn.errors = o), s === 0);
-    }
-    ((sn.evaluated = {
-      props: {
-        references: !0,
-        retrieval_policy: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceTaskDetail = cn));
-    function cn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = cn.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.reference_id === void 0 && (n = 'reference_id')) ||
-            (e.source_sha256 === void 0 && (n = 'source_sha256')) ||
-            (e.task_id === void 0 && (n = 'task_id')) ||
-            (e.unit_id === void 0 && (n = 'unit_id')) ||
-            (e.names === void 0 && (n = 'names')) ||
-            (e.competency_blocks === void 0 && (n = 'competency_blocks'))
-          )
-            return (
-              (cn.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.reference_id !== void 0) {
-            let n = s;
-            if (typeof e.reference_id != 'string')
-              return (
-                (cn.errors = [
-                  {
-                    instancePath: t + '/reference_id',
-                    schemaPath: '#/properties/reference_id/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.source_sha256 !== void 0) {
-              let n = s;
-              if (typeof e.source_sha256 != 'string')
-                return (
-                  (cn.errors = [
-                    {
-                      instancePath: t + '/source_sha256',
-                      schemaPath: '#/properties/source_sha256/type',
-                      keyword: 'type',
-                      params: { type: 'string' },
-                      message: 'must be string',
-                    },
-                  ]),
-                  !1
-                );
-              var l = n === s;
-            } else var l = !0;
-            if (l) {
-              if (e.task_id !== void 0) {
-                let n = s;
-                if (typeof e.task_id != 'string')
-                  return (
-                    (cn.errors = [
-                      {
-                        instancePath: t + '/task_id',
-                        schemaPath: '#/properties/task_id/type',
-                        keyword: 'type',
-                        params: { type: 'string' },
-                        message: 'must be string',
-                      },
-                    ]),
-                    !1
-                  );
-                var l = n === s;
-              } else var l = !0;
-              if (l) {
-                if (e.unit_id !== void 0) {
-                  let n = s;
-                  if (typeof e.unit_id != 'string')
-                    return (
-                      (cn.errors = [
-                        {
-                          instancePath: t + '/unit_id',
-                          schemaPath: '#/properties/unit_id/type',
-                          keyword: 'type',
-                          params: { type: 'string' },
-                          message: 'must be string',
-                        },
-                      ]),
-                      !1
-                    );
-                  var l = n === s;
-                } else var l = !0;
-                if (l) {
-                  if (e.names !== void 0) {
-                    let n = e.names,
-                      r = s;
-                    if (s === r) {
-                      if (Array.isArray(n)) {
-                        let e = n.length;
-                        for (let r = 0; r < e; r++) {
-                          let e = s;
-                          if (
-                            (zt(n[r], {
-                              instancePath: t + '/names/' + r,
-                              parentData: n,
-                              parentDataProperty: r,
-                              rootData: i,
-                              dynamicAnchors: a,
-                            }) ||
-                              ((o = o === null ? zt.errors : o.concat(zt.errors)),
-                              (s = o.length)),
-                            e !== s)
-                          )
-                            break;
-                        }
-                      } else
-                        return (
-                          (cn.errors = [
-                            {
-                              instancePath: t + '/names',
-                              schemaPath: '#/properties/names/type',
-                              keyword: 'type',
-                              params: { type: 'array' },
-                              message: 'must be array',
-                            },
-                          ]),
-                          !1
-                        );
-                    }
-                    var l = r === s;
-                  } else var l = !0;
-                  if (l) {
-                    if (e.competency_blocks !== void 0) {
-                      let n = e.competency_blocks,
-                        r = s;
-                      if (s === r) {
-                        if (Array.isArray(n)) {
-                          let e = n.length;
-                          for (let r = 0; r < e; r++) {
-                            let e = s;
-                            if (
-                              (tn(n[r], {
-                                instancePath: t + '/competency_blocks/' + r,
-                                parentData: n,
-                                parentDataProperty: r,
-                                rootData: i,
-                                dynamicAnchors: a,
-                              }) ||
-                                ((o = o === null ? tn.errors : o.concat(tn.errors)),
-                                (s = o.length)),
-                              e !== s)
-                            )
-                              break;
-                          }
-                        } else
-                          return (
-                            (cn.errors = [
-                              {
-                                instancePath: t + '/competency_blocks',
-                                schemaPath: '#/properties/competency_blocks/type',
-                                keyword: 'type',
-                                params: { type: 'array' },
-                                message: 'must be array',
-                              },
-                            ]),
-                            !1
-                          );
-                      }
-                      var l = r === s;
-                    } else var l = !0;
-                  }
-                }
-              }
-            }
-          }
-        } else
-          return (
-            (cn.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((cn.errors = o), s === 0);
-    }
-    ((cn.evaluated = {
-      props: {
-        reference_id: !0,
-        source_sha256: !0,
-        task_id: !0,
-        unit_id: !0,
-        names: !0,
-        competency_blocks: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceTaskName = ln));
-    function ln(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = ln.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if ((e.code === void 0 && (n = 'code')) || (e.name === void 0 && (n = 'name')))
-            return (
-              (ln.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.code !== void 0) {
-            let n = e.code,
-              r = s,
-              i = s,
-              a = !1,
-              c = s;
-            if (typeof n != 'string') {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/0/type',
-                keyword: 'type',
-                params: { type: 'string' },
-                message: 'must be string',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = c === s;
-            a ||= l;
-            let d = s;
-            if (n !== null) {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf/1/type',
-                keyword: 'type',
-                params: { type: 'null' },
-                message: 'must be null',
-              };
-              (o === null ? (o = [e]) : o.push(e), s++);
-            }
-            var l = d === s;
-            if (((a ||= l), a))
-              ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-            else {
-              let e = {
-                instancePath: t + '/code',
-                schemaPath: '#/properties/code/anyOf',
-                keyword: 'anyOf',
-                params: {},
-                message: 'must match a schema in anyOf',
-              };
-              return (o === null ? (o = [e]) : o.push(e), s++, (ln.errors = o), !1);
-            }
-            var u = r === s;
-          } else var u = !0;
-          if (u) {
-            if (e.name !== void 0) {
-              let n = e.name,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = c === s;
-              a ||= d;
-              let l = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var d = l === s;
-              if (((a ||= d), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/name',
-                  schemaPath: '#/properties/name/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (ln.errors = o), !1);
-              }
-              var u = r === s;
-            } else var u = !0;
-          }
-        } else
-          return (
-            (ln.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((ln.errors = o), s === 0);
-    }
-    ((ln.evaluated = {
-      props: {
-        code: !0,
-        name: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceTaskSummary = un));
-    function un(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = un.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.task_id === void 0 && (n = 'task_id')) ||
-            (e.names === void 0 && (n = 'names')) ||
-            (e.competency_block_count === void 0 && (n = 'competency_block_count'))
-          )
-            return (
-              (un.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.task_id !== void 0) {
-            let n = s;
-            if (typeof e.task_id != 'string')
-              return (
-                (un.errors = [
-                  {
-                    instancePath: t + '/task_id',
-                    schemaPath: '#/properties/task_id/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.names !== void 0) {
-              let n = e.names,
-                r = s;
-              if (s === r) {
-                if (Array.isArray(n)) {
-                  let e = n.length;
-                  for (let r = 0; r < e; r++) {
-                    let e = s;
-                    if (
-                      (zt(n[r], {
-                        instancePath: t + '/names/' + r,
-                        parentData: n,
-                        parentDataProperty: r,
-                        rootData: i,
-                        dynamicAnchors: a,
-                      }) ||
-                        ((o = o === null ? zt.errors : o.concat(zt.errors)),
-                        (s = o.length)),
-                      e !== s)
-                    )
-                      break;
-                  }
-                } else
-                  return (
-                    (un.errors = [
-                      {
-                        instancePath: t + '/names',
-                        schemaPath: '#/properties/names/type',
-                        keyword: 'type',
-                        params: { type: 'array' },
-                        message: 'must be array',
-                      },
-                    ]),
-                    !1
-                  );
-              }
-              var l = r === s;
-            } else var l = !0;
-            if (l) {
-              if (e.competency_block_count !== void 0) {
-                let n = e.competency_block_count,
-                  r = s;
-                if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
-                  return (
-                    (un.errors = [
-                      {
-                        instancePath: t + '/competency_block_count',
-                        schemaPath: '#/properties/competency_block_count/type',
-                        keyword: 'type',
-                        params: { type: 'integer' },
-                        message: 'must be integer',
-                      },
-                    ]),
-                    !1
-                  );
-                var l = r === s;
-              } else var l = !0;
-            }
-          }
-        } else
-          return (
-            (un.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((un.errors = o), s === 0);
-    }
-    ((un.evaluated = {
-      props: {
-        task_id: !0,
-        names: !0,
-        competency_block_count: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateReferenceUnit = dn));
-    function dn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: r,
-        rootData: i = e,
-        dynamicAnchors: a = {},
-      } = {},
-    ) {
-      let o = null,
-        s = 0,
-        c = dn.evaluated;
-      if (
-        (c.dynamicProps && (c.props = void 0),
-        c.dynamicItems && (c.items = void 0),
-        s === 0)
-      ) {
-        if (e && typeof e == 'object' && !Array.isArray(e)) {
-          let n;
-          if (
-            (e.unit_id === void 0 && (n = 'unit_id')) ||
-            (e.code === void 0 && (n = 'code')) ||
-            (e.name === void 0 && (n = 'name')) ||
-            (e.tasks === void 0 && (n = 'tasks'))
-          )
-            return (
-              (dn.errors = [
-                {
-                  instancePath: t,
-                  schemaPath: '#/required',
-                  keyword: 'required',
-                  params: { missingProperty: n },
-                  message: "must have required property '" + n + "'",
-                },
-              ]),
-              !1
-            );
-          if (e.unit_id !== void 0) {
-            let n = s;
-            if (typeof e.unit_id != 'string')
-              return (
-                (dn.errors = [
-                  {
-                    instancePath: t + '/unit_id',
-                    schemaPath: '#/properties/unit_id/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  },
-                ]),
-                !1
-              );
-            var l = n === s;
-          } else var l = !0;
-          if (l) {
-            if (e.code !== void 0) {
-              let n = e.code,
-                r = s,
-                i = s,
-                a = !1,
-                c = s;
-              if (typeof n != 'string') {
-                let e = {
-                  instancePath: t + '/code',
-                  schemaPath: '#/properties/code/anyOf/0/type',
-                  keyword: 'type',
-                  params: { type: 'string' },
-                  message: 'must be string',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var u = c === s;
-              a ||= u;
-              let d = s;
-              if (n !== null) {
-                let e = {
-                  instancePath: t + '/code',
-                  schemaPath: '#/properties/code/anyOf/1/type',
-                  keyword: 'type',
-                  params: { type: 'null' },
-                  message: 'must be null',
-                };
-                (o === null ? (o = [e]) : o.push(e), s++);
-              }
-              var u = d === s;
-              if (((a ||= u), a))
-                ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-              else {
-                let e = {
-                  instancePath: t + '/code',
-                  schemaPath: '#/properties/code/anyOf',
-                  keyword: 'anyOf',
-                  params: {},
-                  message: 'must match a schema in anyOf',
-                };
-                return (o === null ? (o = [e]) : o.push(e), s++, (dn.errors = o), !1);
-              }
-              var l = r === s;
-            } else var l = !0;
-            if (l) {
-              if (e.name !== void 0) {
-                let n = e.name,
-                  r = s,
-                  i = s,
-                  a = !1,
-                  c = s;
-                if (typeof n != 'string') {
-                  let e = {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/anyOf/0/type',
-                    keyword: 'type',
-                    params: { type: 'string' },
-                    message: 'must be string',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var d = c === s;
-                a ||= d;
-                let u = s;
-                if (n !== null) {
-                  let e = {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/anyOf/1/type',
-                    keyword: 'type',
-                    params: { type: 'null' },
-                    message: 'must be null',
-                  };
-                  (o === null ? (o = [e]) : o.push(e), s++);
-                }
-                var d = u === s;
-                if (((a ||= d), a))
-                  ((s = i), o !== null && (i ? (o.length = i) : (o = null)));
-                else {
-                  let e = {
-                    instancePath: t + '/name',
-                    schemaPath: '#/properties/name/anyOf',
-                    keyword: 'anyOf',
-                    params: {},
-                    message: 'must match a schema in anyOf',
-                  };
-                  return (o === null ? (o = [e]) : o.push(e), s++, (dn.errors = o), !1);
-                }
-                var l = r === s;
-              } else var l = !0;
-              if (l) {
-                if (e.tasks !== void 0) {
-                  let n = e.tasks,
-                    r = s;
-                  if (s === r) {
-                    if (Array.isArray(n)) {
-                      let e = n.length;
-                      for (let r = 0; r < e; r++) {
-                        let e = s;
-                        if (
-                          (Bt(n[r], {
-                            instancePath: t + '/tasks/' + r,
-                            parentData: n,
-                            parentDataProperty: r,
-                            rootData: i,
-                            dynamicAnchors: a,
-                          }) ||
-                            ((o = o === null ? Bt.errors : o.concat(Bt.errors)),
-                            (s = o.length)),
-                          e !== s)
-                        )
-                          break;
-                      }
-                    } else
-                      return (
-                        (dn.errors = [
-                          {
-                            instancePath: t + '/tasks',
-                            schemaPath: '#/properties/tasks/type',
-                            keyword: 'type',
-                            params: { type: 'array' },
-                            message: 'must be array',
-                          },
-                        ]),
-                        !1
-                      );
-                  }
-                  var l = r === s;
-                } else var l = !0;
-              }
-            }
-          }
-        } else
-          return (
-            (dn.errors = [
-              {
-                instancePath: t,
-                schemaPath: '#/type',
-                keyword: 'type',
-                params: { type: 'object' },
-                message: 'must be object',
-              },
-            ]),
-            !1
-          );
-      }
-      return ((dn.errors = o), s === 0);
-    }
-    ((dn.evaluated = {
-      props: {
-        unit_id: !0,
-        code: !0,
-        name: !0,
-        tasks: !0,
-      },
-      dynamicProps: !1,
-      dynamicItems: !1,
-    }),
-      (e.validateRemoveCitationRequest = fn));
-    function fn(
-      e,
-      {
-        instancePath: t = '',
-        parentData: n,
-        parentDataProperty: i,
-        rootData: a = e,
-        dynamicAnchors: o = {},
-      } = {},
-    ) {
-      let l = fn.evaluated;
+      let l = Kt.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -28340,7 +24750,7 @@ var e = (e, t) => () => (
           (e.citation_id === void 0 && (n = 'citation_id'))
         )
           return (
-            (fn.errors = [
+            (Kt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -28354,7 +24764,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'action' && n !== 'citation_id')
             return (
-              (fn.errors = [
+              (Kt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -28369,7 +24779,7 @@ var e = (e, t) => () => (
           let n = e.action;
           if (typeof n != 'string')
             return (
-              (fn.errors = [
+              (Kt.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/type',
@@ -28382,7 +24792,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'remove')
             return (
-              (fn.errors = [
+              (Kt.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/const',
@@ -28401,7 +24811,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (r(n) > 36)
                 return (
-                  (fn.errors = [
+                  (Kt.errors = [
                     {
                       instancePath: t + '/citation_id',
                       schemaPath: '#/properties/citation_id/maxLength',
@@ -28414,7 +24824,7 @@ var e = (e, t) => () => (
                 );
               if (r(n) < 36)
                 return (
-                  (fn.errors = [
+                  (Kt.errors = [
                     {
                       instancePath: t + '/citation_id',
                       schemaPath: '#/properties/citation_id/minLength',
@@ -28427,7 +24837,7 @@ var e = (e, t) => () => (
                 );
               if (!c.test(n))
                 return (
-                  (fn.errors = [
+                  (Kt.errors = [
                     {
                       instancePath: t + '/citation_id',
                       schemaPath: '#/properties/citation_id/pattern',
@@ -28444,7 +24854,7 @@ var e = (e, t) => () => (
                 );
               if (!s.test(n))
                 return (
-                  (fn.errors = [
+                  (Kt.errors = [
                     {
                       instancePath: t + '/citation_id',
                       schemaPath: '#/properties/citation_id/format',
@@ -28457,7 +24867,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (fn.errors = [
+                (Kt.errors = [
                   {
                     instancePath: t + '/citation_id',
                     schemaPath: '#/properties/citation_id/type',
@@ -28473,7 +24883,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (fn.errors = [
+          (Kt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -28484,15 +24894,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((fn.errors = null), !0);
+      return ((Kt.errors = null), !0);
     }
-    ((fn.evaluated = {
+    ((Kt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateRenameWorkspaceRequest = pn));
-    function pn(
+      (e.validateRenameWorkspaceRequest = qt));
+    function qt(
       e,
       {
         instancePath: t = '',
@@ -28502,7 +24912,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let s = pn.evaluated;
+      let s = qt.evaluated;
       if (
         (s.dynamicProps && (s.props = void 0),
         s.dynamicItems && (s.items = void 0),
@@ -28511,7 +24921,7 @@ var e = (e, t) => () => (
         let n;
         if (e.interviewee_name === void 0 && (n = 'interviewee_name'))
           return (
-            (pn.errors = [
+            (qt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -28525,7 +24935,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'interviewee_name')
             return (
-              (pn.errors = [
+              (qt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -28541,7 +24951,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!i.test(n))
               return (
-                (pn.errors = [
+                (qt.errors = [
                   {
                     instancePath: t + '/interviewee_name',
                     schemaPath: '#/properties/interviewee_name/pattern',
@@ -28558,7 +24968,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (pn.errors = [
+              (qt.errors = [
                 {
                   instancePath: t + '/interviewee_name',
                   schemaPath: '#/properties/interviewee_name/type',
@@ -28572,7 +24982,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (pn.errors = [
+          (qt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -28583,15 +24993,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((pn.errors = null), !0);
+      return ((qt.errors = null), !0);
     }
-    ((pn.evaluated = {
+    ((qt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateRestoreJobDescriptionRequest = mn));
-    function mn(
+      (e.validateRestoreJobDescriptionRequest = Jt));
+    function Jt(
       e,
       {
         instancePath: t = '',
@@ -28603,7 +25013,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = mn.evaluated;
+        u = Jt.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -28616,7 +25026,7 @@ var e = (e, t) => () => (
             (e.target_version === void 0 && (n = 'target_version'))
           )
             return (
-              (mn.errors = [
+              (Jt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -28637,7 +25047,7 @@ var e = (e, t) => () => (
                 n !== 'reverts_correlation_id'
               )
                 return (
-                  (mn.errors = [
+                  (Jt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -28654,7 +25064,7 @@ var e = (e, t) => () => (
                   r = l;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (mn.errors = [
+                    (Jt.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -28668,7 +25078,7 @@ var e = (e, t) => () => (
                 if (l === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (mn.errors = [
+                      (Jt.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -28684,7 +25094,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (mn.errors = [
+                      (Jt.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -28777,7 +25187,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (mn.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (Jt.errors = c), !1);
                   }
                   var d = a === l;
                 } else var d = !0;
@@ -28787,7 +25197,7 @@ var e = (e, t) => () => (
                       r = l;
                     if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                       return (
-                        (mn.errors = [
+                        (Jt.errors = [
                           {
                             instancePath: t + '/target_version',
                             schemaPath: '#/properties/target_version/type',
@@ -28801,7 +25211,7 @@ var e = (e, t) => () => (
                     if (l === r && typeof n == 'number' && isFinite(n)) {
                       if (n > 9007199254740991 || isNaN(n))
                         return (
-                          (mn.errors = [
+                          (Jt.errors = [
                             {
                               instancePath: t + '/target_version',
                               schemaPath: '#/properties/target_version/maximum',
@@ -28817,7 +25227,7 @@ var e = (e, t) => () => (
                         );
                       if (n < 1 || isNaN(n))
                         return (
-                          (mn.errors = [
+                          (Jt.errors = [
                             {
                               instancePath: t + '/target_version',
                               schemaPath: '#/properties/target_version/minimum',
@@ -28917,7 +25327,7 @@ var e = (e, t) => () => (
                         return (
                           c === null ? (c = [e]) : c.push(e),
                           l++,
-                          (mn.errors = c),
+                          (Jt.errors = c),
                           !1
                         );
                       }
@@ -28930,7 +25340,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (mn.errors = [
+            (Jt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -28942,15 +25352,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((mn.errors = c), l === 0);
+      return ((Jt.errors = c), l === 0);
     }
-    ((mn.evaluated = {
+    ((Jt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateResyncRequiredData = hn));
-    function hn(
+      (e.validateResyncRequiredData = Yt));
+    function Yt(
       e,
       {
         instancePath: t = '',
@@ -28960,7 +25370,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = hn.evaluated;
+      let o = Yt.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -28969,7 +25379,7 @@ var e = (e, t) => () => (
         let n;
         if (e.reason === void 0 && (n = 'reason'))
           return (
-            (hn.errors = [
+            (Yt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -28983,7 +25393,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'reason')
             return (
-              (hn.errors = [
+              (Yt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -28998,7 +25408,7 @@ var e = (e, t) => () => (
           let n = e.reason;
           if (typeof n != 'string')
             return (
-              (hn.errors = [
+              (Yt.errors = [
                 {
                   instancePath: t + '/reason',
                   schemaPath: '#/properties/reason/type',
@@ -29011,7 +25421,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'slow_subscriber')
             return (
-              (hn.errors = [
+              (Yt.errors = [
                 {
                   instancePath: t + '/reason',
                   schemaPath: '#/properties/reason/const',
@@ -29025,7 +25435,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (hn.errors = [
+          (Yt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -29036,15 +25446,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((hn.errors = null), !0);
+      return ((Yt.errors = null), !0);
     }
-    ((hn.evaluated = {
+    ((Yt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateResyncRequiredEvent = gn));
-    function gn(
+      (e.validateResyncRequiredEvent = Xt));
+    function Xt(
       e,
       {
         instancePath: t = '',
@@ -29056,7 +25466,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = gn.evaluated;
+        c = Xt.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -29069,7 +25479,7 @@ var e = (e, t) => () => (
             (e.data === void 0 && (n = 'data'))
           )
             return (
-              (gn.errors = [
+              (Xt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -29085,7 +25495,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'event' && n !== 'data')
                 return (
-                  (gn.errors = [
+                  (Xt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -29102,7 +25512,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (gn.errors = [
+                    (Xt.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/type',
@@ -29115,7 +25525,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'resync_required')
                   return (
-                    (gn.errors = [
+                    (Xt.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/const',
@@ -29131,14 +25541,14 @@ var e = (e, t) => () => (
               if (l) {
                 if (e.data !== void 0) {
                   let n = s;
-                  hn(e.data, {
+                  Yt(e.data, {
                     instancePath: t + '/data',
                     parentData: e,
                     parentDataProperty: 'data',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? hn.errors : o.concat(hn.errors)), (s = o.length));
+                    ((o = o === null ? Yt.errors : o.concat(Yt.errors)), (s = o.length));
                   var l = n === s;
                 } else var l = !0;
               }
@@ -29146,7 +25556,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (gn.errors = [
+            (Xt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -29158,15 +25568,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((gn.errors = o), s === 0);
+      return ((Xt.errors = o), s === 0);
     }
-    ((gn.evaluated = {
+    ((Xt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateSavedQuestion = _n));
-    function _n(
+      (e.validateSavedQuestion = Zt));
+    function Zt(
       e,
       {
         instancePath: t = '',
@@ -29178,7 +25588,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = _n.evaluated;
+        d = Zt.evaluated;
       if (
         (d.dynamicProps && (d.props = void 0),
         d.dynamicItems && (d.items = void 0),
@@ -29192,7 +25602,7 @@ var e = (e, t) => () => (
             (e.question_ref === void 0 && (n = 'question_ref'))
           )
             return (
-              (_n.errors = [
+              (Zt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -29215,7 +25625,7 @@ var e = (e, t) => () => (
                 n !== 'question_ref'
               )
                 return (
-                  (_n.errors = [
+                  (Zt.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -29234,7 +25644,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (_n.errors = [
+                        (Zt.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/minLength',
@@ -29247,7 +25657,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (_n.errors = [
+                        (Zt.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/pattern',
@@ -29260,7 +25670,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (_n.errors = [
+                      (Zt.errors = [
                         {
                           instancePath: t + '/question',
                           schemaPath: '#/properties/question/type',
@@ -29328,7 +25738,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (_n.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (Zt.errors = l), !1);
                   }
                   var f = r === u;
                 } else var f = !0;
@@ -29342,14 +25752,14 @@ var e = (e, t) => () => (
                         for (let r = 0; r < e; r++) {
                           let e = u;
                           if (
-                            (q(n[r], {
+                            (J(n[r], {
                               instancePath: t + '/options/' + r,
                               parentData: n,
                               parentDataProperty: r,
                               rootData: a,
                               dynamicAnchors: c,
                             }) ||
-                              ((l = l === null ? q.errors : l.concat(q.errors)),
+                              ((l = l === null ? J.errors : l.concat(J.errors)),
                               (u = l.length)),
                             e !== u)
                           )
@@ -29357,7 +25767,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (_n.errors = [
+                          (Zt.errors = [
                             {
                               instancePath: t + '/options',
                               schemaPath: '#/properties/options/type',
@@ -29376,7 +25786,7 @@ var e = (e, t) => () => (
                       let n = u;
                       if (typeof e.multi_select != 'boolean')
                         return (
-                          (_n.errors = [
+                          (Zt.errors = [
                             {
                               instancePath: t + '/multi_select',
                               schemaPath: '#/properties/multi_select/type',
@@ -29397,7 +25807,7 @@ var e = (e, t) => () => (
                           if (typeof n == 'string') {
                             if (!s.test(n))
                               return (
-                                (_n.errors = [
+                                (Zt.errors = [
                                   {
                                     instancePath: t + '/message_id',
                                     schemaPath: '#/properties/message_id/format',
@@ -29410,7 +25820,7 @@ var e = (e, t) => () => (
                               );
                           } else
                             return (
-                              (_n.errors = [
+                              (Zt.errors = [
                                 {
                                   instancePath: t + '/message_id',
                                   schemaPath: '#/properties/message_id/type',
@@ -29429,7 +25839,7 @@ var e = (e, t) => () => (
                           let n = u;
                           if (typeof e.question_ref != 'string')
                             return (
-                              (_n.errors = [
+                              (Zt.errors = [
                                 {
                                   instancePath: t + '/question_ref',
                                   schemaPath: '#/properties/question_ref/type',
@@ -29451,7 +25861,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (_n.errors = [
+            (Zt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -29463,15 +25873,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((_n.errors = l), u === 0);
+      return ((Zt.errors = l), u === 0);
     }
-    ((_n.evaluated = {
+    ((Zt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateSkillResponse = vn));
-    function vn(
+      (e.validateSkillResponse = Qt));
+    function Qt(
       e,
       {
         instancePath: t = '',
@@ -29481,7 +25891,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = vn.evaluated;
+      let o = Qt.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -29490,7 +25900,7 @@ var e = (e, t) => () => (
         let n;
         if ((e.id === void 0 && (n = 'id')) || (e.name === void 0 && (n = 'name')))
           return (
-            (vn.errors = [
+            (Qt.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -29504,7 +25914,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'id' && n !== 'name')
             return (
-              (vn.errors = [
+              (Qt.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -29520,7 +25930,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!s.test(n))
               return (
-                (vn.errors = [
+                (Qt.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/format',
@@ -29533,7 +25943,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (vn.errors = [
+              (Qt.errors = [
                 {
                   instancePath: t + '/id',
                   schemaPath: '#/properties/id/type',
@@ -29550,7 +25960,7 @@ var e = (e, t) => () => (
           if (e.name !== void 0) {
             if (typeof e.name != 'string')
               return (
-                (vn.errors = [
+                (Qt.errors = [
                   {
                     instancePath: t + '/name',
                     schemaPath: '#/properties/name/type',
@@ -29566,7 +25976,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (vn.errors = [
+          (Qt.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -29577,15 +25987,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((vn.errors = null), !0);
+      return ((Qt.errors = null), !0);
     }
-    ((vn.evaluated = {
+    ((Qt.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateSourceReferenceRequest = yn));
-    function yn(
+      (e.validateSourceReferenceRequest = $t));
+    function $t(
       e,
       {
         instancePath: t = '',
@@ -29597,7 +26007,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = yn.evaluated;
+        c = $t.evaluated;
       (c.dynamicProps && (c.props = void 0), c.dynamicItems && (c.items = void 0));
       let d = s,
         f = !1,
@@ -29639,16 +26049,16 @@ var e = (e, t) => () => (
           params: { passingSchemas: p },
           message: 'must match exactly one schema in oneOf',
         };
-        return (o === null ? (o = [e]) : o.push(e), s++, (yn.errors = o), !1);
+        return (o === null ? (o = [e]) : o.push(e), s++, ($t.errors = o), !1);
       }
-      return ((yn.errors = o), (c.props = g), s === 0);
+      return (($t.errors = o), (c.props = g), s === 0);
     }
-    ((yn.evaluated = {
+    (($t.evaluated = {
       dynamicProps: !0,
       dynamicItems: !1,
     }),
-      (e.validateSourceReferenceResponse = bn));
-    function bn(
+      (e.validateSourceReferenceResponse = en));
+    function en(
       e,
       {
         instancePath: t = '',
@@ -29660,7 +26070,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = bn.evaluated;
+        c = en.evaluated;
       (c.dynamicProps && (c.props = void 0), c.dynamicItems && (c.items = void 0));
       let l = s,
         u = !1,
@@ -29702,16 +26112,16 @@ var e = (e, t) => () => (
           params: { passingSchemas: d },
           message: 'must match exactly one schema in oneOf',
         };
-        return (o === null ? (o = [e]) : o.push(e), s++, (bn.errors = o), !1);
+        return (o === null ? (o = [e]) : o.push(e), s++, (en.errors = o), !1);
       }
-      return ((bn.errors = o), (c.props = m), s === 0);
+      return ((en.errors = o), (c.props = m), s === 0);
     }
-    ((bn.evaluated = {
+    ((en.evaluated = {
       dynamicProps: !0,
       dynamicItems: !1,
     }),
-      (e.validateSpeaker = xn));
-    function xn(
+      (e.validateSpeaker = tn));
+    function tn(
       e,
       {
         instancePath: t = '',
@@ -29721,24 +26131,24 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = xn.evaluated;
+      let o = tn.evaluated;
       return (
         o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string'
           ? e !== 'app' && e !== 'employee' && e !== 'consultant'
-            ? ((xn.errors = [
+            ? ((tn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/enum',
                   keyword: 'enum',
-                  params: { allowedValues: At.enum },
+                  params: { allowedValues: kt.enum },
                   message: 'must be equal to one of the allowed values',
                 },
               ]),
               !1)
-            : ((xn.errors = null), !0)
-          : ((xn.errors = [
+            : ((tn.errors = null), !0)
+          : ((tn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -29750,12 +26160,12 @@ var e = (e, t) => () => (
             !1)
       );
     }
-    ((xn.evaluated = {
+    ((tn.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateStepView = wn));
-    var Sn = {
+      (e.validateStepView = an));
+    var nn = {
       properties: {
         call_id: {
           type: 'string',
@@ -29784,7 +26194,7 @@ var e = (e, t) => () => (
       required: ['call_id', 'name', 'arguments'],
       title: 'ToolCallView',
     };
-    function Cn(
+    function rn(
       e,
       {
         instancePath: t = '',
@@ -29796,7 +26206,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Cn.evaluated;
+        c = rn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -29810,7 +26220,7 @@ var e = (e, t) => () => (
             (e.arguments === void 0 && (n = 'arguments'))
           )
             return (
-              (Cn.errors = [
+              (rn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -29825,7 +26235,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.call_id != 'string')
               return (
-                (Cn.errors = [
+                (rn.errors = [
                   {
                     instancePath: t + '/call_id',
                     schemaPath: '#/properties/call_id/type',
@@ -29843,7 +26253,7 @@ var e = (e, t) => () => (
               let n = s;
               if (typeof e.name != 'string')
                 return (
-                  (Cn.errors = [
+                  (rn.errors = [
                     {
                       instancePath: t + '/name',
                       schemaPath: '#/properties/name/type',
@@ -29861,7 +26271,7 @@ var e = (e, t) => () => (
                 let n = s;
                 if (typeof e.arguments != 'string')
                   return (
-                    (Cn.errors = [
+                    (rn.errors = [
                       {
                         instancePath: t + '/arguments',
                         schemaPath: '#/properties/arguments/type',
@@ -29915,7 +26325,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (Cn.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (rn.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -29925,7 +26335,7 @@ var e = (e, t) => () => (
                       r = s;
                     if (typeof n != 'string')
                       return (
-                        (Cn.errors = [
+                        (rn.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/type',
@@ -29938,12 +26348,12 @@ var e = (e, t) => () => (
                       );
                     if (n !== 'recorded' && n !== 'not_recorded')
                       return (
-                        (Cn.errors = [
+                        (rn.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/enum',
                             keyword: 'enum',
-                            params: { allowedValues: Sn.properties.status.enum },
+                            params: { allowedValues: nn.properties.status.enum },
                             message: 'must be equal to one of the allowed values',
                           },
                         ]),
@@ -29957,7 +26367,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Cn.errors = [
+            (rn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -29969,9 +26379,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Cn.errors = o), s === 0);
+      return ((rn.errors = o), s === 0);
     }
-    Cn.evaluated = {
+    rn.evaluated = {
       props: {
         call_id: !0,
         name: !0,
@@ -29982,7 +26392,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function wn(
+    function an(
       e,
       {
         instancePath: t = '',
@@ -29994,7 +26404,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = wn.evaluated;
+        c = an.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -30010,7 +26420,7 @@ var e = (e, t) => () => (
             (e.tool_calls === void 0 && (n = 'tool_calls'))
           )
             return (
-              (wn.errors = [
+              (an.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -30026,7 +26436,7 @@ var e = (e, t) => () => (
               r = s;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                (wn.errors = [
+                (an.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/type',
@@ -30040,7 +26450,7 @@ var e = (e, t) => () => (
             if (s === r && typeof n == 'number' && isFinite(n)) {
               if (n > 9007199254740991 || isNaN(n))
                 return (
-                  (wn.errors = [
+                  (an.errors = [
                     {
                       instancePath: t + '/model_step',
                       schemaPath: '#/properties/model_step/maximum',
@@ -30056,7 +26466,7 @@ var e = (e, t) => () => (
                 );
               if (n < 1 || isNaN(n))
                 return (
-                  (wn.errors = [
+                  (an.errors = [
                     {
                       instancePath: t + '/model_step',
                       schemaPath: '#/properties/model_step/minimum',
@@ -30084,7 +26494,7 @@ var e = (e, t) => () => (
                     let e = s;
                     if (typeof n[r] != 'string')
                       return (
-                        (wn.errors = [
+                        (an.errors = [
                           {
                             instancePath: t + '/messages/' + r,
                             schemaPath: '#/properties/messages/items/type',
@@ -30099,7 +26509,7 @@ var e = (e, t) => () => (
                   }
                 } else
                   return (
-                    (wn.errors = [
+                    (an.errors = [
                       {
                         instancePath: t + '/messages',
                         schemaPath: '#/properties/messages/type',
@@ -30124,7 +26534,7 @@ var e = (e, t) => () => (
                       let e = s;
                       if (typeof n[r] != 'string')
                         return (
-                          (wn.errors = [
+                          (an.errors = [
                             {
                               instancePath: t + '/reasoning_summary/' + r,
                               schemaPath: '#/properties/reasoning_summary/items/type',
@@ -30139,7 +26549,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (wn.errors = [
+                      (an.errors = [
                         {
                           instancePath: t + '/reasoning_summary',
                           schemaPath: '#/properties/reasoning_summary/type',
@@ -30197,7 +26607,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (wn.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (an.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -30226,7 +26636,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (wn.errors = [
+                          (an.errors = [
                             {
                               instancePath: t + '/compactions',
                               schemaPath: '#/properties/compactions/type',
@@ -30250,14 +26660,14 @@ var e = (e, t) => () => (
                           for (let r = 0; r < e; r++) {
                             let e = s;
                             if (
-                              (Cn(n[r], {
+                              (rn(n[r], {
                                 instancePath: t + '/tool_calls/' + r,
                                 parentData: n,
                                 parentDataProperty: r,
                                 rootData: i,
                                 dynamicAnchors: a,
                               }) ||
-                                ((o = o === null ? Cn.errors : o.concat(Cn.errors)),
+                                ((o = o === null ? rn.errors : o.concat(rn.errors)),
                                 (s = o.length)),
                               e !== s)
                             )
@@ -30265,7 +26675,7 @@ var e = (e, t) => () => (
                           }
                         } else
                           return (
-                            (wn.errors = [
+                            (an.errors = [
                               {
                                 instancePath: t + '/tool_calls',
                                 schemaPath: '#/properties/tool_calls/type',
@@ -30304,7 +26714,7 @@ var e = (e, t) => () => (
                             }
                           } else
                             return (
-                              (wn.errors = [
+                              (an.errors = [
                                 {
                                   instancePath: t + '/interrupts',
                                   schemaPath: '#/properties/interrupts/type',
@@ -30326,7 +26736,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (wn.errors = [
+            (an.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -30338,9 +26748,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((wn.errors = o), s === 0);
+      return ((an.errors = o), s === 0);
     }
-    ((wn.evaluated = {
+    ((an.evaluated = {
       props: {
         model_step: !0,
         messages: !0,
@@ -30353,9 +26763,9 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateSubmitTurnRequest = En));
-    var Tn = /* @__PURE__ */ RegExp('^[^\\uD800-\\uDFFF]*$', 'u');
-    function En(
+      (e.validateSubmitTurnRequest = sn));
+    var on = /* @__PURE__ */ RegExp('^[^\\uD800-\\uDFFF]*$', 'u');
+    function sn(
       e,
       {
         instancePath: t = '',
@@ -30365,7 +26775,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let l = En.evaluated;
+      let l = sn.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -30377,7 +26787,7 @@ var e = (e, t) => () => (
           (e.input === void 0 && (n = 'input'))
         )
           return (
-            (En.errors = [
+            (sn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -30391,7 +26801,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'turn_id' && n !== 'input')
             return (
-              (En.errors = [
+              (sn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -30407,7 +26817,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (r(n) > 36)
               return (
-                (En.errors = [
+                (sn.errors = [
                   {
                     instancePath: t + '/turn_id',
                     schemaPath: '#/properties/turn_id/maxLength',
@@ -30420,7 +26830,7 @@ var e = (e, t) => () => (
               );
             if (r(n) < 36)
               return (
-                (En.errors = [
+                (sn.errors = [
                   {
                     instancePath: t + '/turn_id',
                     schemaPath: '#/properties/turn_id/minLength',
@@ -30433,7 +26843,7 @@ var e = (e, t) => () => (
               );
             if (!c.test(n))
               return (
-                (En.errors = [
+                (sn.errors = [
                   {
                     instancePath: t + '/turn_id',
                     schemaPath: '#/properties/turn_id/pattern',
@@ -30450,7 +26860,7 @@ var e = (e, t) => () => (
               );
             if (!s.test(n))
               return (
-                (En.errors = [
+                (sn.errors = [
                   {
                     instancePath: t + '/turn_id',
                     schemaPath: '#/properties/turn_id/format',
@@ -30463,7 +26873,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (En.errors = [
+              (sn.errors = [
                 {
                   instancePath: t + '/turn_id',
                   schemaPath: '#/properties/turn_id/type',
@@ -30480,9 +26890,9 @@ var e = (e, t) => () => (
           if (e.input !== void 0) {
             let n = e.input;
             if (typeof n == 'string') {
-              if (!Tn.test(n))
+              if (!on.test(n))
                 return (
-                  (En.errors = [
+                  (sn.errors = [
                     {
                       instancePath: t + '/input',
                       schemaPath: '#/properties/input/pattern',
@@ -30495,7 +26905,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (En.errors = [
+                (sn.errors = [
                   {
                     instancePath: t + '/input',
                     schemaPath: '#/properties/input/type',
@@ -30511,7 +26921,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (En.errors = [
+          (sn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -30522,15 +26932,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((En.errors = null), !0);
+      return ((sn.errors = null), !0);
     }
-    ((En.evaluated = {
+    ((sn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateSupplementaryNoteResponse = Dn));
-    function Dn(
+      (e.validateSupplementaryNoteResponse = cn));
+    function cn(
       e,
       {
         instancePath: t = '',
@@ -30540,7 +26950,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Dn.evaluated;
+      let o = cn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -30549,7 +26959,7 @@ var e = (e, t) => () => (
         let n;
         if ((e.id === void 0 && (n = 'id')) || (e.text === void 0 && (n = 'text')))
           return (
-            (Dn.errors = [
+            (cn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -30563,7 +26973,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'id' && n !== 'text')
             return (
-              (Dn.errors = [
+              (cn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -30579,7 +26989,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!s.test(n))
               return (
-                (Dn.errors = [
+                (cn.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/format',
@@ -30592,7 +27002,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (Dn.errors = [
+              (cn.errors = [
                 {
                   instancePath: t + '/id',
                   schemaPath: '#/properties/id/type',
@@ -30609,7 +27019,7 @@ var e = (e, t) => () => (
           if (e.text !== void 0) {
             if (typeof e.text != 'string')
               return (
-                (Dn.errors = [
+                (cn.errors = [
                   {
                     instancePath: t + '/text',
                     schemaPath: '#/properties/text/type',
@@ -30625,7 +27035,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Dn.errors = [
+          (cn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -30636,15 +27046,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Dn.errors = null), !0);
+      return ((cn.errors = null), !0);
     }
-    ((Dn.evaluated = {
+    ((cn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTaskPlacementRequest = On));
-    function On(
+      (e.validateTaskPlacementRequest = ln));
+    function ln(
       e,
       {
         instancePath: t = '',
@@ -30656,7 +27066,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = On.evaluated;
+        d = ln.evaluated;
       if (
         (d.dynamicProps && (d.props = void 0),
         d.dynamicItems && (d.items = void 0),
@@ -30666,7 +27076,7 @@ var e = (e, t) => () => (
           let n;
           if (e.destination_duty_id === void 0 && (n = 'destination_duty_id'))
             return (
-              (On.errors = [
+              (ln.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -30682,7 +27092,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'destination_duty_id' && n !== 'before_id')
                 return (
-                  (On.errors = [
+                  (ln.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -30778,7 +27188,7 @@ var e = (e, t) => () => (
                     params: {},
                     message: 'must match a schema in anyOf',
                   };
-                  return (l === null ? (l = [e]) : l.push(e), u++, (On.errors = l), !1);
+                  return (l === null ? (l = [e]) : l.push(e), u++, (ln.errors = l), !1);
                 }
                 var p = i === u;
               } else var p = !0;
@@ -30867,7 +27277,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (On.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (ln.errors = l), !1);
                   }
                   var p = i === u;
                 } else var p = !0;
@@ -30876,7 +27286,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (On.errors = [
+            (ln.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -30888,15 +27298,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((On.errors = l), u === 0);
+      return ((ln.errors = l), u === 0);
     }
-    ((On.evaluated = {
+    ((ln.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTaskResponse = kn));
-    function kn(
+      (e.validateTaskResponse = un));
+    function un(
       e,
       {
         instancePath: t = '',
@@ -30908,7 +27318,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = kn.evaluated;
+        l = un.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -30927,7 +27337,7 @@ var e = (e, t) => () => (
             (e.skill_ids === void 0 && (n = 'skill_ids'))
           )
             return (
-              (kn.errors = [
+              (un.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -30952,7 +27362,7 @@ var e = (e, t) => () => (
                 n !== 'skill_ids'
               )
                 return (
-                  (kn.errors = [
+                  (un.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -30971,7 +27381,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (!s.test(n))
                       return (
-                        (kn.errors = [
+                        (un.errors = [
                           {
                             instancePath: t + '/id',
                             schemaPath: '#/properties/id/format',
@@ -30984,7 +27394,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (kn.errors = [
+                      (un.errors = [
                         {
                           instancePath: t + '/id',
                           schemaPath: '#/properties/id/type',
@@ -31052,7 +27462,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), c++, (kn.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), c++, (un.errors = o), !1);
                   }
                   var u = r === c;
                 } else var u = !0;
@@ -31061,7 +27471,7 @@ var e = (e, t) => () => (
                     let n = c;
                     if (typeof e.name != 'string')
                       return (
-                        (kn.errors = [
+                        (un.errors = [
                           {
                             instancePath: t + '/name',
                             schemaPath: '#/properties/name/type',
@@ -31145,7 +27555,7 @@ var e = (e, t) => () => (
                         return (
                           o === null ? (o = [e]) : o.push(e),
                           c++,
-                          (kn.errors = o),
+                          (un.errors = o),
                           !1
                         );
                       }
@@ -31176,7 +27586,7 @@ var e = (e, t) => () => (
                             }
                           } else
                             return (
-                              (kn.errors = [
+                              (un.errors = [
                                 {
                                   instancePath: t + '/outcomes',
                                   schemaPath: '#/properties/outcomes/type',
@@ -31215,7 +27625,7 @@ var e = (e, t) => () => (
                               }
                             } else
                               return (
-                                (kn.errors = [
+                                (un.errors = [
                                   {
                                     instancePath: t + '/requirements',
                                     schemaPath: '#/properties/requirements/type',
@@ -31243,7 +27653,7 @@ var e = (e, t) => () => (
                                     if (typeof e == 'string') {
                                       if (!s.test(e))
                                         return (
-                                          (kn.errors = [
+                                          (un.errors = [
                                             {
                                               instancePath: t + '/knowledge_ids/' + r,
                                               schemaPath:
@@ -31257,7 +27667,7 @@ var e = (e, t) => () => (
                                         );
                                     } else
                                       return (
-                                        (kn.errors = [
+                                        (un.errors = [
                                           {
                                             instancePath: t + '/knowledge_ids/' + r,
                                             schemaPath:
@@ -31274,7 +27684,7 @@ var e = (e, t) => () => (
                                 }
                               } else
                                 return (
-                                  (kn.errors = [
+                                  (un.errors = [
                                     {
                                       instancePath: t + '/knowledge_ids',
                                       schemaPath: '#/properties/knowledge_ids/type',
@@ -31302,7 +27712,7 @@ var e = (e, t) => () => (
                                       if (typeof e == 'string') {
                                         if (!s.test(e))
                                           return (
-                                            (kn.errors = [
+                                            (un.errors = [
                                               {
                                                 instancePath: t + '/skill_ids/' + r,
                                                 schemaPath:
@@ -31316,7 +27726,7 @@ var e = (e, t) => () => (
                                           );
                                       } else
                                         return (
-                                          (kn.errors = [
+                                          (un.errors = [
                                             {
                                               instancePath: t + '/skill_ids/' + r,
                                               schemaPath:
@@ -31333,7 +27743,7 @@ var e = (e, t) => () => (
                                   }
                                 } else
                                   return (
-                                    (kn.errors = [
+                                    (un.errors = [
                                       {
                                         instancePath: t + '/skill_ids',
                                         schemaPath: '#/properties/skill_ids/type',
@@ -31358,7 +27768,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (kn.errors = [
+            (un.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -31370,15 +27780,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((kn.errors = o), c === 0);
+      return ((un.errors = o), c === 0);
     }
-    ((kn.evaluated = {
+    ((un.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTaskTextResponse = An));
-    function An(
+      (e.validateTaskTextResponse = dn));
+    function dn(
       e,
       {
         instancePath: t = '',
@@ -31388,7 +27798,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = An.evaluated;
+      let o = dn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -31397,7 +27807,7 @@ var e = (e, t) => () => (
         let n;
         if ((e.id === void 0 && (n = 'id')) || (e.text === void 0 && (n = 'text')))
           return (
-            (An.errors = [
+            (dn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -31411,7 +27821,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'id' && n !== 'text')
             return (
-              (An.errors = [
+              (dn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -31427,7 +27837,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!s.test(n))
               return (
-                (An.errors = [
+                (dn.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/format',
@@ -31440,7 +27850,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (An.errors = [
+              (dn.errors = [
                 {
                   instancePath: t + '/id',
                   schemaPath: '#/properties/id/type',
@@ -31457,7 +27867,7 @@ var e = (e, t) => () => (
           if (e.text !== void 0) {
             if (typeof e.text != 'string')
               return (
-                (An.errors = [
+                (dn.errors = [
                   {
                     instancePath: t + '/text',
                     schemaPath: '#/properties/text/type',
@@ -31473,7 +27883,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (An.errors = [
+          (dn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -31484,15 +27894,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((An.errors = null), !0);
+      return ((dn.errors = null), !0);
     }
-    ((An.evaluated = {
+    ((dn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTextContent = jn));
-    function jn(
+      (e.validateTextContent = fn));
+    function fn(
       e,
       {
         instancePath: t = '',
@@ -31502,7 +27912,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let s = jn.evaluated;
+      let s = fn.evaluated;
       if (
         (s.dynamicProps && (s.props = void 0),
         s.dynamicItems && (s.items = void 0),
@@ -31511,7 +27921,7 @@ var e = (e, t) => () => (
         let n;
         if (e.text === void 0 && (n = 'text'))
           return (
-            (jn.errors = [
+            (fn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -31525,7 +27935,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'text')
             return (
-              (jn.errors = [
+              (fn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -31541,7 +27951,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!o.test(n))
               return (
-                (jn.errors = [
+                (fn.errors = [
                   {
                     instancePath: t + '/text',
                     schemaPath: '#/properties/text/pattern',
@@ -31554,7 +27964,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (jn.errors = [
+              (fn.errors = [
                 {
                   instancePath: t + '/text',
                   schemaPath: '#/properties/text/type',
@@ -31568,7 +27978,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (jn.errors = [
+          (fn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -31579,15 +27989,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((jn.errors = null), !0);
+      return ((fn.errors = null), !0);
     }
-    ((jn.evaluated = {
+    ((fn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTextDeltaEvent = Mn));
-    function Mn(
+      (e.validateTextDeltaEvent = pn));
+    function pn(
       e,
       {
         instancePath: t = '',
@@ -31599,7 +28009,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Mn.evaluated;
+        c = pn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -31612,7 +28022,7 @@ var e = (e, t) => () => (
             (e.data === void 0 && (n = 'data'))
           )
             return (
-              (Mn.errors = [
+              (pn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -31628,7 +28038,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'event' && n !== 'data')
                 return (
-                  (Mn.errors = [
+                  (pn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -31645,7 +28055,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (Mn.errors = [
+                    (pn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/type',
@@ -31658,7 +28068,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'text_delta')
                   return (
-                    (Mn.errors = [
+                    (pn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/const',
@@ -31674,14 +28084,14 @@ var e = (e, t) => () => (
               if (l) {
                 if (e.data !== void 0) {
                   let n = s;
-                  Nt(e.data, {
+                  Mt(e.data, {
                     instancePath: t + '/data',
                     parentData: e,
                     parentDataProperty: 'data',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? Nt.errors : o.concat(Nt.errors)), (s = o.length));
+                    ((o = o === null ? Mt.errors : o.concat(Mt.errors)), (s = o.length));
                   var l = n === s;
                 } else var l = !0;
               }
@@ -31689,7 +28099,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Mn.errors = [
+            (pn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -31701,15 +28111,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Mn.errors = o), s === 0);
+      return ((pn.errors = o), s === 0);
     }
-    ((Mn.evaluated = {
+    ((pn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateToolCallData = Nn));
-    function Nn(
+      (e.validateToolCallData = mn));
+    function mn(
       e,
       {
         instancePath: t = '',
@@ -31719,7 +28129,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Nn.evaluated;
+      let o = mn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -31733,7 +28143,7 @@ var e = (e, t) => () => (
           (e.arguments === void 0 && (n = 'arguments'))
         )
           return (
-            (Nn.errors = [
+            (mn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -31747,7 +28157,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'model_step' && n !== 'call_id' && n !== 'name' && n !== 'arguments')
             return (
-              (Nn.errors = [
+              (mn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -31762,7 +28172,7 @@ var e = (e, t) => () => (
           let n = e.model_step;
           if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
             return (
-              (Nn.errors = [
+              (mn.errors = [
                 {
                   instancePath: t + '/model_step',
                   schemaPath: '#/properties/model_step/type',
@@ -31776,7 +28186,7 @@ var e = (e, t) => () => (
           if (typeof n == 'number' && isFinite(n)) {
             if (n > 9007199254740991 || isNaN(n))
               return (
-                (Nn.errors = [
+                (mn.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/maximum',
@@ -31792,7 +28202,7 @@ var e = (e, t) => () => (
               );
             if (n < 1 || isNaN(n))
               return (
-                (Nn.errors = [
+                (mn.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/minimum',
@@ -31813,7 +28223,7 @@ var e = (e, t) => () => (
           if (e.call_id !== void 0) {
             if (typeof e.call_id != 'string')
               return (
-                (Nn.errors = [
+                (mn.errors = [
                   {
                     instancePath: t + '/call_id',
                     schemaPath: '#/properties/call_id/type',
@@ -31830,7 +28240,7 @@ var e = (e, t) => () => (
             if (e.name !== void 0) {
               if (typeof e.name != 'string')
                 return (
-                  (Nn.errors = [
+                  (mn.errors = [
                     {
                       instancePath: t + '/name',
                       schemaPath: '#/properties/name/type',
@@ -31847,7 +28257,7 @@ var e = (e, t) => () => (
               if (e.arguments !== void 0) {
                 if (typeof e.arguments != 'string')
                   return (
-                    (Nn.errors = [
+                    (mn.errors = [
                       {
                         instancePath: t + '/arguments',
                         schemaPath: '#/properties/arguments/type',
@@ -31865,7 +28275,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Nn.errors = [
+          (mn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -31876,15 +28286,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Nn.errors = null), !0);
+      return ((mn.errors = null), !0);
     }
-    ((Nn.evaluated = {
+    ((mn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateToolCallEvent = Pn));
-    function Pn(
+      (e.validateToolCallEvent = hn));
+    function hn(
       e,
       {
         instancePath: t = '',
@@ -31896,7 +28306,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Pn.evaluated;
+        c = hn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -31909,7 +28319,7 @@ var e = (e, t) => () => (
             (e.data === void 0 && (n = 'data'))
           )
             return (
-              (Pn.errors = [
+              (hn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -31925,7 +28335,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'event' && n !== 'data')
                 return (
-                  (Pn.errors = [
+                  (hn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -31942,7 +28352,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (Pn.errors = [
+                    (hn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/type',
@@ -31955,7 +28365,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'tool_call')
                   return (
-                    (Pn.errors = [
+                    (hn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/const',
@@ -31971,14 +28381,14 @@ var e = (e, t) => () => (
               if (l) {
                 if (e.data !== void 0) {
                   let n = s;
-                  Nn(e.data, {
+                  mn(e.data, {
                     instancePath: t + '/data',
                     parentData: e,
                     parentDataProperty: 'data',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? Nn.errors : o.concat(Nn.errors)), (s = o.length));
+                    ((o = o === null ? mn.errors : o.concat(mn.errors)), (s = o.length));
                   var l = n === s;
                 } else var l = !0;
               }
@@ -31986,7 +28396,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Pn.errors = [
+            (hn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -31998,15 +28408,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Pn.errors = o), s === 0);
+      return ((hn.errors = o), s === 0);
     }
-    ((Pn.evaluated = {
+    ((hn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateToolCallView = Fn));
-    function Fn(
+      (e.validateToolCallView = gn));
+    function gn(
       e,
       {
         instancePath: t = '',
@@ -32018,7 +28428,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Fn.evaluated;
+        c = gn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -32032,7 +28442,7 @@ var e = (e, t) => () => (
             (e.arguments === void 0 && (n = 'arguments'))
           )
             return (
-              (Fn.errors = [
+              (gn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -32047,7 +28457,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.call_id != 'string')
               return (
-                (Fn.errors = [
+                (gn.errors = [
                   {
                     instancePath: t + '/call_id',
                     schemaPath: '#/properties/call_id/type',
@@ -32065,7 +28475,7 @@ var e = (e, t) => () => (
               let n = s;
               if (typeof e.name != 'string')
                 return (
-                  (Fn.errors = [
+                  (gn.errors = [
                     {
                       instancePath: t + '/name',
                       schemaPath: '#/properties/name/type',
@@ -32083,7 +28493,7 @@ var e = (e, t) => () => (
                 let n = s;
                 if (typeof e.arguments != 'string')
                   return (
-                    (Fn.errors = [
+                    (gn.errors = [
                       {
                         instancePath: t + '/arguments',
                         schemaPath: '#/properties/arguments/type',
@@ -32137,7 +28547,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (Fn.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (gn.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -32147,7 +28557,7 @@ var e = (e, t) => () => (
                       r = s;
                     if (typeof n != 'string')
                       return (
-                        (Fn.errors = [
+                        (gn.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/type',
@@ -32160,12 +28570,12 @@ var e = (e, t) => () => (
                       );
                     if (n !== 'recorded' && n !== 'not_recorded')
                       return (
-                        (Fn.errors = [
+                        (gn.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/enum',
                             keyword: 'enum',
-                            params: { allowedValues: Sn.properties.status.enum },
+                            params: { allowedValues: nn.properties.status.enum },
                             message: 'must be equal to one of the allowed values',
                           },
                         ]),
@@ -32179,7 +28589,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Fn.errors = [
+            (gn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -32191,9 +28601,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Fn.errors = o), s === 0);
+      return ((gn.errors = o), s === 0);
     }
-    ((Fn.evaluated = {
+    ((gn.evaluated = {
       props: {
         call_id: !0,
         name: !0,
@@ -32204,8 +28614,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTranscriptMessage = In));
-    function In(
+      (e.validateTranscriptMessage = _n));
+    function _n(
       e,
       {
         instancePath: t = '',
@@ -32217,7 +28627,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = In.evaluated;
+        l = _n.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -32234,7 +28644,7 @@ var e = (e, t) => () => (
             (e.reply_to_message_id === void 0 && (n = 'reply_to_message_id'))
           )
             return (
-              (In.errors = [
+              (_n.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -32252,7 +28662,7 @@ var e = (e, t) => () => (
               if (typeof n == 'string') {
                 if (!s.test(n))
                   return (
-                    (In.errors = [
+                    (_n.errors = [
                       {
                         instancePath: t + '/message_id',
                         schemaPath: '#/properties/message_id/format',
@@ -32265,7 +28675,7 @@ var e = (e, t) => () => (
                   );
               } else
                 return (
-                  (In.errors = [
+                  (_n.errors = [
                     {
                       instancePath: t + '/message_id',
                       schemaPath: '#/properties/message_id/type',
@@ -32287,7 +28697,7 @@ var e = (e, t) => () => (
                 if (typeof n == 'string') {
                   if (!s.test(n))
                     return (
-                      (In.errors = [
+                      (_n.errors = [
                         {
                           instancePath: t + '/turn_id',
                           schemaPath: '#/properties/turn_id/format',
@@ -32300,7 +28710,7 @@ var e = (e, t) => () => (
                     );
                 } else
                   return (
-                    (In.errors = [
+                    (_n.errors = [
                       {
                         instancePath: t + '/turn_id',
                         schemaPath: '#/properties/turn_id/type',
@@ -32317,27 +28727,27 @@ var e = (e, t) => () => (
             if (u) {
               if (e.speaker !== void 0) {
                 let n = c;
-                jt(e.speaker, {
+                At(e.speaker, {
                   instancePath: t + '/speaker',
                   parentData: e,
                   parentDataProperty: 'speaker',
                   rootData: i,
                   dynamicAnchors: a,
                 }) ||
-                  ((o = o === null ? jt.errors : o.concat(jt.errors)), (c = o.length));
+                  ((o = o === null ? At.errors : o.concat(At.errors)), (c = o.length));
                 var u = n === c;
               } else var u = !0;
               if (u) {
                 if (e.kind !== void 0) {
                   let n = c;
-                  kt(e.kind, {
+                  Ot(e.kind, {
                     instancePath: t + '/kind',
                     parentData: e,
                     parentDataProperty: 'kind',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? kt.errors : o.concat(kt.errors)), (c = o.length));
+                    ((o = o === null ? Ot.errors : o.concat(Ot.errors)), (c = o.length));
                   var u = n === c;
                 } else var u = !0;
                 if (u) {
@@ -32345,7 +28755,7 @@ var e = (e, t) => () => (
                     let n = c;
                     if (typeof e.text != 'string')
                       return (
-                        (In.errors = [
+                        (_n.errors = [
                           {
                             instancePath: t + '/text',
                             schemaPath: '#/properties/text/type',
@@ -32416,7 +28826,7 @@ var e = (e, t) => () => (
                         return (
                           o === null ? (o = [e]) : o.push(e),
                           c++,
-                          (In.errors = o),
+                          (_n.errors = o),
                           !1
                         );
                       }
@@ -32429,7 +28839,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (In.errors = [
+            (_n.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -32441,9 +28851,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((In.errors = o), c === 0);
+      return ((_n.errors = o), c === 0);
     }
-    ((In.evaluated = {
+    ((_n.evaluated = {
       props: {
         message_id: !0,
         turn_id: !0,
@@ -32455,8 +28865,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTurnEvent = zn));
-    var Ln = {
+      (e.validateTurnEvent = bn));
+    var vn = {
       properties: {
         workspace_id: {
           format: 'uuid',
@@ -32663,7 +29073,7 @@ var e = (e, t) => () => (
                         instancePath: t + '/status',
                         schemaPath: '#/properties/status/enum',
                         keyword: 'enum',
-                        params: { allowedValues: Ln.properties.status.enum },
+                        params: { allowedValues: vn.properties.status.enum },
                         message: 'must be equal to one of the allowed values',
                       },
                     ]),
@@ -33009,7 +29419,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Rn(
+    function yn(
       e,
       {
         instancePath: t = '',
@@ -33021,7 +29431,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Rn.evaluated;
+        c = yn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -33034,7 +29444,7 @@ var e = (e, t) => () => (
             (e.data === void 0 && (n = 'data'))
           )
             return (
-              (Rn.errors = [
+              (yn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -33050,7 +29460,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'event' && n !== 'data')
                 return (
-                  (Rn.errors = [
+                  (yn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -33067,7 +29477,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (Rn.errors = [
+                    (yn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/type',
@@ -33080,7 +29490,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'status')
                   return (
-                    (Rn.errors = [
+                    (yn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/const',
@@ -33111,7 +29521,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Rn.errors = [
+            (yn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -33123,14 +29533,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Rn.errors = o), s === 0);
+      return ((yn.errors = o), s === 0);
     }
-    Rn.evaluated = {
+    yn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function zn(
+    function bn(
       e,
       {
         instancePath: t = '',
@@ -33142,68 +29552,68 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = zn.evaluated;
+        c = bn.evaluated;
       (c.dynamicProps && (c.props = void 0), c.dynamicItems && (c.items = void 0));
       let l = s,
         u = !1,
         d = null,
         f = s;
-      Rn(e, {
+      yn(e, {
         instancePath: t,
         parentData: n,
         parentDataProperty: r,
         rootData: i,
         dynamicAnchors: a,
-      }) || ((o = o === null ? Rn.errors : o.concat(Rn.errors)), (s = o.length));
+      }) || ((o = o === null ? yn.errors : o.concat(yn.errors)), (s = o.length));
       var p = f === s;
       if (p) {
         ((u = !0), (d = 0));
         var m = !0;
       }
       let h = s;
-      Mn(e, {
+      pn(e, {
         instancePath: t,
         parentData: n,
         parentDataProperty: r,
         rootData: i,
         dynamicAnchors: a,
-      }) || ((o = o === null ? Mn.errors : o.concat(Mn.errors)), (s = o.length));
+      }) || ((o = o === null ? pn.errors : o.concat(pn.errors)), (s = o.length));
       var p = h === s;
       if (p && u) ((u = !1), (d = [d, 1]));
       else {
         p && ((u = !0), (d = 1), m !== !0 && (m = !0));
         let c = s;
-        Qt(e, {
+        Gt(e, {
           instancePath: t,
           parentData: n,
           parentDataProperty: r,
           rootData: i,
           dynamicAnchors: a,
-        }) || ((o = o === null ? Qt.errors : o.concat(Qt.errors)), (s = o.length));
+        }) || ((o = o === null ? Gt.errors : o.concat(Gt.errors)), (s = o.length));
         var p = c === s;
         if (p && u) ((u = !1), (d = [d, 2]));
         else {
           p && ((u = !0), (d = 2), m !== !0 && (m = !0));
           let c = s;
-          Pn(e, {
+          hn(e, {
             instancePath: t,
             parentData: n,
             parentDataProperty: r,
             rootData: i,
             dynamicAnchors: a,
-          }) || ((o = o === null ? Pn.errors : o.concat(Pn.errors)), (s = o.length));
+          }) || ((o = o === null ? hn.errors : o.concat(hn.errors)), (s = o.length));
           var p = c === s;
           if (p && u) ((u = !1), (d = [d, 3]));
           else {
             p && ((u = !0), (d = 3), m !== !0 && (m = !0));
             let c = s;
-            gn(e, {
+            Xt(e, {
               instancePath: t,
               parentData: n,
               parentDataProperty: r,
               rootData: i,
               dynamicAnchors: a,
-            }) || ((o = o === null ? gn.errors : o.concat(gn.errors)), (s = o.length));
+            }) || ((o = o === null ? Xt.errors : o.concat(Xt.errors)), (s = o.length));
             var p = c === s;
             if (p && u) ((u = !1), (d = [d, 4]));
             else {
@@ -33233,16 +29643,16 @@ var e = (e, t) => () => (
           params: { passingSchemas: d },
           message: 'must match exactly one schema in oneOf',
         };
-        return (o === null ? (o = [e]) : o.push(e), s++, (zn.errors = o), !1);
+        return (o === null ? (o = [e]) : o.push(e), s++, (bn.errors = o), !1);
       }
-      return ((zn.errors = o), (c.props = m), s === 0);
+      return ((bn.errors = o), (c.props = m), s === 0);
     }
-    ((zn.evaluated = {
+    ((bn.evaluated = {
       dynamicProps: !0,
       dynamicItems: !1,
     }),
-      (e.validateTurnStatusEvent = Bn));
-    function Bn(
+      (e.validateTurnStatusEvent = xn));
+    function xn(
       e,
       {
         instancePath: t = '',
@@ -33254,7 +29664,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Bn.evaluated;
+        c = xn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -33267,7 +29677,7 @@ var e = (e, t) => () => (
             (e.data === void 0 && (n = 'data'))
           )
             return (
-              (Bn.errors = [
+              (xn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -33283,7 +29693,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'event' && n !== 'data')
                 return (
-                  (Bn.errors = [
+                  (xn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -33300,7 +29710,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (Bn.errors = [
+                    (xn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/type',
@@ -33313,7 +29723,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'status')
                   return (
-                    (Bn.errors = [
+                    (xn.errors = [
                       {
                         instancePath: t + '/event',
                         schemaPath: '#/properties/event/const',
@@ -33344,7 +29754,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Bn.errors = [
+            (xn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -33356,9 +29766,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Bn.errors = o), s === 0);
+      return ((xn.errors = o), s === 0);
     }
-    ((Bn.evaluated = {
+    ((xn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
@@ -33505,7 +29915,7 @@ var e = (e, t) => () => (
                         instancePath: t + '/status',
                         schemaPath: '#/properties/status/enum',
                         keyword: 'enum',
-                        params: { allowedValues: Ln.properties.status.enum },
+                        params: { allowedValues: vn.properties.status.enum },
                         message: 'must be equal to one of the allowed values',
                       },
                     ]),
@@ -33851,8 +30261,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUnlinkKnowledgeChange = Vn));
-    function Vn(
+      (e.validateUnlinkKnowledgeChange = Sn));
+    function Sn(
       e,
       {
         instancePath: t = '',
@@ -33862,7 +30272,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let l = Vn.evaluated;
+      let l = Sn.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -33871,7 +30281,7 @@ var e = (e, t) => () => (
         let n;
         if ((e.action === void 0 && (n = 'action')) || (e.id === void 0 && (n = 'id')))
           return (
-            (Vn.errors = [
+            (Sn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -33885,7 +30295,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'action' && n !== 'id')
             return (
-              (Vn.errors = [
+              (Sn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -33900,7 +30310,7 @@ var e = (e, t) => () => (
           let n = e.action;
           if (typeof n != 'string')
             return (
-              (Vn.errors = [
+              (Sn.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/type',
@@ -33913,7 +30323,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'unlink_knowledge')
             return (
-              (Vn.errors = [
+              (Sn.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/const',
@@ -33932,7 +30342,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (r(n) > 36)
                 return (
-                  (Vn.errors = [
+                  (Sn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/maxLength',
@@ -33945,7 +30355,7 @@ var e = (e, t) => () => (
                 );
               if (r(n) < 36)
                 return (
-                  (Vn.errors = [
+                  (Sn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/minLength',
@@ -33958,7 +30368,7 @@ var e = (e, t) => () => (
                 );
               if (!c.test(n))
                 return (
-                  (Vn.errors = [
+                  (Sn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/pattern',
@@ -33975,7 +30385,7 @@ var e = (e, t) => () => (
                 );
               if (!s.test(n))
                 return (
-                  (Vn.errors = [
+                  (Sn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/format',
@@ -33988,7 +30398,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (Vn.errors = [
+                (Sn.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/type',
@@ -34004,7 +30414,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Vn.errors = [
+          (Sn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -34015,15 +30425,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Vn.errors = null), !0);
+      return ((Sn.errors = null), !0);
     }
-    ((Vn.evaluated = {
+    ((Sn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUnlinkSkillChange = Hn));
-    function Hn(
+      (e.validateUnlinkSkillChange = Cn));
+    function Cn(
       e,
       {
         instancePath: t = '',
@@ -34033,7 +30443,7 @@ var e = (e, t) => () => (
         dynamicAnchors: o = {},
       } = {},
     ) {
-      let l = Hn.evaluated;
+      let l = Cn.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -34042,7 +30452,7 @@ var e = (e, t) => () => (
         let n;
         if ((e.action === void 0 && (n = 'action')) || (e.id === void 0 && (n = 'id')))
           return (
-            (Hn.errors = [
+            (Cn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -34056,7 +30466,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'action' && n !== 'id')
             return (
-              (Hn.errors = [
+              (Cn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -34071,7 +30481,7 @@ var e = (e, t) => () => (
           let n = e.action;
           if (typeof n != 'string')
             return (
-              (Hn.errors = [
+              (Cn.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/type',
@@ -34084,7 +30494,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'unlink_skill')
             return (
-              (Hn.errors = [
+              (Cn.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/const',
@@ -34103,7 +30513,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (r(n) > 36)
                 return (
-                  (Hn.errors = [
+                  (Cn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/maxLength',
@@ -34116,7 +30526,7 @@ var e = (e, t) => () => (
                 );
               if (r(n) < 36)
                 return (
-                  (Hn.errors = [
+                  (Cn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/minLength',
@@ -34129,7 +30539,7 @@ var e = (e, t) => () => (
                 );
               if (!c.test(n))
                 return (
-                  (Hn.errors = [
+                  (Cn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/pattern',
@@ -34146,7 +30556,7 @@ var e = (e, t) => () => (
                 );
               if (!s.test(n))
                 return (
-                  (Hn.errors = [
+                  (Cn.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/format',
@@ -34159,7 +30569,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (Hn.errors = [
+                (Cn.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/type',
@@ -34175,7 +30585,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Hn.errors = [
+          (Cn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -34186,15 +30596,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Hn.errors = null), !0);
+      return ((Cn.errors = null), !0);
     }
-    ((Hn.evaluated = {
+    ((Cn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateAttitudeRequest = Un));
-    function Un(
+      (e.validateUpdateAttitudeRequest = wn));
+    function wn(
       e,
       {
         instancePath: t = '',
@@ -34206,7 +30616,7 @@ var e = (e, t) => () => (
     ) {
       let u = null,
         d = 0,
-        f = Un.evaluated;
+        f = wn.evaluated;
       (f.dynamicProps && (f.props = void 0), f.dynamicItems && (f.items = void 0));
       let p = d,
         m = !1,
@@ -34282,14 +30692,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (u === null ? (u = [e]) : u.push(e), d++, (Un.errors = u), !1);
+        return (u === null ? (u = [e]) : u.push(e), d++, (wn.errors = u), !1);
       }
       if (d === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Un.errors = [
+              (wn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -34312,7 +30722,7 @@ var e = (e, t) => () => (
                 n !== 'placement'
               )
                 return (
-                  (Un.errors = [
+                  (wn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -34329,7 +30739,7 @@ var e = (e, t) => () => (
                   r = d;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Un.errors = [
+                    (wn.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -34343,7 +30753,7 @@ var e = (e, t) => () => (
                 if (d === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Un.errors = [
+                      (wn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -34359,7 +30769,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Un.errors = [
+                      (wn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -34452,7 +30862,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (u === null ? (u = [e]) : u.push(e), d++, (Un.errors = u), !1);
+                    return (u === null ? (u = [e]) : u.push(e), d++, (wn.errors = u), !1);
                   }
                   var x = a === d;
                 } else var x = !0;
@@ -34477,7 +30887,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (!a.test(n))
                             return (
-                              (Un.errors = [
+                              (wn.errors = [
                                 {
                                   instancePath: t + '/name',
                                   schemaPath: '#/properties/name/pattern',
@@ -34494,7 +30904,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (Un.errors = [
+                            (wn.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/type',
@@ -34539,8 +30949,8 @@ var e = (e, t) => () => (
                             (u === null ? (u = [e]) : u.push(e), d++);
                           }
                         }
-                        var C = s === d;
-                        a ||= C;
+                        var ee = s === d;
+                        a ||= ee;
                         let c = d;
                         if (n !== null) {
                           let e = {
@@ -34552,8 +30962,8 @@ var e = (e, t) => () => (
                           };
                           (u === null ? (u = [e]) : u.push(e), d++);
                         }
-                        var C = c === d;
-                        if (((a ||= C), a))
+                        var ee = c === d;
+                        if (((a ||= ee), a))
                           ((d = i), u !== null && (i ? (u.length = i) : (u = null)));
                         else {
                           let e = {
@@ -34566,7 +30976,7 @@ var e = (e, t) => () => (
                           return (
                             u === null ? (u = [e]) : u.push(e),
                             d++,
-                            (Un.errors = u),
+                            (wn.errors = u),
                             !1
                           );
                         }
@@ -34575,14 +30985,14 @@ var e = (e, t) => () => (
                       if (x) {
                         if (e.placement !== void 0) {
                           let n = d;
-                          J(e.placement, {
+                          Y(e.placement, {
                             instancePath: t + '/placement',
                             parentData: e,
                             parentDataProperty: 'placement',
                             rootData: c,
                             dynamicAnchors: l,
                           }) ||
-                            ((u = u === null ? J.errors : u.concat(J.errors)),
+                            ((u = u === null ? Y.errors : u.concat(Y.errors)),
                             (d = u.length));
                           var x = n === d;
                         } else var x = !0;
@@ -34595,7 +31005,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Un.errors = [
+            (wn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -34607,15 +31017,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Un.errors = u), d === 0);
+      return ((wn.errors = u), d === 0);
     }
-    ((Un.evaluated = {
+    ((wn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateDutyRequest = Wn));
-    function Wn(
+      (e.validateUpdateDutyRequest = Tn));
+    function Tn(
       e,
       {
         instancePath: t = '',
@@ -34627,7 +31037,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Wn.evaluated;
+        d = Tn.evaluated;
       (d.dynamicProps && (d.props = void 0), d.dynamicItems && (d.items = void 0));
       let f = u,
         p = !1,
@@ -34703,14 +31113,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (l === null ? (l = [e]) : l.push(e), u++, (Wn.errors = l), !1);
+        return (l === null ? (l = [e]) : l.push(e), u++, (Tn.errors = l), !1);
       }
       if (u === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Wn.errors = [
+              (Tn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -34733,7 +31143,7 @@ var e = (e, t) => () => (
                 n !== 'placement'
               )
                 return (
-                  (Wn.errors = [
+                  (Tn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -34750,7 +31160,7 @@ var e = (e, t) => () => (
                   r = u;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Wn.errors = [
+                    (Tn.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -34764,7 +31174,7 @@ var e = (e, t) => () => (
                 if (u === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Wn.errors = [
+                      (Tn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -34780,7 +31190,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Wn.errors = [
+                      (Tn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -34873,7 +31283,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Wn.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (Tn.errors = l), !1);
                   }
                   var b = a === u;
                 } else var b = !0;
@@ -34898,7 +31308,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (!a.test(n))
                             return (
-                              (Wn.errors = [
+                              (Tn.errors = [
                                 {
                                   instancePath: t + '/name',
                                   schemaPath: '#/properties/name/pattern',
@@ -34915,7 +31325,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (Wn.errors = [
+                            (Tn.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/type',
@@ -35000,7 +31410,7 @@ var e = (e, t) => () => (
                           return (
                             l === null ? (l = [e]) : l.push(e),
                             u++,
-                            (Wn.errors = l),
+                            (Tn.errors = l),
                             !1
                           );
                         }
@@ -35009,14 +31419,14 @@ var e = (e, t) => () => (
                       if (b) {
                         if (e.placement !== void 0) {
                           let n = u;
-                          J(e.placement, {
+                          Y(e.placement, {
                             instancePath: t + '/placement',
                             parentData: e,
                             parentDataProperty: 'placement',
                             rootData: s,
                             dynamicAnchors: c,
                           }) ||
-                            ((l = l === null ? J.errors : l.concat(J.errors)),
+                            ((l = l === null ? Y.errors : l.concat(Y.errors)),
                             (u = l.length));
                           var b = n === u;
                         } else var b = !0;
@@ -35029,7 +31439,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Wn.errors = [
+            (Tn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -35041,15 +31451,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Wn.errors = l), u === 0);
+      return ((Tn.errors = l), u === 0);
     }
-    ((Wn.evaluated = {
+    ((Tn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateJobDescriptionRequest = Gn));
-    function Gn(
+      (e.validateUpdateJobDescriptionRequest = En));
+    function En(
       e,
       {
         instancePath: t = '',
@@ -35061,7 +31471,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Gn.evaluated;
+        d = En.evaluated;
       (d.dynamicProps && (d.props = void 0), d.dynamicItems && (d.items = void 0));
       let f = u,
         p = !1,
@@ -35137,14 +31547,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (l === null ? (l = [e]) : l.push(e), u++, (Gn.errors = l), !1);
+        return (l === null ? (l = [e]) : l.push(e), u++, (En.errors = l), !1);
       }
       if (u === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Gn.errors = [
+              (En.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -35167,7 +31577,7 @@ var e = (e, t) => () => (
                 n !== 'citations'
               )
                 return (
-                  (Gn.errors = [
+                  (En.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -35184,7 +31594,7 @@ var e = (e, t) => () => (
                   r = u;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Gn.errors = [
+                    (En.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -35198,7 +31608,7 @@ var e = (e, t) => () => (
                 if (u === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Gn.errors = [
+                      (En.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -35214,7 +31624,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Gn.errors = [
+                      (En.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -35307,7 +31717,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Gn.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (En.errors = l), !1);
                   }
                   var b = a === u;
                 } else var b = !0;
@@ -35368,7 +31778,7 @@ var e = (e, t) => () => (
                       return (
                         l === null ? (l = [e]) : l.push(e),
                         u++,
-                        (Gn.errors = l),
+                        (En.errors = l),
                         !1
                       );
                     }
@@ -35405,8 +31815,8 @@ var e = (e, t) => () => (
                           (l === null ? (l = [e]) : l.push(e), u++);
                         }
                       }
-                      var C = s === u;
-                      a ||= C;
+                      var ee = s === u;
+                      a ||= ee;
                       let c = u;
                       if (n !== null) {
                         let e = {
@@ -35418,8 +31828,8 @@ var e = (e, t) => () => (
                         };
                         (l === null ? (l = [e]) : l.push(e), u++);
                       }
-                      var C = c === u;
-                      if (((a ||= C), a))
+                      var ee = c === u;
+                      if (((a ||= ee), a))
                         ((u = i), l !== null && (i ? (l.length = i) : (l = null)));
                       else {
                         let e = {
@@ -35432,7 +31842,7 @@ var e = (e, t) => () => (
                         return (
                           l === null ? (l = [e]) : l.push(e),
                           u++,
-                          (Gn.errors = l),
+                          (En.errors = l),
                           !1
                         );
                       }
@@ -35485,8 +31895,8 @@ var e = (e, t) => () => (
                             (l === null ? (l = [e]) : l.push(e), u++);
                           }
                         }
-                        var w = o === u;
-                        a ||= w;
+                        var C = o === u;
+                        a ||= C;
                         let s = u;
                         if (n !== null) {
                           let e = {
@@ -35499,8 +31909,8 @@ var e = (e, t) => () => (
                           };
                           (l === null ? (l = [e]) : l.push(e), u++);
                         }
-                        var w = s === u;
-                        if (((a ||= w), a))
+                        var C = s === u;
+                        if (((a ||= C), a))
                           ((u = i), l !== null && (i ? (l.length = i) : (l = null)));
                         else {
                           let e = {
@@ -35513,7 +31923,7 @@ var e = (e, t) => () => (
                           return (
                             l === null ? (l = [e]) : l.push(e),
                             u++,
-                            (Gn.errors = l),
+                            (En.errors = l),
                             !1
                           );
                         }
@@ -35542,7 +31952,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Gn.errors = [
+            (En.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -35554,15 +31964,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Gn.errors = l), u === 0);
+      return ((En.errors = l), u === 0);
     }
-    ((Gn.evaluated = {
+    ((En.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateKnowledgeRequest = Kn));
-    function Kn(
+      (e.validateUpdateKnowledgeRequest = Dn));
+    function Dn(
       e,
       {
         instancePath: t = '',
@@ -35574,7 +31984,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Kn.evaluated;
+        d = Dn.evaluated;
       (d.dynamicProps && (d.props = void 0), d.dynamicItems && (d.items = void 0));
       let f = u,
         p = !1,
@@ -35634,14 +32044,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (l === null ? (l = [e]) : l.push(e), u++, (Kn.errors = l), !1);
+        return (l === null ? (l = [e]) : l.push(e), u++, (Dn.errors = l), !1);
       }
       if (u === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Kn.errors = [
+              (Dn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -35663,7 +32073,7 @@ var e = (e, t) => () => (
                 n !== 'placement'
               )
                 return (
-                  (Kn.errors = [
+                  (Dn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -35680,7 +32090,7 @@ var e = (e, t) => () => (
                   r = u;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Kn.errors = [
+                    (Dn.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -35694,7 +32104,7 @@ var e = (e, t) => () => (
                 if (u === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Kn.errors = [
+                      (Dn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -35710,7 +32120,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Kn.errors = [
+                      (Dn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -35803,7 +32213,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Kn.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (Dn.errors = l), !1);
                   }
                   var y = a === u;
                 } else var y = !0;
@@ -35828,7 +32238,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (!a.test(n))
                             return (
-                              (Kn.errors = [
+                              (Dn.errors = [
                                 {
                                   instancePath: t + '/name',
                                   schemaPath: '#/properties/name/pattern',
@@ -35845,7 +32255,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (Kn.errors = [
+                            (Dn.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/type',
@@ -35862,14 +32272,14 @@ var e = (e, t) => () => (
                     if (y) {
                       if (e.placement !== void 0) {
                         let n = u;
-                        J(e.placement, {
+                        Y(e.placement, {
                           instancePath: t + '/placement',
                           parentData: e,
                           parentDataProperty: 'placement',
                           rootData: s,
                           dynamicAnchors: c,
                         }) ||
-                          ((l = l === null ? J.errors : l.concat(J.errors)),
+                          ((l = l === null ? Y.errors : l.concat(Y.errors)),
                           (u = l.length));
                         var y = n === u;
                       } else var y = !0;
@@ -35881,7 +32291,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Kn.errors = [
+            (Dn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -35893,15 +32303,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Kn.errors = l), u === 0);
+      return ((Dn.errors = l), u === 0);
     }
-    ((Kn.evaluated = {
+    ((Dn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateOutcomeChange = qn));
-    function qn(
+      (e.validateUpdateOutcomeChange = On));
+    function On(
       e,
       {
         instancePath: t = '',
@@ -35911,7 +32321,7 @@ var e = (e, t) => () => (
         dynamicAnchors: l = {},
       } = {},
     ) {
-      let u = qn.evaluated;
+      let u = On.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -35924,7 +32334,7 @@ var e = (e, t) => () => (
           (e.text === void 0 && (n = 'text'))
         )
           return (
-            (qn.errors = [
+            (On.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -35938,7 +32348,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'action' && n !== 'id' && n !== 'text')
             return (
-              (qn.errors = [
+              (On.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -35953,7 +32363,7 @@ var e = (e, t) => () => (
           let n = e.action;
           if (typeof n != 'string')
             return (
-              (qn.errors = [
+              (On.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/type',
@@ -35966,7 +32376,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'update_outcome')
             return (
-              (qn.errors = [
+              (On.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/const',
@@ -35985,7 +32395,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (r(n) > 36)
                 return (
-                  (qn.errors = [
+                  (On.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/maxLength',
@@ -35998,7 +32408,7 @@ var e = (e, t) => () => (
                 );
               if (r(n) < 36)
                 return (
-                  (qn.errors = [
+                  (On.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/minLength',
@@ -36011,7 +32421,7 @@ var e = (e, t) => () => (
                 );
               if (!c.test(n))
                 return (
-                  (qn.errors = [
+                  (On.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/pattern',
@@ -36028,7 +32438,7 @@ var e = (e, t) => () => (
                 );
               if (!s.test(n))
                 return (
-                  (qn.errors = [
+                  (On.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/format',
@@ -36041,7 +32451,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (qn.errors = [
+                (On.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/type',
@@ -36060,7 +32470,7 @@ var e = (e, t) => () => (
               if (typeof n == 'string') {
                 if (r(n) < 1)
                   return (
-                    (qn.errors = [
+                    (On.errors = [
                       {
                         instancePath: t + '/text',
                         schemaPath: '#/properties/text/minLength',
@@ -36073,7 +32483,7 @@ var e = (e, t) => () => (
                   );
                 if (!i.test(n))
                   return (
-                    (qn.errors = [
+                    (On.errors = [
                       {
                         instancePath: t + '/text',
                         schemaPath: '#/properties/text/pattern',
@@ -36090,7 +32500,7 @@ var e = (e, t) => () => (
                   );
               } else
                 return (
-                  (qn.errors = [
+                  (On.errors = [
                     {
                       instancePath: t + '/text',
                       schemaPath: '#/properties/text/type',
@@ -36107,7 +32517,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (qn.errors = [
+          (On.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -36118,15 +32528,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((qn.errors = null), !0);
+      return ((On.errors = null), !0);
     }
-    ((qn.evaluated = {
+    ((On.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateRequirementChange = Jn));
-    function Jn(
+      (e.validateUpdateRequirementChange = Q));
+    function Q(
       e,
       {
         instancePath: t = '',
@@ -36136,7 +32546,7 @@ var e = (e, t) => () => (
         dynamicAnchors: l = {},
       } = {},
     ) {
-      let u = Jn.evaluated;
+      let u = Q.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -36149,7 +32559,7 @@ var e = (e, t) => () => (
           (e.text === void 0 && (n = 'text'))
         )
           return (
-            (Jn.errors = [
+            (Q.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -36163,7 +32573,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'action' && n !== 'id' && n !== 'text')
             return (
-              (Jn.errors = [
+              (Q.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -36178,7 +32588,7 @@ var e = (e, t) => () => (
           let n = e.action;
           if (typeof n != 'string')
             return (
-              (Jn.errors = [
+              (Q.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/type',
@@ -36191,7 +32601,7 @@ var e = (e, t) => () => (
             );
           if (n !== 'update_requirement')
             return (
-              (Jn.errors = [
+              (Q.errors = [
                 {
                   instancePath: t + '/action',
                   schemaPath: '#/properties/action/const',
@@ -36210,7 +32620,7 @@ var e = (e, t) => () => (
             if (typeof n == 'string') {
               if (r(n) > 36)
                 return (
-                  (Jn.errors = [
+                  (Q.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/maxLength',
@@ -36223,7 +32633,7 @@ var e = (e, t) => () => (
                 );
               if (r(n) < 36)
                 return (
-                  (Jn.errors = [
+                  (Q.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/minLength',
@@ -36236,7 +32646,7 @@ var e = (e, t) => () => (
                 );
               if (!c.test(n))
                 return (
-                  (Jn.errors = [
+                  (Q.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/pattern',
@@ -36253,7 +32663,7 @@ var e = (e, t) => () => (
                 );
               if (!s.test(n))
                 return (
-                  (Jn.errors = [
+                  (Q.errors = [
                     {
                       instancePath: t + '/id',
                       schemaPath: '#/properties/id/format',
@@ -36266,7 +32676,7 @@ var e = (e, t) => () => (
                 );
             } else
               return (
-                (Jn.errors = [
+                (Q.errors = [
                   {
                     instancePath: t + '/id',
                     schemaPath: '#/properties/id/type',
@@ -36285,7 +32695,7 @@ var e = (e, t) => () => (
               if (typeof n == 'string') {
                 if (r(n) < 1)
                   return (
-                    (Jn.errors = [
+                    (Q.errors = [
                       {
                         instancePath: t + '/text',
                         schemaPath: '#/properties/text/minLength',
@@ -36298,7 +32708,7 @@ var e = (e, t) => () => (
                   );
                 if (!i.test(n))
                   return (
-                    (Jn.errors = [
+                    (Q.errors = [
                       {
                         instancePath: t + '/text',
                         schemaPath: '#/properties/text/pattern',
@@ -36315,7 +32725,7 @@ var e = (e, t) => () => (
                   );
               } else
                 return (
-                  (Jn.errors = [
+                  (Q.errors = [
                     {
                       instancePath: t + '/text',
                       schemaPath: '#/properties/text/type',
@@ -36332,7 +32742,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Jn.errors = [
+          (Q.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -36343,15 +32753,15 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Jn.errors = null), !0);
+      return ((Q.errors = null), !0);
     }
-    ((Jn.evaluated = {
+    ((Q.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateSkillRequest = Yn));
-    function Yn(
+      (e.validateUpdateSkillRequest = kn));
+    function kn(
       e,
       {
         instancePath: t = '',
@@ -36363,7 +32773,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Yn.evaluated;
+        d = kn.evaluated;
       (d.dynamicProps && (d.props = void 0), d.dynamicItems && (d.items = void 0));
       let f = u,
         p = !1,
@@ -36423,14 +32833,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (l === null ? (l = [e]) : l.push(e), u++, (Yn.errors = l), !1);
+        return (l === null ? (l = [e]) : l.push(e), u++, (kn.errors = l), !1);
       }
       if (u === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Yn.errors = [
+              (kn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -36452,7 +32862,7 @@ var e = (e, t) => () => (
                 n !== 'placement'
               )
                 return (
-                  (Yn.errors = [
+                  (kn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -36469,7 +32879,7 @@ var e = (e, t) => () => (
                   r = u;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Yn.errors = [
+                    (kn.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -36483,7 +32893,7 @@ var e = (e, t) => () => (
                 if (u === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Yn.errors = [
+                      (kn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -36499,7 +32909,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Yn.errors = [
+                      (kn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -36592,7 +33002,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Yn.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (kn.errors = l), !1);
                   }
                   var y = a === u;
                 } else var y = !0;
@@ -36617,7 +33027,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (!a.test(n))
                             return (
-                              (Yn.errors = [
+                              (kn.errors = [
                                 {
                                   instancePath: t + '/name',
                                   schemaPath: '#/properties/name/pattern',
@@ -36634,7 +33044,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (Yn.errors = [
+                            (kn.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/type',
@@ -36651,14 +33061,14 @@ var e = (e, t) => () => (
                     if (y) {
                       if (e.placement !== void 0) {
                         let n = u;
-                        J(e.placement, {
+                        Y(e.placement, {
                           instancePath: t + '/placement',
                           parentData: e,
                           parentDataProperty: 'placement',
                           rootData: s,
                           dynamicAnchors: c,
                         }) ||
-                          ((l = l === null ? J.errors : l.concat(J.errors)),
+                          ((l = l === null ? Y.errors : l.concat(Y.errors)),
                           (u = l.length));
                         var y = n === u;
                       } else var y = !0;
@@ -36670,7 +33080,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Yn.errors = [
+            (kn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -36682,15 +33092,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Yn.errors = l), u === 0);
+      return ((kn.errors = l), u === 0);
     }
-    ((Yn.evaluated = {
+    ((kn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateSupplementaryNoteRequest = Xn));
-    function Xn(
+      (e.validateUpdateSupplementaryNoteRequest = An));
+    function An(
       e,
       {
         instancePath: t = '',
@@ -36702,7 +33112,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = Xn.evaluated;
+        u = An.evaluated;
       (u.dynamicProps && (u.props = void 0), u.dynamicItems && (u.items = void 0));
       let d = l,
         f = !1,
@@ -36762,14 +33172,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (c === null ? (c = [e]) : c.push(e), l++, (Xn.errors = c), !1);
+        return (c === null ? (c = [e]) : c.push(e), l++, (An.errors = c), !1);
       }
       if (l === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Xn.errors = [
+              (An.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -36791,7 +33201,7 @@ var e = (e, t) => () => (
                 n !== 'placement'
               )
                 return (
-                  (Xn.errors = [
+                  (An.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -36808,7 +33218,7 @@ var e = (e, t) => () => (
                   r = l;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Xn.errors = [
+                    (An.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -36822,7 +33232,7 @@ var e = (e, t) => () => (
                 if (l === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Xn.errors = [
+                      (An.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -36838,7 +33248,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Xn.errors = [
+                      (An.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -36931,7 +33341,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (Xn.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (An.errors = c), !1);
                   }
                   var v = a === l;
                 } else var v = !0;
@@ -36956,7 +33366,7 @@ var e = (e, t) => () => (
                         if (typeof n == 'string') {
                           if (r(n) < 1)
                             return (
-                              (Xn.errors = [
+                              (An.errors = [
                                 {
                                   instancePath: t + '/text',
                                   schemaPath: '#/properties/text/minLength',
@@ -36969,7 +33379,7 @@ var e = (e, t) => () => (
                             );
                           if (!i.test(n))
                             return (
-                              (Xn.errors = [
+                              (An.errors = [
                                 {
                                   instancePath: t + '/text',
                                   schemaPath: '#/properties/text/pattern',
@@ -36986,7 +33396,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (Xn.errors = [
+                            (An.errors = [
                               {
                                 instancePath: t + '/text',
                                 schemaPath: '#/properties/text/type',
@@ -37003,14 +33413,14 @@ var e = (e, t) => () => (
                     if (v) {
                       if (e.placement !== void 0) {
                         let n = l;
-                        J(e.placement, {
+                        Y(e.placement, {
                           instancePath: t + '/placement',
                           parentData: e,
                           parentDataProperty: 'placement',
                           rootData: o,
                           dynamicAnchors: s,
                         }) ||
-                          ((c = c === null ? J.errors : c.concat(J.errors)),
+                          ((c = c === null ? Y.errors : c.concat(Y.errors)),
                           (l = c.length));
                         var v = n === l;
                       } else var v = !0;
@@ -37022,7 +33432,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Xn.errors = [
+            (An.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -37034,15 +33444,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Xn.errors = c), l === 0);
+      return ((An.errors = c), l === 0);
     }
-    ((Xn.evaluated = {
+    ((An.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUpdateTaskRequest = Zn));
-    function Zn(
+      (e.validateUpdateTaskRequest = jn));
+    function jn(
       e,
       {
         instancePath: t = '',
@@ -37054,7 +33464,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Zn.evaluated;
+        d = jn.evaluated;
       (d.dynamicProps && (d.props = void 0), d.dynamicItems && (d.items = void 0));
       let f = u,
         p = !1,
@@ -37150,7 +33560,7 @@ var e = (e, t) => () => (
         var b = {};
         b.changes = !0;
       }
-      let C = u;
+      let ee = u;
       if (e && typeof e == 'object' && !Array.isArray(e)) {
         let n;
         if (e.citations === void 0 && (n = 'citations')) {
@@ -37189,7 +33599,7 @@ var e = (e, t) => () => (
           }
         }
       }
-      var h = C === u;
+      var h = ee === u;
       if (((p ||= h), h && b !== !0 && ((b ||= {}), (b.citations = !0)), p))
         ((u = f), l !== null && (f ? (l.length = f) : (l = null)));
       else {
@@ -37200,14 +33610,14 @@ var e = (e, t) => () => (
           params: {},
           message: 'must match a schema in anyOf',
         };
-        return (l === null ? (l = [e]) : l.push(e), u++, (Zn.errors = l), !1);
+        return (l === null ? (l = [e]) : l.push(e), u++, (jn.errors = l), !1);
       }
       if (u === 0) {
         if (e && typeof e == 'object' && !Array.isArray(e)) {
           let n;
           if (e.expected_version === void 0 && (n = 'expected_version'))
             return (
-              (Zn.errors = [
+              (jn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -37231,7 +33641,7 @@ var e = (e, t) => () => (
                 n !== 'changes'
               )
                 return (
-                  (Zn.errors = [
+                  (jn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -37248,7 +33658,7 @@ var e = (e, t) => () => (
                   r = u;
                 if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                   return (
-                    (Zn.errors = [
+                    (jn.errors = [
                       {
                         instancePath: t + '/expected_version',
                         schemaPath: '#/properties/expected_version/type',
@@ -37262,7 +33672,7 @@ var e = (e, t) => () => (
                 if (u === r && typeof n == 'number' && isFinite(n)) {
                   if (n > 9007199254740991 || isNaN(n))
                     return (
-                      (Zn.errors = [
+                      (jn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/maximum',
@@ -37278,7 +33688,7 @@ var e = (e, t) => () => (
                     );
                   if (n < 1 || isNaN(n))
                     return (
-                      (Zn.errors = [
+                      (jn.errors = [
                         {
                           instancePath: t + '/expected_version',
                           schemaPath: '#/properties/expected_version/minimum',
@@ -37293,9 +33703,9 @@ var e = (e, t) => () => (
                       !1
                     );
                 }
-                var w = r === u;
-              } else var w = !0;
-              if (w) {
+                var C = r === u;
+              } else var C = !0;
+              if (C) {
                 if (e.correlation_id !== void 0) {
                   let n = e.correlation_id,
                     a = u,
@@ -37347,8 +33757,8 @@ var e = (e, t) => () => (
                       (l === null ? (l = [e]) : l.push(e), u++);
                     }
                   }
-                  var ee = c === u;
-                  s ||= ee;
+                  var te = c === u;
+                  s ||= te;
                   let d = u;
                   if (n !== null) {
                     let e = {
@@ -37360,8 +33770,8 @@ var e = (e, t) => () => (
                     };
                     (l === null ? (l = [e]) : l.push(e), u++);
                   }
-                  var ee = d === u;
-                  if (((s ||= ee), s))
+                  var te = d === u;
+                  if (((s ||= te), s))
                     ((u = o), l !== null && (o ? (l.length = o) : (l = null)));
                   else {
                     let e = {
@@ -37371,11 +33781,11 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Zn.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (jn.errors = l), !1);
                   }
-                  var w = a === u;
-                } else var w = !0;
-                if (w) {
+                  var C = a === u;
+                } else var C = !0;
+                if (C) {
                   if (e.name !== void 0) {
                     let n = e.name,
                       r = u;
@@ -37383,7 +33793,7 @@ var e = (e, t) => () => (
                       if (typeof n == 'string') {
                         if (!a.test(n))
                           return (
-                            (Zn.errors = [
+                            (jn.errors = [
                               {
                                 instancePath: t + '/name',
                                 schemaPath: '#/properties/name/pattern',
@@ -37400,7 +33810,7 @@ var e = (e, t) => () => (
                           );
                       } else
                         return (
-                          (Zn.errors = [
+                          (jn.errors = [
                             {
                               instancePath: t + '/name',
                               schemaPath: '#/properties/name/type',
@@ -37412,9 +33822,9 @@ var e = (e, t) => () => (
                           !1
                         );
                     }
-                    var w = r === u;
-                  } else var w = !0;
-                  if (w) {
+                    var C = r === u;
+                  } else var C = !0;
+                  if (C) {
                     if (e.competency_level !== void 0) {
                       let n = e.competency_level,
                         r = u,
@@ -37458,8 +33868,8 @@ var e = (e, t) => () => (
                           (l === null ? (l = [e]) : l.push(e), u++);
                         }
                       }
-                      var te = o === u;
-                      a ||= te;
+                      var ne = o === u;
+                      a ||= ne;
                       let s = u;
                       if (n !== null) {
                         let e = {
@@ -37471,8 +33881,8 @@ var e = (e, t) => () => (
                         };
                         (l === null ? (l = [e]) : l.push(e), u++);
                       }
-                      var te = s === u;
-                      if (((a ||= te), a))
+                      var ne = s === u;
+                      if (((a ||= ne), a))
                         ((u = i), l !== null && (i ? (l.length = i) : (l = null)));
                       else {
                         let e = {
@@ -37485,27 +33895,27 @@ var e = (e, t) => () => (
                         return (
                           l === null ? (l = [e]) : l.push(e),
                           u++,
-                          (Zn.errors = l),
+                          (jn.errors = l),
                           !1
                         );
                       }
-                      var w = r === u;
-                    } else var w = !0;
-                    if (w) {
+                      var C = r === u;
+                    } else var C = !0;
+                    if (C) {
                       if (e.placement !== void 0) {
                         let n = u;
-                        On(e.placement, {
+                        ln(e.placement, {
                           instancePath: t + '/placement',
                           parentData: e,
                           parentDataProperty: 'placement',
                           rootData: s,
                           dynamicAnchors: c,
                         }) ||
-                          ((l = l === null ? On.errors : l.concat(On.errors)),
+                          ((l = l === null ? ln.errors : l.concat(ln.errors)),
                           (u = l.length));
-                        var w = n === u;
-                      } else var w = !0;
-                      if (w) {
+                        var C = n === u;
+                      } else var C = !0;
+                      if (C) {
                         if (e.citations !== void 0) {
                           let n = u;
                           g(e.citations, {
@@ -37517,9 +33927,9 @@ var e = (e, t) => () => (
                           }) ||
                             ((l = l === null ? g.errors : l.concat(g.errors)),
                             (u = l.length));
-                          var w = n === u;
-                        } else var w = !0;
-                        if (w) {
+                          var C = n === u;
+                        } else var C = !0;
+                        if (C) {
                           if (e.changes !== void 0) {
                             let n = e.changes,
                               r = u;
@@ -37542,10 +33952,10 @@ var e = (e, t) => () => (
                                   }) ||
                                     ((l = l === null ? x.errors : l.concat(x.errors)),
                                     (u = l.length));
-                                  var T = f === u;
-                                  if (T) {
+                                  var w = f === u;
+                                  if (w) {
                                     ((o = !0), (d = 0));
-                                    var E = !0;
+                                    var T = !0;
                                   }
                                   let p = u;
                                   S(e, {
@@ -37557,10 +33967,10 @@ var e = (e, t) => () => (
                                   }) ||
                                     ((l = l === null ? S.errors : l.concat(S.errors)),
                                     (u = l.length));
-                                  var T = p === u;
-                                  if (T && o) ((o = !1), (d = [d, 1]));
+                                  var w = p === u;
+                                  if (w && o) ((o = !1), (d = [d, 1]));
                                   else {
-                                    T && ((o = !0), (d = 1), E !== !0 && (E = !0));
+                                    w && ((o = !0), (d = 1), T !== !0 && (T = !0));
                                     let i = u;
                                     mt(e, {
                                       instancePath: t + '/changes/' + r,
@@ -37571,10 +33981,10 @@ var e = (e, t) => () => (
                                     }) ||
                                       ((l = l === null ? mt.errors : l.concat(mt.errors)),
                                       (u = l.length));
-                                    var T = i === u;
-                                    if (T && o) ((o = !1), (d = [d, 2]));
+                                    var w = i === u;
+                                    if (w && o) ((o = !1), (d = [d, 2]));
                                     else {
-                                      T && ((o = !0), (d = 2), E !== !0 && (E = !0));
+                                      w && ((o = !0), (d = 2), T !== !0 && (T = !0));
                                       let i = u;
                                       ht(e, {
                                         instancePath: t + '/changes/' + r,
@@ -37586,10 +33996,10 @@ var e = (e, t) => () => (
                                         ((l =
                                           l === null ? ht.errors : l.concat(ht.errors)),
                                         (u = l.length));
-                                      var T = i === u;
-                                      if (T && o) ((o = !1), (d = [d, 3]));
+                                      var w = i === u;
+                                      if (w && o) ((o = !1), (d = [d, 3]));
                                       else {
-                                        T && ((o = !0), (d = 3), E !== !0 && (E = !0));
+                                        w && ((o = !0), (d = 3), T !== !0 && (T = !0));
                                         let i = u;
                                         Ie(e, {
                                           instancePath: t + '/changes/' + r,
@@ -37601,10 +34011,10 @@ var e = (e, t) => () => (
                                           ((l =
                                             l === null ? Ie.errors : l.concat(Ie.errors)),
                                           (u = l.length));
-                                        var T = i === u;
-                                        if (T && o) ((o = !1), (d = [d, 4]));
+                                        var w = i === u;
+                                        if (w && o) ((o = !1), (d = [d, 4]));
                                         else {
-                                          T && ((o = !0), (d = 4), E !== !0 && (E = !0));
+                                          w && ((o = !0), (d = 4), T !== !0 && (T = !0));
                                           let i = u;
                                           Le(e, {
                                             instancePath: t + '/changes/' + r,
@@ -37618,13 +34028,13 @@ var e = (e, t) => () => (
                                                 ? Le.errors
                                                 : l.concat(Le.errors)),
                                             (u = l.length));
-                                          var T = i === u;
-                                          if (T && o) ((o = !1), (d = [d, 5]));
+                                          var w = i === u;
+                                          if (w && o) ((o = !1), (d = [d, 5]));
                                           else {
-                                            T &&
-                                              ((o = !0), (d = 5), E !== !0 && (E = !0));
+                                            w &&
+                                              ((o = !0), (d = 5), T !== !0 && (T = !0));
                                             let i = u;
-                                            qn(e, {
+                                            On(e, {
                                               instancePath: t + '/changes/' + r,
                                               parentData: n,
                                               parentDataProperty: r,
@@ -37633,14 +34043,14 @@ var e = (e, t) => () => (
                                             }) ||
                                               ((l =
                                                 l === null
-                                                  ? qn.errors
-                                                  : l.concat(qn.errors)),
+                                                  ? On.errors
+                                                  : l.concat(On.errors)),
                                               (u = l.length));
-                                            var T = i === u;
-                                            if (T && o) ((o = !1), (d = [d, 6]));
+                                            var w = i === u;
+                                            if (w && o) ((o = !1), (d = [d, 6]));
                                             else {
-                                              T &&
-                                                ((o = !0), (d = 6), E !== !0 && (E = !0));
+                                              w &&
+                                                ((o = !0), (d = 6), T !== !0 && (T = !0));
                                               let i = u;
                                               Be(e, {
                                                 instancePath: t + '/changes/' + r,
@@ -37654,15 +34064,15 @@ var e = (e, t) => () => (
                                                     ? Be.errors
                                                     : l.concat(Be.errors)),
                                                 (u = l.length));
-                                              var T = i === u;
-                                              if (T && o) ((o = !1), (d = [d, 7]));
+                                              var w = i === u;
+                                              if (w && o) ((o = !1), (d = [d, 7]));
                                               else {
-                                                T &&
+                                                w &&
                                                   ((o = !0),
                                                   (d = 7),
-                                                  E !== !0 && (E = !0));
+                                                  T !== !0 && (T = !0));
                                                 let i = u;
-                                                Ft(e, {
+                                                Pt(e, {
                                                   instancePath: t + '/changes/' + r,
                                                   parentData: n,
                                                   parentDataProperty: r,
@@ -37671,18 +34081,18 @@ var e = (e, t) => () => (
                                                 }) ||
                                                   ((l =
                                                     l === null
-                                                      ? Ft.errors
-                                                      : l.concat(Ft.errors)),
+                                                      ? Pt.errors
+                                                      : l.concat(Pt.errors)),
                                                   (u = l.length));
-                                                var T = i === u;
-                                                if (T && o) ((o = !1), (d = [d, 8]));
+                                                var w = i === u;
+                                                if (w && o) ((o = !1), (d = [d, 8]));
                                                 else {
-                                                  T &&
+                                                  w &&
                                                     ((o = !0),
                                                     (d = 8),
-                                                    E !== !0 && (E = !0));
+                                                    T !== !0 && (T = !0));
                                                   let i = u;
-                                                  Jn(e, {
+                                                  Q(e, {
                                                     instancePath: t + '/changes/' + r,
                                                     parentData: n,
                                                     parentDataProperty: r,
@@ -37691,16 +34101,16 @@ var e = (e, t) => () => (
                                                   }) ||
                                                     ((l =
                                                       l === null
-                                                        ? Jn.errors
-                                                        : l.concat(Jn.errors)),
+                                                        ? Q.errors
+                                                        : l.concat(Q.errors)),
                                                     (u = l.length));
-                                                  var T = i === u;
-                                                  if (T && o) ((o = !1), (d = [d, 9]));
+                                                  var w = i === u;
+                                                  if (w && o) ((o = !1), (d = [d, 9]));
                                                   else {
-                                                    T &&
+                                                    w &&
                                                       ((o = !0),
                                                       (d = 9),
-                                                      E !== !0 && (E = !0));
+                                                      T !== !0 && (T = !0));
                                                     let i = u;
                                                     Ve(e, {
                                                       instancePath: t + '/changes/' + r,
@@ -37714,15 +34124,15 @@ var e = (e, t) => () => (
                                                           ? Ve.errors
                                                           : l.concat(Ve.errors)),
                                                       (u = l.length));
-                                                    var T = i === u;
-                                                    if (T && o) ((o = !1), (d = [d, 10]));
+                                                    var w = i === u;
+                                                    if (w && o) ((o = !1), (d = [d, 10]));
                                                     else {
-                                                      T &&
+                                                      w &&
                                                         ((o = !0),
                                                         (d = 10),
-                                                        E !== !0 && (E = !0));
+                                                        T !== !0 && (T = !0));
                                                       let i = u;
-                                                      It(e, {
+                                                      Ft(e, {
                                                         instancePath: t + '/changes/' + r,
                                                         parentData: n,
                                                         parentDataProperty: r,
@@ -37731,19 +34141,19 @@ var e = (e, t) => () => (
                                                       }) ||
                                                         ((l =
                                                           l === null
-                                                            ? It.errors
-                                                            : l.concat(It.errors)),
+                                                            ? Ft.errors
+                                                            : l.concat(Ft.errors)),
                                                         (u = l.length));
-                                                      var T = i === u;
-                                                      if (T && o)
+                                                      var w = i === u;
+                                                      if (w && o)
                                                         ((o = !1), (d = [d, 11]));
                                                       else {
-                                                        T &&
+                                                        w &&
                                                           ((o = !0),
                                                           (d = 11),
-                                                          E !== !0 && (E = !0));
+                                                          T !== !0 && (T = !0));
                                                         let i = u;
-                                                        Vn(e, {
+                                                        Sn(e, {
                                                           instancePath:
                                                             t + '/changes/' + r,
                                                           parentData: n,
@@ -37753,19 +34163,19 @@ var e = (e, t) => () => (
                                                         }) ||
                                                           ((l =
                                                             l === null
-                                                              ? Vn.errors
-                                                              : l.concat(Vn.errors)),
+                                                              ? Sn.errors
+                                                              : l.concat(Sn.errors)),
                                                           (u = l.length));
-                                                        var T = i === u;
-                                                        if (T && o)
+                                                        var w = i === u;
+                                                        if (w && o)
                                                           ((o = !1), (d = [d, 12]));
                                                         else {
-                                                          T &&
+                                                          w &&
                                                             ((o = !0),
                                                             (d = 12),
-                                                            E !== !0 && (E = !0));
+                                                            T !== !0 && (T = !0));
                                                           let i = u;
-                                                          Hn(e, {
+                                                          Cn(e, {
                                                             instancePath:
                                                               t + '/changes/' + r,
                                                             parentData: n,
@@ -37775,19 +34185,19 @@ var e = (e, t) => () => (
                                                           }) ||
                                                             ((l =
                                                               l === null
-                                                                ? Hn.errors
-                                                                : l.concat(Hn.errors)),
+                                                                ? Cn.errors
+                                                                : l.concat(Cn.errors)),
                                                             (u = l.length));
-                                                          var T = i === u;
-                                                          if (T && o)
+                                                          var w = i === u;
+                                                          if (w && o)
                                                             ((o = !1), (d = [d, 13]));
                                                           else {
-                                                            T &&
+                                                            w &&
                                                               ((o = !0),
                                                               (d = 13),
-                                                              E !== !0 && (E = !0));
+                                                              T !== !0 && (T = !0));
                                                             let i = u;
-                                                            Pt(e, {
+                                                            Nt(e, {
                                                               instancePath:
                                                                 t + '/changes/' + r,
                                                               parentData: n,
@@ -37797,19 +34207,19 @@ var e = (e, t) => () => (
                                                             }) ||
                                                               ((l =
                                                                 l === null
-                                                                  ? Pt.errors
-                                                                  : l.concat(Pt.errors)),
+                                                                  ? Nt.errors
+                                                                  : l.concat(Nt.errors)),
                                                               (u = l.length));
-                                                            var T = i === u;
-                                                            if (T && o)
+                                                            var w = i === u;
+                                                            if (w && o)
                                                               ((o = !1), (d = [d, 14]));
                                                             else {
-                                                              T &&
+                                                              w &&
                                                                 ((o = !0),
                                                                 (d = 14),
-                                                                E !== !0 && (E = !0));
+                                                                T !== !0 && (T = !0));
                                                               let i = u;
-                                                              Lt(e, {
+                                                              It(e, {
                                                                 instancePath:
                                                                   t + '/changes/' + r,
                                                                 parentData: n,
@@ -37819,19 +34229,19 @@ var e = (e, t) => () => (
                                                               }) ||
                                                                 ((l =
                                                                   l === null
-                                                                    ? Lt.errors
+                                                                    ? It.errors
                                                                     : l.concat(
-                                                                        Lt.errors,
+                                                                        It.errors,
                                                                       )),
                                                                 (u = l.length));
-                                                              var T = i === u;
-                                                              T && o
+                                                              var w = i === u;
+                                                              w && o
                                                                 ? ((o = !1),
                                                                   (d = [d, 15]))
-                                                                : T &&
+                                                                : w &&
                                                                   ((o = !0),
                                                                   (d = 15),
-                                                                  E !== !0 && (E = !0));
+                                                                  T !== !0 && (T = !0));
                                                             }
                                                           }
                                                         }
@@ -37860,7 +34270,7 @@ var e = (e, t) => () => (
                                     return (
                                       l === null ? (l = [e]) : l.push(e),
                                       u++,
-                                      (Zn.errors = l),
+                                      (jn.errors = l),
                                       !1
                                     );
                                   }
@@ -37868,7 +34278,7 @@ var e = (e, t) => () => (
                                 }
                               } else
                                 return (
-                                  (Zn.errors = [
+                                  (jn.errors = [
                                     {
                                       instancePath: t + '/changes',
                                       schemaPath: '#/properties/changes/type',
@@ -37880,8 +34290,8 @@ var e = (e, t) => () => (
                                   !1
                                 );
                             }
-                            var w = r === u;
-                          } else var w = !0;
+                            var C = r === u;
+                          } else var C = !0;
                         }
                       }
                     }
@@ -37892,7 +34302,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Zn.errors = [
+            (jn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -37904,15 +34314,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Zn.errors = l), u === 0);
+      return ((jn.errors = l), u === 0);
     }
-    ((Zn.evaluated = {
+    ((jn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateUsageView = Qn));
-    function Qn(
+      (e.validateUsageView = Mn));
+    function Mn(
       e,
       {
         instancePath: t = '',
@@ -37922,7 +34332,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Qn.evaluated;
+      let o = Mn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -37935,7 +34345,7 @@ var e = (e, t) => () => (
           (e.total_tokens === void 0 && (n = 'total_tokens'))
         )
           return (
-            (Qn.errors = [
+            (Mn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -37950,7 +34360,7 @@ var e = (e, t) => () => (
           let n = e.input_tokens;
           if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
             return (
-              (Qn.errors = [
+              (Mn.errors = [
                 {
                   instancePath: t + '/input_tokens',
                   schemaPath: '#/properties/input_tokens/type',
@@ -37964,7 +34374,7 @@ var e = (e, t) => () => (
           if (typeof n == 'number' && isFinite(n)) {
             if (n > 9007199254740991 || isNaN(n))
               return (
-                (Qn.errors = [
+                (Mn.errors = [
                   {
                     instancePath: t + '/input_tokens',
                     schemaPath: '#/properties/input_tokens/maximum',
@@ -37980,7 +34390,7 @@ var e = (e, t) => () => (
               );
             if (n < 0 || isNaN(n))
               return (
-                (Qn.errors = [
+                (Mn.errors = [
                   {
                     instancePath: t + '/input_tokens',
                     schemaPath: '#/properties/input_tokens/minimum',
@@ -38002,7 +34412,7 @@ var e = (e, t) => () => (
             let n = e.output_tokens;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                (Qn.errors = [
+                (Mn.errors = [
                   {
                     instancePath: t + '/output_tokens',
                     schemaPath: '#/properties/output_tokens/type',
@@ -38016,7 +34426,7 @@ var e = (e, t) => () => (
             if (typeof n == 'number' && isFinite(n)) {
               if (n > 9007199254740991 || isNaN(n))
                 return (
-                  (Qn.errors = [
+                  (Mn.errors = [
                     {
                       instancePath: t + '/output_tokens',
                       schemaPath: '#/properties/output_tokens/maximum',
@@ -38032,7 +34442,7 @@ var e = (e, t) => () => (
                 );
               if (n < 0 || isNaN(n))
                 return (
-                  (Qn.errors = [
+                  (Mn.errors = [
                     {
                       instancePath: t + '/output_tokens',
                       schemaPath: '#/properties/output_tokens/minimum',
@@ -38054,7 +34464,7 @@ var e = (e, t) => () => (
               let n = e.total_tokens;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  (Qn.errors = [
+                  (Mn.errors = [
                     {
                       instancePath: t + '/total_tokens',
                       schemaPath: '#/properties/total_tokens/type',
@@ -38068,7 +34478,7 @@ var e = (e, t) => () => (
               if (typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    (Qn.errors = [
+                    (Mn.errors = [
                       {
                         instancePath: t + '/total_tokens',
                         schemaPath: '#/properties/total_tokens/maximum',
@@ -38084,7 +34494,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 0 || isNaN(n))
                   return (
-                    (Qn.errors = [
+                    (Mn.errors = [
                       {
                         instancePath: t + '/total_tokens',
                         schemaPath: '#/properties/total_tokens/minimum',
@@ -38105,7 +34515,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (Qn.errors = [
+          (Mn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -38116,9 +34526,9 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((Qn.errors = null), !0);
+      return ((Mn.errors = null), !0);
     }
-    ((Qn.evaluated = {
+    ((Mn.evaluated = {
       props: {
         input_tokens: !0,
         output_tokens: !0,
@@ -38127,8 +34537,8 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateValidationIssue = $n));
-    function $n(
+      (e.validateValidationIssue = Nn));
+    function Nn(
       e,
       {
         instancePath: t = '',
@@ -38140,7 +34550,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = $n.evaluated;
+        c = Nn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -38150,7 +34560,7 @@ var e = (e, t) => () => (
           let n;
           if ((e.loc === void 0 && (n = 'loc')) || (e.code === void 0 && (n = 'code')))
             return (
-              ($n.errors = [
+              (Nn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -38166,7 +34576,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'loc' && n !== 'code')
                 return (
-                  ($n.errors = [
+                  (Nn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -38254,7 +34664,7 @@ var e = (e, t) => () => (
                         return (
                           o === null ? (o = [e]) : o.push(e),
                           s++,
-                          ($n.errors = o),
+                          (Nn.errors = o),
                           !1
                         );
                       }
@@ -38262,7 +34672,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      ($n.errors = [
+                      (Nn.errors = [
                         {
                           instancePath: t + '/loc',
                           schemaPath: '#/properties/loc/type',
@@ -38281,7 +34691,7 @@ var e = (e, t) => () => (
                   let n = s;
                   if (typeof e.code != 'string')
                     return (
-                      ($n.errors = [
+                      (Nn.errors = [
                         {
                           instancePath: t + '/code',
                           schemaPath: '#/properties/code/type',
@@ -38299,7 +34709,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            ($n.errors = [
+            (Nn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -38311,19 +34721,19 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return (($n.errors = o), s === 0);
+      return ((Nn.errors = o), s === 0);
     }
-    (($n.evaluated = {
+    ((Nn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateWorkspaceConflictDetail = nr));
-    var er = {
+      (e.validateWorkspaceConflictDetail = In));
+    var Pn = {
       type: 'string',
       enum: ['lock_timeout', 'deadlock'],
     };
-    function tr(
+    function Fn(
       e,
       {
         instancePath: t = '',
@@ -38333,24 +34743,24 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = tr.evaluated;
+      let o = Fn.evaluated;
       return (
         o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string'
           ? e !== 'lock_timeout' && e !== 'deadlock'
-            ? ((tr.errors = [
+            ? ((Fn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/enum',
                   keyword: 'enum',
-                  params: { allowedValues: er.enum },
+                  params: { allowedValues: Pn.enum },
                   message: 'must be equal to one of the allowed values',
                 },
               ]),
               !1)
-            : ((tr.errors = null), !0)
-          : ((tr.errors = [
+            : ((Fn.errors = null), !0)
+          : ((Fn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -38362,11 +34772,11 @@ var e = (e, t) => () => (
             !1)
       );
     }
-    tr.evaluated = {
+    Fn.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function nr(
+    function In(
       e,
       {
         instancePath: t = '',
@@ -38378,7 +34788,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = nr.evaluated;
+        c = In.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -38388,7 +34798,7 @@ var e = (e, t) => () => (
           let n;
           if (e.reason === void 0 && (n = 'reason'))
             return (
-              (nr.errors = [
+              (In.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -38404,7 +34814,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'code' && n !== 'reason')
                 return (
-                  (nr.errors = [
+                  (In.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -38421,7 +34831,7 @@ var e = (e, t) => () => (
                   r = s;
                 if (typeof n != 'string')
                   return (
-                    (nr.errors = [
+                    (In.errors = [
                       {
                         instancePath: t + '/code',
                         schemaPath: '#/properties/code/type',
@@ -38434,7 +34844,7 @@ var e = (e, t) => () => (
                   );
                 if (n !== 'workspace_concurrency_conflict')
                   return (
-                    (nr.errors = [
+                    (In.errors = [
                       {
                         instancePath: t + '/code',
                         schemaPath: '#/properties/code/const',
@@ -38450,14 +34860,14 @@ var e = (e, t) => () => (
               if (l) {
                 if (e.reason !== void 0) {
                   let n = s;
-                  tr(e.reason, {
+                  Fn(e.reason, {
                     instancePath: t + '/reason',
                     parentData: e,
                     parentDataProperty: 'reason',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? tr.errors : o.concat(tr.errors)), (s = o.length));
+                    ((o = o === null ? Fn.errors : o.concat(Fn.errors)), (s = o.length));
                   var l = n === s;
                 } else var l = !0;
               }
@@ -38465,7 +34875,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (nr.errors = [
+            (In.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -38477,15 +34887,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((nr.errors = o), s === 0);
+      return ((In.errors = o), s === 0);
     }
-    ((nr.evaluated = {
+    ((In.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateWorkspaceConflictReason = rr));
-    function rr(
+      (e.validateWorkspaceConflictReason = Ln));
+    function Ln(
       e,
       {
         instancePath: t = '',
@@ -38495,24 +34905,24 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = rr.evaluated;
+      let o = Ln.evaluated;
       return (
         o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string'
           ? e !== 'lock_timeout' && e !== 'deadlock'
-            ? ((rr.errors = [
+            ? ((Ln.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/enum',
                   keyword: 'enum',
-                  params: { allowedValues: er.enum },
+                  params: { allowedValues: Pn.enum },
                   message: 'must be equal to one of the allowed values',
                 },
               ]),
               !1)
-            : ((rr.errors = null), !0)
-          : ((rr.errors = [
+            : ((Ln.errors = null), !0)
+          : ((Ln.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -38524,12 +34934,12 @@ var e = (e, t) => () => (
             !1)
       );
     }
-    ((rr.evaluated = {
+    ((Ln.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateWorkspaceConflictResponse = ir));
-    function ir(
+      (e.validateWorkspaceConflictResponse = Rn));
+    function Rn(
       e,
       {
         instancePath: t = '',
@@ -38541,7 +34951,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = ir.evaluated;
+        c = Rn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -38551,7 +34961,7 @@ var e = (e, t) => () => (
           let n;
           if (e.detail === void 0 && (n = 'detail'))
             return (
-              (ir.errors = [
+              (Rn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -38567,7 +34977,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'detail')
                 return (
-                  (ir.errors = [
+                  (Rn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -38580,18 +34990,18 @@ var e = (e, t) => () => (
                 );
             n === s &&
               e.detail !== void 0 &&
-              (nr(e.detail, {
+              (In(e.detail, {
                 instancePath: t + '/detail',
                 parentData: e,
                 parentDataProperty: 'detail',
                 rootData: i,
                 dynamicAnchors: a,
               }) ||
-                ((o = o === null ? nr.errors : o.concat(nr.errors)), (s = o.length)));
+                ((o = o === null ? In.errors : o.concat(In.errors)), (s = o.length)));
           }
         } else
           return (
-            (ir.errors = [
+            (Rn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -38603,15 +35013,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((ir.errors = o), s === 0);
+      return ((Rn.errors = o), s === 0);
     }
-    ((ir.evaluated = {
+    ((Rn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateWorkspacePageResponse = or));
-    function ar(
+      (e.validateWorkspacePageResponse = Bn));
+    function zn(
       e,
       {
         instancePath: t = '',
@@ -38621,7 +35031,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = ar.evaluated;
+      let o = zn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -38633,7 +35043,7 @@ var e = (e, t) => () => (
           (e.interviewee_name === void 0 && (n = 'interviewee_name'))
         )
           return (
-            (ar.errors = [
+            (zn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -38647,7 +35057,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'workspace_id' && n !== 'interviewee_name')
             return (
-              (ar.errors = [
+              (zn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -38663,7 +35073,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!s.test(n))
               return (
-                (ar.errors = [
+                (zn.errors = [
                   {
                     instancePath: t + '/workspace_id',
                     schemaPath: '#/properties/workspace_id/format',
@@ -38676,7 +35086,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (ar.errors = [
+              (zn.errors = [
                 {
                   instancePath: t + '/workspace_id',
                   schemaPath: '#/properties/workspace_id/type',
@@ -38693,7 +35103,7 @@ var e = (e, t) => () => (
           if (e.interviewee_name !== void 0) {
             if (typeof e.interviewee_name != 'string')
               return (
-                (ar.errors = [
+                (zn.errors = [
                   {
                     instancePath: t + '/interviewee_name',
                     schemaPath: '#/properties/interviewee_name/type',
@@ -38709,7 +35119,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (ar.errors = [
+          (zn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -38720,14 +35130,14 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((ar.errors = null), !0);
+      return ((zn.errors = null), !0);
     }
-    ar.evaluated = {
+    zn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function or(
+    function Bn(
       e,
       {
         instancePath: t = '',
@@ -38739,7 +35149,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = or.evaluated;
+        l = Bn.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -38752,7 +35162,7 @@ var e = (e, t) => () => (
             (e.next_cursor === void 0 && (n = 'next_cursor'))
           )
             return (
-              (or.errors = [
+              (Bn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -38768,7 +35178,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'items' && n !== 'next_cursor')
                 return (
-                  (or.errors = [
+                  (Bn.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -38789,14 +35199,14 @@ var e = (e, t) => () => (
                     for (let r = 0; r < e; r++) {
                       let e = c;
                       if (
-                        (ar(n[r], {
+                        (zn(n[r], {
                           instancePath: t + '/items/' + r,
                           parentData: n,
                           parentDataProperty: r,
                           rootData: i,
                           dynamicAnchors: a,
                         }) ||
-                          ((o = o === null ? ar.errors : o.concat(ar.errors)),
+                          ((o = o === null ? zn.errors : o.concat(zn.errors)),
                           (c = o.length)),
                         e !== c)
                       )
@@ -38804,7 +35214,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (or.errors = [
+                      (Bn.errors = [
                         {
                           instancePath: t + '/items',
                           schemaPath: '#/properties/items/type',
@@ -38872,7 +35282,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), c++, (or.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), c++, (Bn.errors = o), !1);
                   }
                   var u = r === c;
                 } else var u = !0;
@@ -38881,7 +35291,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (or.errors = [
+            (Bn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -38893,15 +35303,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((or.errors = o), c === 0);
+      return ((Bn.errors = o), c === 0);
     }
-    ((or.evaluated = {
+    ((Bn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateWorkspaceResponse = sr));
-    function sr(
+      (e.validateWorkspaceResponse = Vn));
+    function Vn(
       e,
       {
         instancePath: t = '',
@@ -38911,7 +35321,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = sr.evaluated;
+      let o = Vn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -38923,7 +35333,7 @@ var e = (e, t) => () => (
           (e.interviewee_name === void 0 && (n = 'interviewee_name'))
         )
           return (
-            (sr.errors = [
+            (Vn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -38937,7 +35347,7 @@ var e = (e, t) => () => (
         for (let n in e)
           if (n !== 'workspace_id' && n !== 'interviewee_name')
             return (
-              (sr.errors = [
+              (Vn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/additionalProperties',
@@ -38953,7 +35363,7 @@ var e = (e, t) => () => (
           if (typeof n == 'string') {
             if (!s.test(n))
               return (
-                (sr.errors = [
+                (Vn.errors = [
                   {
                     instancePath: t + '/workspace_id',
                     schemaPath: '#/properties/workspace_id/format',
@@ -38966,7 +35376,7 @@ var e = (e, t) => () => (
               );
           } else
             return (
-              (sr.errors = [
+              (Vn.errors = [
                 {
                   instancePath: t + '/workspace_id',
                   schemaPath: '#/properties/workspace_id/type',
@@ -38983,7 +35393,7 @@ var e = (e, t) => () => (
           if (e.interviewee_name !== void 0) {
             if (typeof e.interviewee_name != 'string')
               return (
-                (sr.errors = [
+                (Vn.errors = [
                   {
                     instancePath: t + '/interviewee_name',
                     schemaPath: '#/properties/interviewee_name/type',
@@ -38999,7 +35409,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (sr.errors = [
+          (Vn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -39010,16 +35420,16 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((sr.errors = null), !0);
+      return ((Vn.errors = null), !0);
     }
-    ((sr.evaluated = {
+    ((Vn.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
       (e.validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__1 =
-        cr));
-    function cr(
+        Hn));
+    function Hn(
       e,
       {
         instancePath: t = '',
@@ -39031,7 +35441,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = cr.evaluated;
+        c = Hn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -39055,7 +35465,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (cr.errors = [
+            (Hn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -39067,16 +35477,16 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((cr.errors = o), s === 0);
+      return ((Hn.errors = o), s === 0);
     }
-    ((cr.evaluated = {
+    ((Hn.evaluated = {
       items: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
       (e.validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__2 =
-        lr));
-    function lr(
+        Un));
+    function Un(
       e,
       {
         instancePath: t = '',
@@ -39088,7 +35498,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = lr.evaluated;
+        c = Un.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -39097,7 +35507,7 @@ var e = (e, t) => () => (
         if (Array.isArray(e)) {
           if (e.length < 1)
             return (
-              (lr.errors = [
+              (Un.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/minItems',
@@ -39127,7 +35537,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (lr.errors = [
+            (Un.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -39139,15 +35549,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((lr.errors = o), s === 0);
+      return ((Un.errors = o), s === 0);
     }
-    ((lr.evaluated = {
+    ((Un.evaluated = {
       items: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTurnViewArray = mr));
-    function ur(
+      (e.validateTurnViewArray = Jn));
+    function Wn(
       e,
       {
         instancePath: t = '',
@@ -39157,13 +35567,13 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      return ((ur.errors = null), !0);
+      return ((Wn.errors = null), !0);
     }
-    ur.evaluated = {
+    Wn.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function dr(
+    function Gn(
       e,
       {
         instancePath: t = '',
@@ -39175,7 +35585,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = dr.evaluated;
+        c = Gn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -39188,7 +35598,7 @@ var e = (e, t) => () => (
             (e.value === void 0 && (n = 'value'))
           )
             return (
-              (dr.errors = [
+              (Gn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -39203,7 +35613,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.interrupt_id != 'string')
               return (
-                (dr.errors = [
+                (Gn.errors = [
                   {
                     instancePath: t + '/interrupt_id',
                     schemaPath: '#/properties/interrupt_id/type',
@@ -39219,19 +35629,19 @@ var e = (e, t) => () => (
           if (l) {
             if (e.value !== void 0) {
               let n = s;
-              ur(e.value, {
+              Wn(e.value, {
                 instancePath: t + '/value',
                 parentData: e,
                 parentDataProperty: 'value',
                 rootData: i,
                 dynamicAnchors: a,
-              }) || ((o = o === null ? ur.errors : o.concat(ur.errors)), (s = o.length));
+              }) || ((o = o === null ? Wn.errors : o.concat(Wn.errors)), (s = o.length));
               var l = n === s;
             } else var l = !0;
           }
         } else
           return (
-            (dr.errors = [
+            (Gn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -39243,9 +35653,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((dr.errors = o), s === 0);
+      return ((Gn.errors = o), s === 0);
     }
-    dr.evaluated = {
+    Gn.evaluated = {
       props: {
         interrupt_id: !0,
         value: !0,
@@ -39253,7 +35663,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function fr(
+    function Kn(
       e,
       {
         instancePath: t = '',
@@ -39263,7 +35673,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = fr.evaluated;
+      let o = Kn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -39276,7 +35686,7 @@ var e = (e, t) => () => (
           (e.total_tokens === void 0 && (n = 'total_tokens'))
         )
           return (
-            (fr.errors = [
+            (Kn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -39291,7 +35701,7 @@ var e = (e, t) => () => (
           let n = e.input_tokens;
           if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
             return (
-              (fr.errors = [
+              (Kn.errors = [
                 {
                   instancePath: t + '/input_tokens',
                   schemaPath: '#/properties/input_tokens/type',
@@ -39305,7 +35715,7 @@ var e = (e, t) => () => (
           if (typeof n == 'number' && isFinite(n)) {
             if (n > 9007199254740991 || isNaN(n))
               return (
-                (fr.errors = [
+                (Kn.errors = [
                   {
                     instancePath: t + '/input_tokens',
                     schemaPath: '#/properties/input_tokens/maximum',
@@ -39321,7 +35731,7 @@ var e = (e, t) => () => (
               );
             if (n < 0 || isNaN(n))
               return (
-                (fr.errors = [
+                (Kn.errors = [
                   {
                     instancePath: t + '/input_tokens',
                     schemaPath: '#/properties/input_tokens/minimum',
@@ -39343,7 +35753,7 @@ var e = (e, t) => () => (
             let n = e.output_tokens;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                (fr.errors = [
+                (Kn.errors = [
                   {
                     instancePath: t + '/output_tokens',
                     schemaPath: '#/properties/output_tokens/type',
@@ -39357,7 +35767,7 @@ var e = (e, t) => () => (
             if (typeof n == 'number' && isFinite(n)) {
               if (n > 9007199254740991 || isNaN(n))
                 return (
-                  (fr.errors = [
+                  (Kn.errors = [
                     {
                       instancePath: t + '/output_tokens',
                       schemaPath: '#/properties/output_tokens/maximum',
@@ -39373,7 +35783,7 @@ var e = (e, t) => () => (
                 );
               if (n < 0 || isNaN(n))
                 return (
-                  (fr.errors = [
+                  (Kn.errors = [
                     {
                       instancePath: t + '/output_tokens',
                       schemaPath: '#/properties/output_tokens/minimum',
@@ -39395,7 +35805,7 @@ var e = (e, t) => () => (
               let n = e.total_tokens;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  (fr.errors = [
+                  (Kn.errors = [
                     {
                       instancePath: t + '/total_tokens',
                       schemaPath: '#/properties/total_tokens/type',
@@ -39409,7 +35819,7 @@ var e = (e, t) => () => (
               if (typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    (fr.errors = [
+                    (Kn.errors = [
                       {
                         instancePath: t + '/total_tokens',
                         schemaPath: '#/properties/total_tokens/maximum',
@@ -39425,7 +35835,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 0 || isNaN(n))
                   return (
-                    (fr.errors = [
+                    (Kn.errors = [
                       {
                         instancePath: t + '/total_tokens',
                         schemaPath: '#/properties/total_tokens/minimum',
@@ -39446,7 +35856,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          (fr.errors = [
+          (Kn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -39457,9 +35867,9 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((fr.errors = null), !0);
+      return ((Kn.errors = null), !0);
     }
-    fr.evaluated = {
+    Kn.evaluated = {
       props: {
         input_tokens: !0,
         output_tokens: !0,
@@ -39468,7 +35878,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function pr(
+    function qn(
       e,
       {
         instancePath: t = '',
@@ -39480,7 +35890,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = pr.evaluated;
+        c = qn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -39494,7 +35904,7 @@ var e = (e, t) => () => (
             (e.usage === void 0 && (n = 'usage'))
           )
             return (
-              (pr.errors = [
+              (qn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -39509,7 +35919,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.response_id != 'string')
               return (
-                (pr.errors = [
+                (qn.errors = [
                   {
                     instancePath: t + '/response_id',
                     schemaPath: '#/properties/response_id/type',
@@ -39528,7 +35938,7 @@ var e = (e, t) => () => (
                 r = s;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  (pr.errors = [
+                  (qn.errors = [
                     {
                       instancePath: t + '/model_step',
                       schemaPath: '#/properties/model_step/type',
@@ -39542,7 +35952,7 @@ var e = (e, t) => () => (
               if (s === r && typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    (pr.errors = [
+                    (qn.errors = [
                       {
                         instancePath: t + '/model_step',
                         schemaPath: '#/properties/model_step/maximum',
@@ -39558,7 +35968,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 0 || isNaN(n))
                   return (
-                    (pr.errors = [
+                    (qn.errors = [
                       {
                         instancePath: t + '/model_step',
                         schemaPath: '#/properties/model_step/minimum',
@@ -39582,14 +35992,14 @@ var e = (e, t) => () => (
                   c = s,
                   f = !1,
                   p = s;
-                fr(n, {
+                Kn(n, {
                   instancePath: t + '/usage',
                   parentData: e,
                   parentDataProperty: 'usage',
                   rootData: i,
                   dynamicAnchors: a,
                 }) ||
-                  ((o = o === null ? fr.errors : o.concat(fr.errors)), (s = o.length));
+                  ((o = o === null ? Kn.errors : o.concat(Kn.errors)), (s = o.length));
                 var u = p === s;
                 if (((f ||= u), u)) {
                   var d = {};
@@ -39617,7 +36027,7 @@ var e = (e, t) => () => (
                     params: {},
                     message: 'must match a schema in anyOf',
                   };
-                  return (o === null ? (o = [e]) : o.push(e), s++, (pr.errors = o), !1);
+                  return (o === null ? (o = [e]) : o.push(e), s++, (qn.errors = o), !1);
                 }
                 var l = r === s;
               } else var l = !0;
@@ -39625,7 +36035,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (pr.errors = [
+            (qn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -39637,9 +36047,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((pr.errors = o), s === 0);
+      return ((qn.errors = o), s === 0);
     }
-    pr.evaluated = {
+    qn.evaluated = {
       props: {
         response_id: !0,
         model_step: !0,
@@ -39648,7 +36058,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Q(
+    function $(
       e,
       {
         instancePath: t = '',
@@ -39660,7 +36070,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = Q.evaluated;
+        l = $.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -39680,7 +36090,7 @@ var e = (e, t) => () => (
             (e.updated_at === void 0 && (n = 'updated_at'))
           )
             return (
-              (Q.errors = [
+              ($.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -39698,7 +36108,7 @@ var e = (e, t) => () => (
               if (typeof n == 'string') {
                 if (!s.test(n))
                   return (
-                    (Q.errors = [
+                    ($.errors = [
                       {
                         instancePath: t + '/workspace_id',
                         schemaPath: '#/properties/workspace_id/format',
@@ -39711,7 +36121,7 @@ var e = (e, t) => () => (
                   );
               } else
                 return (
-                  (Q.errors = [
+                  ($.errors = [
                     {
                       instancePath: t + '/workspace_id',
                       schemaPath: '#/properties/workspace_id/type',
@@ -39733,7 +36143,7 @@ var e = (e, t) => () => (
                 if (typeof n == 'string') {
                   if (!s.test(n))
                     return (
-                      (Q.errors = [
+                      ($.errors = [
                         {
                           instancePath: t + '/turn_id',
                           schemaPath: '#/properties/turn_id/format',
@@ -39746,7 +36156,7 @@ var e = (e, t) => () => (
                     );
                 } else
                   return (
-                    (Q.errors = [
+                    ($.errors = [
                       {
                         instancePath: t + '/turn_id',
                         schemaPath: '#/properties/turn_id/type',
@@ -39766,7 +36176,7 @@ var e = (e, t) => () => (
                   r = c;
                 if (typeof n != 'string')
                   return (
-                    (Q.errors = [
+                    ($.errors = [
                       {
                         instancePath: t + '/status',
                         schemaPath: '#/properties/status/type',
@@ -39784,12 +36194,12 @@ var e = (e, t) => () => (
                   n !== 'completed'
                 )
                   return (
-                    (Q.errors = [
+                    ($.errors = [
                       {
                         instancePath: t + '/status',
                         schemaPath: '#/properties/status/enum',
                         keyword: 'enum',
-                        params: { allowedValues: Ln.properties.status.enum },
+                        params: { allowedValues: vn.properties.status.enum },
                         message: 'must be equal to one of the allowed values',
                       },
                     ]),
@@ -39838,7 +36248,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), c++, (Q.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), c++, ($.errors = o), !1);
                   }
                   var u = r === c;
                 } else var u = !0;
@@ -39886,7 +36296,7 @@ var e = (e, t) => () => (
                       return (
                         o === null ? (o = [e]) : o.push(e),
                         c++,
-                        (Q.errors = o),
+                        ($.errors = o),
                         !1
                       );
                     }
@@ -39902,14 +36312,14 @@ var e = (e, t) => () => (
                           for (let r = 0; r < e; r++) {
                             let e = c;
                             if (
-                              (dr(n[r], {
+                              (Gn(n[r], {
                                 instancePath: t + '/interrupts/' + r,
                                 parentData: n,
                                 parentDataProperty: r,
                                 rootData: i,
                                 dynamicAnchors: a,
                               }) ||
-                                ((o = o === null ? dr.errors : o.concat(dr.errors)),
+                                ((o = o === null ? Gn.errors : o.concat(Gn.errors)),
                                 (c = o.length)),
                               e !== c)
                             )
@@ -39917,7 +36327,7 @@ var e = (e, t) => () => (
                           }
                         } else
                           return (
-                            (Q.errors = [
+                            ($.errors = [
                               {
                                 instancePath: t + '/interrupts',
                                 schemaPath: '#/properties/interrupts/type',
@@ -39938,14 +36348,14 @@ var e = (e, t) => () => (
                           s = c,
                           l = !1,
                           d = c;
-                        fr(n, {
+                        Kn(n, {
                           instancePath: t + '/usage',
                           parentData: e,
                           parentDataProperty: 'usage',
                           rootData: i,
                           dynamicAnchors: a,
                         }) ||
-                          ((o = o === null ? fr.errors : o.concat(fr.errors)),
+                          ((o = o === null ? Kn.errors : o.concat(Kn.errors)),
                           (c = o.length));
                         var p = d === c;
                         if (((l ||= p), p)) {
@@ -39979,7 +36389,7 @@ var e = (e, t) => () => (
                           return (
                             o === null ? (o = [e]) : o.push(e),
                             c++,
-                            (Q.errors = o),
+                            ($.errors = o),
                             !1
                           );
                         }
@@ -39995,14 +36405,14 @@ var e = (e, t) => () => (
                               for (let r = 0; r < e; r++) {
                                 let e = c;
                                 if (
-                                  (pr(n[r], {
+                                  (qn(n[r], {
                                     instancePath: t + '/compactions/' + r,
                                     parentData: n,
                                     parentDataProperty: r,
                                     rootData: i,
                                     dynamicAnchors: a,
                                   }) ||
-                                    ((o = o === null ? pr.errors : o.concat(pr.errors)),
+                                    ((o = o === null ? qn.errors : o.concat(qn.errors)),
                                     (c = o.length)),
                                   e !== c)
                                 )
@@ -40010,7 +36420,7 @@ var e = (e, t) => () => (
                               }
                             } else
                               return (
-                                (Q.errors = [
+                                ($.errors = [
                                   {
                                     instancePath: t + '/compactions',
                                     schemaPath: '#/properties/compactions/type',
@@ -40032,7 +36442,7 @@ var e = (e, t) => () => (
                               if (typeof n == 'string') {
                                 if (!Je.validate(n))
                                   return (
-                                    (Q.errors = [
+                                    ($.errors = [
                                       {
                                         instancePath: t + '/created_at',
                                         schemaPath: '#/properties/created_at/format',
@@ -40045,7 +36455,7 @@ var e = (e, t) => () => (
                                   );
                               } else
                                 return (
-                                  (Q.errors = [
+                                  ($.errors = [
                                     {
                                       instancePath: t + '/created_at',
                                       schemaPath: '#/properties/created_at/type',
@@ -40067,7 +36477,7 @@ var e = (e, t) => () => (
                                 if (typeof n == 'string') {
                                   if (!Je.validate(n))
                                     return (
-                                      (Q.errors = [
+                                      ($.errors = [
                                         {
                                           instancePath: t + '/updated_at',
                                           schemaPath: '#/properties/updated_at/format',
@@ -40080,7 +36490,7 @@ var e = (e, t) => () => (
                                     );
                                 } else
                                   return (
-                                    (Q.errors = [
+                                    ($.errors = [
                                       {
                                         instancePath: t + '/updated_at',
                                         schemaPath: '#/properties/updated_at/type',
@@ -40105,7 +36515,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Q.errors = [
+            ($.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -40117,9 +36527,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Q.errors = o), c === 0);
+      return (($.errors = o), c === 0);
     }
-    Q.evaluated = {
+    $.evaluated = {
       props: {
         workspace_id: !0,
         turn_id: !0,
@@ -40135,7 +36545,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function mr(
+    function Jn(
       e,
       {
         instancePath: t = '',
@@ -40147,7 +36557,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = mr.evaluated;
+        c = Jn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -40158,20 +36568,20 @@ var e = (e, t) => () => (
           for (let r = 0; r < n; r++) {
             let n = s;
             if (
-              (Q(e[r], {
+              ($(e[r], {
                 instancePath: t + '/' + r,
                 parentData: e,
                 parentDataProperty: r,
                 rootData: i,
                 dynamicAnchors: a,
-              }) || ((o = o === null ? Q.errors : o.concat(Q.errors)), (s = o.length)),
+              }) || ((o = o === null ? $.errors : o.concat($.errors)), (s = o.length)),
               n !== s)
             )
               break;
           }
         } else
           return (
-            (mr.errors = [
+            (Jn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -40183,15 +36593,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((mr.errors = o), s === 0);
+      return ((Jn.errors = o), s === 0);
     }
-    ((mr.evaluated = {
+    ((Jn.evaluated = {
       items: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateStepViewArray = br));
-    function $(
+      (e.validateStepViewArray = tr));
+    function Yn(
       e,
       {
         instancePath: t = '',
@@ -40201,7 +36611,7 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = $.evaluated;
+      let o = Yn.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
@@ -40214,7 +36624,7 @@ var e = (e, t) => () => (
           (e.total_tokens === void 0 && (n = 'total_tokens'))
         )
           return (
-            ($.errors = [
+            (Yn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/required',
@@ -40229,7 +36639,7 @@ var e = (e, t) => () => (
           let n = e.input_tokens;
           if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
             return (
-              ($.errors = [
+              (Yn.errors = [
                 {
                   instancePath: t + '/input_tokens',
                   schemaPath: '#/properties/input_tokens/type',
@@ -40243,7 +36653,7 @@ var e = (e, t) => () => (
           if (typeof n == 'number' && isFinite(n)) {
             if (n > 9007199254740991 || isNaN(n))
               return (
-                ($.errors = [
+                (Yn.errors = [
                   {
                     instancePath: t + '/input_tokens',
                     schemaPath: '#/properties/input_tokens/maximum',
@@ -40259,7 +36669,7 @@ var e = (e, t) => () => (
               );
             if (n < 0 || isNaN(n))
               return (
-                ($.errors = [
+                (Yn.errors = [
                   {
                     instancePath: t + '/input_tokens',
                     schemaPath: '#/properties/input_tokens/minimum',
@@ -40281,7 +36691,7 @@ var e = (e, t) => () => (
             let n = e.output_tokens;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                ($.errors = [
+                (Yn.errors = [
                   {
                     instancePath: t + '/output_tokens',
                     schemaPath: '#/properties/output_tokens/type',
@@ -40295,7 +36705,7 @@ var e = (e, t) => () => (
             if (typeof n == 'number' && isFinite(n)) {
               if (n > 9007199254740991 || isNaN(n))
                 return (
-                  ($.errors = [
+                  (Yn.errors = [
                     {
                       instancePath: t + '/output_tokens',
                       schemaPath: '#/properties/output_tokens/maximum',
@@ -40311,7 +36721,7 @@ var e = (e, t) => () => (
                 );
               if (n < 0 || isNaN(n))
                 return (
-                  ($.errors = [
+                  (Yn.errors = [
                     {
                       instancePath: t + '/output_tokens',
                       schemaPath: '#/properties/output_tokens/minimum',
@@ -40333,7 +36743,7 @@ var e = (e, t) => () => (
               let n = e.total_tokens;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  ($.errors = [
+                  (Yn.errors = [
                     {
                       instancePath: t + '/total_tokens',
                       schemaPath: '#/properties/total_tokens/type',
@@ -40347,7 +36757,7 @@ var e = (e, t) => () => (
               if (typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    ($.errors = [
+                    (Yn.errors = [
                       {
                         instancePath: t + '/total_tokens',
                         schemaPath: '#/properties/total_tokens/maximum',
@@ -40363,7 +36773,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 0 || isNaN(n))
                   return (
-                    ($.errors = [
+                    (Yn.errors = [
                       {
                         instancePath: t + '/total_tokens',
                         schemaPath: '#/properties/total_tokens/minimum',
@@ -40384,7 +36794,7 @@ var e = (e, t) => () => (
         }
       } else
         return (
-          ($.errors = [
+          (Yn.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -40395,9 +36805,9 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return (($.errors = null), !0);
+      return ((Yn.errors = null), !0);
     }
-    $.evaluated = {
+    Yn.evaluated = {
       props: {
         input_tokens: !0,
         output_tokens: !0,
@@ -40406,7 +36816,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function hr(
+    function Xn(
       e,
       {
         instancePath: t = '',
@@ -40418,7 +36828,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = hr.evaluated;
+        c = Xn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -40432,7 +36842,7 @@ var e = (e, t) => () => (
             (e.usage === void 0 && (n = 'usage'))
           )
             return (
-              (hr.errors = [
+              (Xn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -40447,7 +36857,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.response_id != 'string')
               return (
-                (hr.errors = [
+                (Xn.errors = [
                   {
                     instancePath: t + '/response_id',
                     schemaPath: '#/properties/response_id/type',
@@ -40466,7 +36876,7 @@ var e = (e, t) => () => (
                 r = s;
               if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
                 return (
-                  (hr.errors = [
+                  (Xn.errors = [
                     {
                       instancePath: t + '/model_step',
                       schemaPath: '#/properties/model_step/type',
@@ -40480,7 +36890,7 @@ var e = (e, t) => () => (
               if (s === r && typeof n == 'number' && isFinite(n)) {
                 if (n > 9007199254740991 || isNaN(n))
                   return (
-                    (hr.errors = [
+                    (Xn.errors = [
                       {
                         instancePath: t + '/model_step',
                         schemaPath: '#/properties/model_step/maximum',
@@ -40496,7 +36906,7 @@ var e = (e, t) => () => (
                   );
                 if (n < 0 || isNaN(n))
                   return (
-                    (hr.errors = [
+                    (Xn.errors = [
                       {
                         instancePath: t + '/model_step',
                         schemaPath: '#/properties/model_step/minimum',
@@ -40520,13 +36930,14 @@ var e = (e, t) => () => (
                   c = s,
                   f = !1,
                   p = s;
-                $(n, {
+                Yn(n, {
                   instancePath: t + '/usage',
                   parentData: e,
                   parentDataProperty: 'usage',
                   rootData: i,
                   dynamicAnchors: a,
-                }) || ((o = o === null ? $.errors : o.concat($.errors)), (s = o.length));
+                }) ||
+                  ((o = o === null ? Yn.errors : o.concat(Yn.errors)), (s = o.length));
                 var u = p === s;
                 if (((f ||= u), u)) {
                   var d = {};
@@ -40554,7 +36965,7 @@ var e = (e, t) => () => (
                     params: {},
                     message: 'must match a schema in anyOf',
                   };
-                  return (o === null ? (o = [e]) : o.push(e), s++, (hr.errors = o), !1);
+                  return (o === null ? (o = [e]) : o.push(e), s++, (Xn.errors = o), !1);
                 }
                 var l = r === s;
               } else var l = !0;
@@ -40562,7 +36973,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (hr.errors = [
+            (Xn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -40574,9 +36985,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((hr.errors = o), s === 0);
+      return ((Xn.errors = o), s === 0);
     }
-    hr.evaluated = {
+    Xn.evaluated = {
       props: {
         response_id: !0,
         model_step: !0,
@@ -40585,7 +36996,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function gr(
+    function Zn(
       e,
       {
         instancePath: t = '',
@@ -40597,7 +37008,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = gr.evaluated;
+        c = Zn.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -40611,7 +37022,7 @@ var e = (e, t) => () => (
             (e.arguments === void 0 && (n = 'arguments'))
           )
             return (
-              (gr.errors = [
+              (Zn.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -40626,7 +37037,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.call_id != 'string')
               return (
-                (gr.errors = [
+                (Zn.errors = [
                   {
                     instancePath: t + '/call_id',
                     schemaPath: '#/properties/call_id/type',
@@ -40644,7 +37055,7 @@ var e = (e, t) => () => (
               let n = s;
               if (typeof e.name != 'string')
                 return (
-                  (gr.errors = [
+                  (Zn.errors = [
                     {
                       instancePath: t + '/name',
                       schemaPath: '#/properties/name/type',
@@ -40662,7 +37073,7 @@ var e = (e, t) => () => (
                 let n = s;
                 if (typeof e.arguments != 'string')
                   return (
-                    (gr.errors = [
+                    (Zn.errors = [
                       {
                         instancePath: t + '/arguments',
                         schemaPath: '#/properties/arguments/type',
@@ -40716,7 +37127,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (gr.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (Zn.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -40726,7 +37137,7 @@ var e = (e, t) => () => (
                       r = s;
                     if (typeof n != 'string')
                       return (
-                        (gr.errors = [
+                        (Zn.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/type',
@@ -40739,12 +37150,12 @@ var e = (e, t) => () => (
                       );
                     if (n !== 'recorded' && n !== 'not_recorded')
                       return (
-                        (gr.errors = [
+                        (Zn.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/enum',
                             keyword: 'enum',
-                            params: { allowedValues: Sn.properties.status.enum },
+                            params: { allowedValues: nn.properties.status.enum },
                             message: 'must be equal to one of the allowed values',
                           },
                         ]),
@@ -40758,7 +37169,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (gr.errors = [
+            (Zn.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -40770,9 +37181,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((gr.errors = o), s === 0);
+      return ((Zn.errors = o), s === 0);
     }
-    gr.evaluated = {
+    Zn.evaluated = {
       props: {
         call_id: !0,
         name: !0,
@@ -40783,7 +37194,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function _r(
+    function Qn(
       e,
       {
         instancePath: t = '',
@@ -40793,13 +37204,13 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      return ((_r.errors = null), !0);
+      return ((Qn.errors = null), !0);
     }
-    _r.evaluated = {
+    Qn.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function vr(
+    function $n(
       e,
       {
         instancePath: t = '',
@@ -40811,7 +37222,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = vr.evaluated;
+        c = $n.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -40824,7 +37235,7 @@ var e = (e, t) => () => (
             (e.value === void 0 && (n = 'value'))
           )
             return (
-              (vr.errors = [
+              ($n.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -40839,7 +37250,7 @@ var e = (e, t) => () => (
             let n = s;
             if (typeof e.interrupt_id != 'string')
               return (
-                (vr.errors = [
+                ($n.errors = [
                   {
                     instancePath: t + '/interrupt_id',
                     schemaPath: '#/properties/interrupt_id/type',
@@ -40855,19 +37266,19 @@ var e = (e, t) => () => (
           if (l) {
             if (e.value !== void 0) {
               let n = s;
-              _r(e.value, {
+              Qn(e.value, {
                 instancePath: t + '/value',
                 parentData: e,
                 parentDataProperty: 'value',
                 rootData: i,
                 dynamicAnchors: a,
-              }) || ((o = o === null ? _r.errors : o.concat(_r.errors)), (s = o.length));
+              }) || ((o = o === null ? Qn.errors : o.concat(Qn.errors)), (s = o.length));
               var l = n === s;
             } else var l = !0;
           }
         } else
           return (
-            (vr.errors = [
+            ($n.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -40879,9 +37290,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((vr.errors = o), s === 0);
+      return (($n.errors = o), s === 0);
     }
-    vr.evaluated = {
+    $n.evaluated = {
       props: {
         interrupt_id: !0,
         value: !0,
@@ -40889,7 +37300,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function yr(
+    function er(
       e,
       {
         instancePath: t = '',
@@ -40901,7 +37312,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = yr.evaluated;
+        c = er.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -40917,7 +37328,7 @@ var e = (e, t) => () => (
             (e.tool_calls === void 0 && (n = 'tool_calls'))
           )
             return (
-              (yr.errors = [
+              (er.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -40933,7 +37344,7 @@ var e = (e, t) => () => (
               r = s;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                (yr.errors = [
+                (er.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/type',
@@ -40947,7 +37358,7 @@ var e = (e, t) => () => (
             if (s === r && typeof n == 'number' && isFinite(n)) {
               if (n > 9007199254740991 || isNaN(n))
                 return (
-                  (yr.errors = [
+                  (er.errors = [
                     {
                       instancePath: t + '/model_step',
                       schemaPath: '#/properties/model_step/maximum',
@@ -40963,7 +37374,7 @@ var e = (e, t) => () => (
                 );
               if (n < 1 || isNaN(n))
                 return (
-                  (yr.errors = [
+                  (er.errors = [
                     {
                       instancePath: t + '/model_step',
                       schemaPath: '#/properties/model_step/minimum',
@@ -40991,7 +37402,7 @@ var e = (e, t) => () => (
                     let e = s;
                     if (typeof n[r] != 'string')
                       return (
-                        (yr.errors = [
+                        (er.errors = [
                           {
                             instancePath: t + '/messages/' + r,
                             schemaPath: '#/properties/messages/items/type',
@@ -41006,7 +37417,7 @@ var e = (e, t) => () => (
                   }
                 } else
                   return (
-                    (yr.errors = [
+                    (er.errors = [
                       {
                         instancePath: t + '/messages',
                         schemaPath: '#/properties/messages/type',
@@ -41031,7 +37442,7 @@ var e = (e, t) => () => (
                       let e = s;
                       if (typeof n[r] != 'string')
                         return (
-                          (yr.errors = [
+                          (er.errors = [
                             {
                               instancePath: t + '/reasoning_summary/' + r,
                               schemaPath: '#/properties/reasoning_summary/items/type',
@@ -41046,7 +37457,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (yr.errors = [
+                      (er.errors = [
                         {
                           instancePath: t + '/reasoning_summary',
                           schemaPath: '#/properties/reasoning_summary/type',
@@ -41067,14 +37478,14 @@ var e = (e, t) => () => (
                     c = s,
                     f = !1,
                     p = s;
-                  $(n, {
+                  Yn(n, {
                     instancePath: t + '/usage',
                     parentData: e,
                     parentDataProperty: 'usage',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? $.errors : o.concat($.errors)), (s = o.length));
+                    ((o = o === null ? Yn.errors : o.concat(Yn.errors)), (s = o.length));
                   var u = p === s;
                   if (((f ||= u), u)) {
                     var d = {};
@@ -41104,7 +37515,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (yr.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (er.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -41118,14 +37529,14 @@ var e = (e, t) => () => (
                         for (let r = 0; r < e; r++) {
                           let e = s;
                           if (
-                            (hr(n[r], {
+                            (Xn(n[r], {
                               instancePath: t + '/compactions/' + r,
                               parentData: n,
                               parentDataProperty: r,
                               rootData: i,
                               dynamicAnchors: a,
                             }) ||
-                              ((o = o === null ? hr.errors : o.concat(hr.errors)),
+                              ((o = o === null ? Xn.errors : o.concat(Xn.errors)),
                               (s = o.length)),
                             e !== s)
                           )
@@ -41133,7 +37544,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (yr.errors = [
+                          (er.errors = [
                             {
                               instancePath: t + '/compactions',
                               schemaPath: '#/properties/compactions/type',
@@ -41157,14 +37568,14 @@ var e = (e, t) => () => (
                           for (let r = 0; r < e; r++) {
                             let e = s;
                             if (
-                              (gr(n[r], {
+                              (Zn(n[r], {
                                 instancePath: t + '/tool_calls/' + r,
                                 parentData: n,
                                 parentDataProperty: r,
                                 rootData: i,
                                 dynamicAnchors: a,
                               }) ||
-                                ((o = o === null ? gr.errors : o.concat(gr.errors)),
+                                ((o = o === null ? Zn.errors : o.concat(Zn.errors)),
                                 (s = o.length)),
                               e !== s)
                             )
@@ -41172,7 +37583,7 @@ var e = (e, t) => () => (
                           }
                         } else
                           return (
-                            (yr.errors = [
+                            (er.errors = [
                               {
                                 instancePath: t + '/tool_calls',
                                 schemaPath: '#/properties/tool_calls/type',
@@ -41196,14 +37607,14 @@ var e = (e, t) => () => (
                             for (let r = 0; r < e; r++) {
                               let e = s;
                               if (
-                                (vr(n[r], {
+                                ($n(n[r], {
                                   instancePath: t + '/interrupts/' + r,
                                   parentData: n,
                                   parentDataProperty: r,
                                   rootData: i,
                                   dynamicAnchors: a,
                                 }) ||
-                                  ((o = o === null ? vr.errors : o.concat(vr.errors)),
+                                  ((o = o === null ? $n.errors : o.concat($n.errors)),
                                   (s = o.length)),
                                 e !== s)
                               )
@@ -41211,7 +37622,7 @@ var e = (e, t) => () => (
                             }
                           } else
                             return (
-                              (yr.errors = [
+                              (er.errors = [
                                 {
                                   instancePath: t + '/interrupts',
                                   schemaPath: '#/properties/interrupts/type',
@@ -41233,7 +37644,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (yr.errors = [
+            (er.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -41245,9 +37656,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((yr.errors = o), s === 0);
+      return ((er.errors = o), s === 0);
     }
-    yr.evaluated = {
+    er.evaluated = {
       props: {
         model_step: !0,
         messages: !0,
@@ -41260,7 +37671,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function br(
+    function tr(
       e,
       {
         instancePath: t = '',
@@ -41272,7 +37683,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = br.evaluated;
+        c = tr.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -41283,20 +37694,20 @@ var e = (e, t) => () => (
           for (let r = 0; r < n; r++) {
             let n = s;
             if (
-              (yr(e[r], {
+              (er(e[r], {
                 instancePath: t + '/' + r,
                 parentData: e,
                 parentDataProperty: r,
                 rootData: i,
                 dynamicAnchors: a,
-              }) || ((o = o === null ? yr.errors : o.concat(yr.errors)), (s = o.length)),
+              }) || ((o = o === null ? er.errors : o.concat(er.errors)), (s = o.length)),
               n !== s)
             )
               break;
           }
         } else
           return (
-            (br.errors = [
+            (tr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -41308,15 +37719,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((br.errors = o), s === 0);
+      return ((tr.errors = o), s === 0);
     }
-    ((br.evaluated = {
+    ((tr.evaluated = {
       items: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateQuestionExchangeArray = Tr));
-    function xr(
+      (e.validateQuestionExchangeArray = or));
+    function nr(
       e,
       {
         instancePath: t = '',
@@ -41328,7 +37739,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = xr.evaluated;
+        u = nr.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -41338,7 +37749,7 @@ var e = (e, t) => () => (
           let n;
           if (e.label === void 0 && (n = 'label'))
             return (
-              (xr.errors = [
+              (nr.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -41354,7 +37765,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'label' && n !== 'description')
                 return (
-                  (xr.errors = [
+                  (nr.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -41373,7 +37784,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (xr.errors = [
+                        (nr.errors = [
                           {
                             instancePath: t + '/label',
                             schemaPath: '#/properties/label/minLength',
@@ -41386,7 +37797,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (xr.errors = [
+                        (nr.errors = [
                           {
                             instancePath: t + '/label',
                             schemaPath: '#/properties/label/pattern',
@@ -41399,7 +37810,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (xr.errors = [
+                      (nr.errors = [
                         {
                           instancePath: t + '/label',
                           schemaPath: '#/properties/label/type',
@@ -41467,7 +37878,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (xr.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (nr.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -41476,7 +37887,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (xr.errors = [
+            (nr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -41488,14 +37899,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((xr.errors = c), l === 0);
+      return ((nr.errors = c), l === 0);
     }
-    xr.evaluated = {
+    nr.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Sr(
+    function rr(
       e,
       {
         instancePath: t = '',
@@ -41507,7 +37918,7 @@ var e = (e, t) => () => (
     ) {
       let l = null,
         u = 0,
-        d = Sr.evaluated;
+        d = rr.evaluated;
       if (
         (d.dynamicProps && (d.props = void 0),
         d.dynamicItems && (d.items = void 0),
@@ -41521,7 +37932,7 @@ var e = (e, t) => () => (
             (e.question_ref === void 0 && (n = 'question_ref'))
           )
             return (
-              (Sr.errors = [
+              (rr.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -41544,7 +37955,7 @@ var e = (e, t) => () => (
                 n !== 'question_ref'
               )
                 return (
-                  (Sr.errors = [
+                  (rr.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -41563,7 +37974,7 @@ var e = (e, t) => () => (
                   if (typeof n == 'string') {
                     if (r(n) < 1)
                       return (
-                        (Sr.errors = [
+                        (rr.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/minLength',
@@ -41576,7 +37987,7 @@ var e = (e, t) => () => (
                       );
                     if (!o.test(n))
                       return (
-                        (Sr.errors = [
+                        (rr.errors = [
                           {
                             instancePath: t + '/question',
                             schemaPath: '#/properties/question/pattern',
@@ -41589,7 +38000,7 @@ var e = (e, t) => () => (
                       );
                   } else
                     return (
-                      (Sr.errors = [
+                      (rr.errors = [
                         {
                           instancePath: t + '/question',
                           schemaPath: '#/properties/question/type',
@@ -41657,7 +38068,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (l === null ? (l = [e]) : l.push(e), u++, (Sr.errors = l), !1);
+                    return (l === null ? (l = [e]) : l.push(e), u++, (rr.errors = l), !1);
                   }
                   var f = r === u;
                 } else var f = !0;
@@ -41671,14 +38082,14 @@ var e = (e, t) => () => (
                         for (let r = 0; r < e; r++) {
                           let e = u;
                           if (
-                            (xr(n[r], {
+                            (nr(n[r], {
                               instancePath: t + '/options/' + r,
                               parentData: n,
                               parentDataProperty: r,
                               rootData: a,
                               dynamicAnchors: c,
                             }) ||
-                              ((l = l === null ? xr.errors : l.concat(xr.errors)),
+                              ((l = l === null ? nr.errors : l.concat(nr.errors)),
                               (u = l.length)),
                             e !== u)
                           )
@@ -41686,7 +38097,7 @@ var e = (e, t) => () => (
                         }
                       } else
                         return (
-                          (Sr.errors = [
+                          (rr.errors = [
                             {
                               instancePath: t + '/options',
                               schemaPath: '#/properties/options/type',
@@ -41705,7 +38116,7 @@ var e = (e, t) => () => (
                       let n = u;
                       if (typeof e.multi_select != 'boolean')
                         return (
-                          (Sr.errors = [
+                          (rr.errors = [
                             {
                               instancePath: t + '/multi_select',
                               schemaPath: '#/properties/multi_select/type',
@@ -41726,7 +38137,7 @@ var e = (e, t) => () => (
                           if (typeof n == 'string') {
                             if (!s.test(n))
                               return (
-                                (Sr.errors = [
+                                (rr.errors = [
                                   {
                                     instancePath: t + '/message_id',
                                     schemaPath: '#/properties/message_id/format',
@@ -41739,7 +38150,7 @@ var e = (e, t) => () => (
                               );
                           } else
                             return (
-                              (Sr.errors = [
+                              (rr.errors = [
                                 {
                                   instancePath: t + '/message_id',
                                   schemaPath: '#/properties/message_id/type',
@@ -41758,7 +38169,7 @@ var e = (e, t) => () => (
                           let n = u;
                           if (typeof e.question_ref != 'string')
                             return (
-                              (Sr.errors = [
+                              (rr.errors = [
                                 {
                                   instancePath: t + '/question_ref',
                                   schemaPath: '#/properties/question_ref/type',
@@ -41780,7 +38191,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Sr.errors = [
+            (rr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -41792,14 +38203,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Sr.errors = l), u === 0);
+      return ((rr.errors = l), u === 0);
     }
-    Sr.evaluated = {
+    rr.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Cr(
+    function ir(
       e,
       {
         instancePath: t = '',
@@ -41811,7 +38222,7 @@ var e = (e, t) => () => (
     ) {
       let c = null,
         l = 0,
-        u = Cr.evaluated;
+        u = ir.evaluated;
       if (
         (u.dynamicProps && (u.props = void 0),
         u.dynamicItems && (u.items = void 0),
@@ -41821,7 +38232,7 @@ var e = (e, t) => () => (
           let n;
           if (e.question_message_id === void 0 && (n = 'question_message_id'))
             return (
-              (Cr.errors = [
+              (ir.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -41837,7 +38248,7 @@ var e = (e, t) => () => (
             for (let n in e)
               if (n !== 'selected' && n !== 'custom' && n !== 'question_message_id')
                 return (
-                  (Cr.errors = [
+                  (ir.errors = [
                     {
                       instancePath: t,
                       schemaPath: '#/additionalProperties',
@@ -41862,7 +38273,7 @@ var e = (e, t) => () => (
                         if (typeof e == 'string') {
                           if (!o.test(e))
                             return (
-                              (Cr.errors = [
+                              (ir.errors = [
                                 {
                                   instancePath: t + '/selected/' + r,
                                   schemaPath: '#/properties/selected/items/pattern',
@@ -41876,7 +38287,7 @@ var e = (e, t) => () => (
                             );
                         } else
                           return (
-                            (Cr.errors = [
+                            (ir.errors = [
                               {
                                 instancePath: t + '/selected/' + r,
                                 schemaPath: '#/properties/selected/items/type',
@@ -41892,7 +38303,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (Cr.errors = [
+                      (ir.errors = [
                         {
                           instancePath: t + '/selected',
                           schemaPath: '#/properties/selected/type',
@@ -41960,7 +38371,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (c === null ? (c = [e]) : c.push(e), l++, (Cr.errors = c), !1);
+                    return (c === null ? (c = [e]) : c.push(e), l++, (ir.errors = c), !1);
                   }
                   var d = r === l;
                 } else var d = !0;
@@ -41972,7 +38383,7 @@ var e = (e, t) => () => (
                       if (typeof n == 'string') {
                         if (!s.test(n))
                           return (
-                            (Cr.errors = [
+                            (ir.errors = [
                               {
                                 instancePath: t + '/question_message_id',
                                 schemaPath: '#/properties/question_message_id/format',
@@ -41985,7 +38396,7 @@ var e = (e, t) => () => (
                           );
                       } else
                         return (
-                          (Cr.errors = [
+                          (ir.errors = [
                             {
                               instancePath: t + '/question_message_id',
                               schemaPath: '#/properties/question_message_id/type',
@@ -42005,7 +38416,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Cr.errors = [
+            (ir.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42017,14 +38428,14 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Cr.errors = c), l === 0);
+      return ((ir.errors = c), l === 0);
     }
-    Cr.evaluated = {
+    ir.evaluated = {
       props: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function wr(
+    function ar(
       e,
       {
         instancePath: t = '',
@@ -42036,7 +38447,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = wr.evaluated;
+        c = ar.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -42052,7 +38463,7 @@ var e = (e, t) => () => (
             (e.status === void 0 && (n = 'status'))
           )
             return (
-              (wr.errors = [
+              (ar.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -42068,7 +38479,7 @@ var e = (e, t) => () => (
               r = s;
             if (typeof n != 'number' || n % 1 || isNaN(n) || !isFinite(n))
               return (
-                (wr.errors = [
+                (ar.errors = [
                   {
                     instancePath: t + '/model_step',
                     schemaPath: '#/properties/model_step/type',
@@ -42086,7 +38497,7 @@ var e = (e, t) => () => (
               let n = s;
               if (typeof e.call_id != 'string')
                 return (
-                  (wr.errors = [
+                  (ar.errors = [
                     {
                       instancePath: t + '/call_id',
                       schemaPath: '#/properties/call_id/type',
@@ -42109,14 +38520,14 @@ var e = (e, t) => () => (
                     for (let r = 0; r < e; r++) {
                       let e = s;
                       if (
-                        (Sr(n[r], {
+                        (rr(n[r], {
                           instancePath: t + '/questions/' + r,
                           parentData: n,
                           parentDataProperty: r,
                           rootData: i,
                           dynamicAnchors: a,
                         }) ||
-                          ((o = o === null ? Sr.errors : o.concat(Sr.errors)),
+                          ((o = o === null ? rr.errors : o.concat(rr.errors)),
                           (s = o.length)),
                         e !== s)
                       )
@@ -42124,7 +38535,7 @@ var e = (e, t) => () => (
                     }
                   } else
                     return (
-                      (wr.errors = [
+                      (ar.errors = [
                         {
                           instancePath: t + '/questions',
                           schemaPath: '#/properties/questions/type',
@@ -42151,14 +38562,14 @@ var e = (e, t) => () => (
                       for (let r = 0; r < e; r++) {
                         let e = s;
                         if (
-                          (Cr(n[r], {
+                          (ir(n[r], {
                             instancePath: t + '/answers/' + r,
                             parentData: n,
                             parentDataProperty: r,
                             rootData: i,
                             dynamicAnchors: a,
                           }) ||
-                            ((o = o === null ? Cr.errors : o.concat(Cr.errors)),
+                            ((o = o === null ? ir.errors : o.concat(ir.errors)),
                             (s = o.length)),
                           e !== s)
                         )
@@ -42199,7 +38610,7 @@ var e = (e, t) => () => (
                       params: {},
                       message: 'must match a schema in anyOf',
                     };
-                    return (o === null ? (o = [e]) : o.push(e), s++, (wr.errors = o), !1);
+                    return (o === null ? (o = [e]) : o.push(e), s++, (ar.errors = o), !1);
                   }
                   var l = r === s;
                 } else var l = !0;
@@ -42209,7 +38620,7 @@ var e = (e, t) => () => (
                       r = s;
                     if (typeof n != 'string')
                       return (
-                        (wr.errors = [
+                        (ar.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/type',
@@ -42222,12 +38633,12 @@ var e = (e, t) => () => (
                       );
                     if (n !== 'waiting' && n !== 'answered' && n !== 'unanswered')
                       return (
-                        (wr.errors = [
+                        (ar.errors = [
                           {
                             instancePath: t + '/status',
                             schemaPath: '#/properties/status/enum',
                             keyword: 'enum',
-                            params: { allowedValues: Jt.properties.status.enum },
+                            params: { allowedValues: Vt.properties.status.enum },
                             message: 'must be equal to one of the allowed values',
                           },
                         ]),
@@ -42241,7 +38652,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (wr.errors = [
+            (ar.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42253,9 +38664,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((wr.errors = o), s === 0);
+      return ((ar.errors = o), s === 0);
     }
-    wr.evaluated = {
+    ar.evaluated = {
       props: {
         model_step: !0,
         call_id: !0,
@@ -42266,7 +38677,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Tr(
+    function or(
       e,
       {
         instancePath: t = '',
@@ -42278,7 +38689,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = Tr.evaluated;
+        c = or.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -42289,20 +38700,20 @@ var e = (e, t) => () => (
           for (let r = 0; r < n; r++) {
             let n = s;
             if (
-              (wr(e[r], {
+              (ar(e[r], {
                 instancePath: t + '/' + r,
                 parentData: e,
                 parentDataProperty: r,
                 rootData: i,
                 dynamicAnchors: a,
-              }) || ((o = o === null ? wr.errors : o.concat(wr.errors)), (s = o.length)),
+              }) || ((o = o === null ? ar.errors : o.concat(ar.errors)), (s = o.length)),
               n !== s)
             )
               break;
           }
         } else
           return (
-            (Tr.errors = [
+            (or.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42314,15 +38725,15 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Tr.errors = o), s === 0);
+      return ((or.errors = o), s === 0);
     }
-    ((Tr.evaluated = {
+    ((or.evaluated = {
       items: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateTranscriptMessageArray = kr));
-    function Er(
+      (e.validateTranscriptMessageArray = ur));
+    function sr(
       e,
       {
         instancePath: t = '',
@@ -42332,24 +38743,24 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Er.evaluated;
+      let o = sr.evaluated;
       return (
         o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string'
           ? e !== 'app' && e !== 'employee' && e !== 'consultant'
-            ? ((Er.errors = [
+            ? ((sr.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/enum',
                   keyword: 'enum',
-                  params: { allowedValues: At.enum },
+                  params: { allowedValues: kt.enum },
                   message: 'must be equal to one of the allowed values',
                 },
               ]),
               !1)
-            : ((Er.errors = null), !0)
-          : ((Er.errors = [
+            : ((sr.errors = null), !0)
+          : ((sr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42361,11 +38772,11 @@ var e = (e, t) => () => (
             !1)
       );
     }
-    Er.evaluated = {
+    sr.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Dr(
+    function cr(
       e,
       {
         instancePath: t = '',
@@ -42375,24 +38786,24 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = Dr.evaluated;
+      let o = cr.evaluated;
       return (
         o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string'
           ? e !== 'text' && e !== 'question' && e !== 'answer'
-            ? ((Dr.errors = [
+            ? ((cr.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/enum',
                   keyword: 'enum',
-                  params: { allowedValues: Ot.enum },
+                  params: { allowedValues: Dt.enum },
                   message: 'must be equal to one of the allowed values',
                 },
               ]),
               !1)
-            : ((Dr.errors = null), !0)
-          : ((Dr.errors = [
+            : ((cr.errors = null), !0)
+          : ((cr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42404,11 +38815,11 @@ var e = (e, t) => () => (
             !1)
       );
     }
-    Dr.evaluated = {
+    cr.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function Or(
+    function lr(
       e,
       {
         instancePath: t = '',
@@ -42420,7 +38831,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         c = 0,
-        l = Or.evaluated;
+        l = lr.evaluated;
       if (
         (l.dynamicProps && (l.props = void 0),
         l.dynamicItems && (l.items = void 0),
@@ -42437,7 +38848,7 @@ var e = (e, t) => () => (
             (e.reply_to_message_id === void 0 && (n = 'reply_to_message_id'))
           )
             return (
-              (Or.errors = [
+              (lr.errors = [
                 {
                   instancePath: t,
                   schemaPath: '#/required',
@@ -42455,7 +38866,7 @@ var e = (e, t) => () => (
               if (typeof n == 'string') {
                 if (!s.test(n))
                   return (
-                    (Or.errors = [
+                    (lr.errors = [
                       {
                         instancePath: t + '/message_id',
                         schemaPath: '#/properties/message_id/format',
@@ -42468,7 +38879,7 @@ var e = (e, t) => () => (
                   );
               } else
                 return (
-                  (Or.errors = [
+                  (lr.errors = [
                     {
                       instancePath: t + '/message_id',
                       schemaPath: '#/properties/message_id/type',
@@ -42490,7 +38901,7 @@ var e = (e, t) => () => (
                 if (typeof n == 'string') {
                   if (!s.test(n))
                     return (
-                      (Or.errors = [
+                      (lr.errors = [
                         {
                           instancePath: t + '/turn_id',
                           schemaPath: '#/properties/turn_id/format',
@@ -42503,7 +38914,7 @@ var e = (e, t) => () => (
                     );
                 } else
                   return (
-                    (Or.errors = [
+                    (lr.errors = [
                       {
                         instancePath: t + '/turn_id',
                         schemaPath: '#/properties/turn_id/type',
@@ -42520,27 +38931,27 @@ var e = (e, t) => () => (
             if (u) {
               if (e.speaker !== void 0) {
                 let n = c;
-                Er(e.speaker, {
+                sr(e.speaker, {
                   instancePath: t + '/speaker',
                   parentData: e,
                   parentDataProperty: 'speaker',
                   rootData: i,
                   dynamicAnchors: a,
                 }) ||
-                  ((o = o === null ? Er.errors : o.concat(Er.errors)), (c = o.length));
+                  ((o = o === null ? sr.errors : o.concat(sr.errors)), (c = o.length));
                 var u = n === c;
               } else var u = !0;
               if (u) {
                 if (e.kind !== void 0) {
                   let n = c;
-                  Dr(e.kind, {
+                  cr(e.kind, {
                     instancePath: t + '/kind',
                     parentData: e,
                     parentDataProperty: 'kind',
                     rootData: i,
                     dynamicAnchors: a,
                   }) ||
-                    ((o = o === null ? Dr.errors : o.concat(Dr.errors)), (c = o.length));
+                    ((o = o === null ? cr.errors : o.concat(cr.errors)), (c = o.length));
                   var u = n === c;
                 } else var u = !0;
                 if (u) {
@@ -42548,7 +38959,7 @@ var e = (e, t) => () => (
                     let n = c;
                     if (typeof e.text != 'string')
                       return (
-                        (Or.errors = [
+                        (lr.errors = [
                           {
                             instancePath: t + '/text',
                             schemaPath: '#/properties/text/type',
@@ -42619,7 +39030,7 @@ var e = (e, t) => () => (
                         return (
                           o === null ? (o = [e]) : o.push(e),
                           c++,
-                          (Or.errors = o),
+                          (lr.errors = o),
                           !1
                         );
                       }
@@ -42632,7 +39043,7 @@ var e = (e, t) => () => (
           }
         } else
           return (
-            (Or.errors = [
+            (lr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42644,9 +39055,9 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((Or.errors = o), c === 0);
+      return ((lr.errors = o), c === 0);
     }
-    Or.evaluated = {
+    lr.evaluated = {
       props: {
         message_id: !0,
         turn_id: !0,
@@ -42658,7 +39069,7 @@ var e = (e, t) => () => (
       dynamicProps: !1,
       dynamicItems: !1,
     };
-    function kr(
+    function ur(
       e,
       {
         instancePath: t = '',
@@ -42670,7 +39081,7 @@ var e = (e, t) => () => (
     ) {
       let o = null,
         s = 0,
-        c = kr.evaluated;
+        c = ur.evaluated;
       if (
         (c.dynamicProps && (c.props = void 0),
         c.dynamicItems && (c.items = void 0),
@@ -42681,20 +39092,20 @@ var e = (e, t) => () => (
           for (let r = 0; r < n; r++) {
             let n = s;
             if (
-              (Or(e[r], {
+              (lr(e[r], {
                 instancePath: t + '/' + r,
                 parentData: e,
                 parentDataProperty: r,
                 rootData: i,
                 dynamicAnchors: a,
-              }) || ((o = o === null ? Or.errors : o.concat(Or.errors)), (s = o.length)),
+              }) || ((o = o === null ? lr.errors : o.concat(lr.errors)), (s = o.length)),
               n !== s)
             )
               break;
           }
         } else
           return (
-            (kr.errors = [
+            (ur.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/type',
@@ -42706,19 +39117,19 @@ var e = (e, t) => () => (
             !1
           );
       }
-      return ((kr.errors = o), s === 0);
+      return ((ur.errors = o), s === 0);
     }
-    ((kr.evaluated = {
+    ((ur.evaluated = {
       items: !0,
       dynamicProps: !1,
       dynamicItems: !1,
     }),
-      (e.validateExpectedVersionQuery = jr));
-    var Ar = /* @__PURE__ */ RegExp(
+      (e.validateExpectedVersionQuery = fr));
+    var dr = /* @__PURE__ */ RegExp(
       '^(?:[1-9][0-9]{0,14}|[1-8][0-9]{15}|900[0-6][0-9]{12}|90070[0-9]{11}|90071[0-8][0-9]{10}|900719[0-8][0-9]{9}|9007199[0-1][0-9]{8}|90071992[0-4][0-9]{7}|900719925[0-3][0-9]{6}|9007199254[0-6][0-9]{5}|90071992547[0-3][0-9]{4}|9007199254740[0-8][0-9]{2}|90071992547409[0-8][0-9]{1}|9007199254740990[0-9]{0}|9007199254740991)(?![\\s\\S])',
       'u',
     );
-    function jr(
+    function fr(
       e,
       {
         instancePath: t = '',
@@ -42728,15 +39139,15 @@ var e = (e, t) => () => (
         dynamicAnchors: a = {},
       } = {},
     ) {
-      let o = jr.evaluated;
+      let o = fr.evaluated;
       if (
         (o.dynamicProps && (o.props = void 0),
         o.dynamicItems && (o.items = void 0),
         typeof e == 'string')
       ) {
-        if (!Ar.test(e))
+        if (!dr.test(e))
           return (
-            (jr.errors = [
+            (fr.errors = [
               {
                 instancePath: t,
                 schemaPath: '#/pattern',
@@ -42753,7 +39164,7 @@ var e = (e, t) => () => (
           );
       } else
         return (
-          (jr.errors = [
+          (fr.errors = [
             {
               instancePath: t,
               schemaPath: '#/type',
@@ -42764,9 +39175,9 @@ var e = (e, t) => () => (
           ]),
           !1
         );
-      return ((jr.errors = null), !0);
+      return ((fr.errors = null), !0);
     }
-    jr.evaluated = {
+    fr.evaluated = {
       dynamicProps: !1,
       dynamicItems: !1,
     };
@@ -42790,16 +39201,16 @@ var e = (e, t) => () => (
   b = r.validateCancellationEvent,
   x = r.validateChangeCitationsRequest,
   S = r.validateCitationChangeRequest,
-  C = r.validateCitationComparisonResponse,
-  w = r.validateCitationDetailsResponse,
-  ee = r.validateCitationResponse,
-  te = r.validateCitationSourceResponse,
-  T = r.validateCitationTargetKind,
-  E = r.validateCollectionDifferenceResponse,
-  D = r.validateCollectionKind,
-  ne = r.validateCommitStatus,
-  re = r.validateCompactionView,
-  ie = r.validateConcurrencyReason,
+  ee = r.validateCitationComparisonResponse,
+  C = r.validateCitationDetailsResponse,
+  te = r.validateCitationResponse,
+  ne = r.validateCitationSourceResponse,
+  w = r.validateCitationTargetKind,
+  T = r.validateCollectionDifferenceResponse,
+  E = r.validateCollectionKind,
+  re = r.validateCommitStatus,
+  ie = r.validateCompactionView,
+  D = r.validateConcurrencyReason,
   ae = r.validateConfirmCitationRequest,
   O = r.validateContentValue,
   oe = r.validateCreateAndLinkKnowledgeChange,
@@ -42849,76 +39260,63 @@ var e = (e, t) => () => (
   Ue = r.validateMoveRequirementChange,
   We = r.validateMoveSkillReferenceChange,
   Ge = r.validateNewDefinitionRequest,
-  Ke = r.validateOccupationReference,
-  qe = r.validateOccupationReferenceHit,
-  Je = r.validatePlacementRequest,
-  I = r.validatePlanResponse,
-  Ye = r.validatePublishedVersion,
-  Xe = r.validateQuestion,
-  L = r.validateQuestionExchange,
-  R = r.validateQuestionExchangeArray,
-  Ze = r.validateQuestionOption,
-  Qe = r.validateReasoningSummaryDeltaEvent,
-  $e = r.validateReferenceCompetencyBlock,
-  z = r.validateReferenceEvidence,
-  et = r.validateReferenceIndicator,
-  tt = r.validateReferenceNamedContent,
-  nt = r.validateReferenceRetrievalPolicy,
-  B = r.validateReferenceSearchRequest,
-  rt = r.validateReferenceSearchResponse,
-  it = r.validateReferenceTaskDetail,
-  at = r.validateReferenceTaskName,
-  ot = r.validateReferenceTaskSummary,
-  st = r.validateReferenceUnit,
-  ct = r.validateRemoveCitationRequest,
-  V = r.validateRenameWorkspaceRequest,
-  H = r.validateRestoreJobDescriptionRequest,
-  lt = r.validateResyncRequiredData,
-  ut = r.validateResyncRequiredEvent,
-  dt = r.validateSavedQuestion,
-  U = r.validateSkillResponse,
-  W = r.validateSourceReferenceRequest,
-  ft = r.validateSourceReferenceResponse,
-  pt = r.validateSpeaker,
-  mt = r.validateStepView,
-  ht = r.validateStepViewArray,
-  gt = r.validateSubmitTurnRequest,
-  G = r.validateSupplementaryNoteResponse,
-  _t = r.validateTaskPlacementRequest,
-  vt = r.validateTaskResponse,
-  yt = r.validateTaskTextResponse,
-  bt = r.validateTextContent,
-  xt = r.validateTextDeltaEvent,
-  St = r.validateToolCallData,
-  Ct = r.validateToolCallEvent,
-  K = r.validateToolCallView,
-  wt = r.validateTranscriptMessage,
-  Tt = r.validateTranscriptMessageArray,
-  q = r.validateTurnEvent,
-  Et = r.validateTurnStatusEvent,
-  Dt = r.validateTurnView,
-  Ot = r.validateTurnViewArray,
-  kt = r.validateUnlinkKnowledgeChange,
-  At = r.validateUnlinkSkillChange,
-  jt = r.validateUpdateAttitudeRequest,
-  Mt = r.validateUpdateDutyRequest,
-  Nt = r.validateUpdateJobDescriptionRequest,
-  Pt = r.validateUpdateKnowledgeRequest,
-  Ft = r.validateUpdateOutcomeChange,
-  It = r.validateUpdateRequirementChange,
-  Lt = r.validateUpdateSkillRequest,
-  Rt = r.validateUpdateSupplementaryNoteRequest,
-  zt = r.validateUpdateTaskRequest,
-  Bt = r.validateUsageView,
-  Vt = r.validateValidationIssue,
-  Ht = r.validateWorkspaceConflictDetail,
-  Ut = r.validateWorkspaceConflictReason,
-  Wt = r.validateWorkspaceConflictResponse,
-  J = r.validateWorkspacePageResponse,
-  Gt = r.validateWorkspaceResponse,
-  Kt =
+  Ke = r.validatePlacementRequest,
+  qe = r.validatePlanResponse,
+  Je = r.validatePublishedVersion,
+  I = r.validateQuestion,
+  Ye = r.validateQuestionExchange,
+  Xe = r.validateQuestionExchangeArray,
+  L = r.validateQuestionOption,
+  R = r.validateReasoningSummaryDeltaEvent,
+  Ze = r.validateRemoveCitationRequest,
+  Qe = r.validateRenameWorkspaceRequest,
+  $e = r.validateRestoreJobDescriptionRequest,
+  z = r.validateResyncRequiredData,
+  et = r.validateResyncRequiredEvent,
+  tt = r.validateSavedQuestion,
+  nt = r.validateSkillResponse,
+  B = r.validateSourceReferenceRequest,
+  rt = r.validateSourceReferenceResponse,
+  it = r.validateSpeaker,
+  at = r.validateStepView,
+  ot = r.validateStepViewArray,
+  st = r.validateSubmitTurnRequest,
+  ct = r.validateSupplementaryNoteResponse,
+  V = r.validateTaskPlacementRequest,
+  H = r.validateTaskResponse,
+  lt = r.validateTaskTextResponse,
+  ut = r.validateTextContent,
+  dt = r.validateTextDeltaEvent,
+  U = r.validateToolCallData,
+  W = r.validateToolCallEvent,
+  ft = r.validateToolCallView,
+  pt = r.validateTranscriptMessage,
+  mt = r.validateTranscriptMessageArray,
+  ht = r.validateTurnEvent,
+  gt = r.validateTurnStatusEvent,
+  G = r.validateTurnView,
+  _t = r.validateTurnViewArray,
+  vt = r.validateUnlinkKnowledgeChange,
+  yt = r.validateUnlinkSkillChange,
+  K = r.validateUpdateAttitudeRequest,
+  bt = r.validateUpdateDutyRequest,
+  xt = r.validateUpdateJobDescriptionRequest,
+  St = r.validateUpdateKnowledgeRequest,
+  q = r.validateUpdateOutcomeChange,
+  Ct = r.validateUpdateRequirementChange,
+  wt = r.validateUpdateSkillRequest,
+  J = r.validateUpdateSupplementaryNoteRequest,
+  Tt = r.validateUpdateTaskRequest,
+  Et = r.validateUsageView,
+  Dt = r.validateValidationIssue,
+  Ot = r.validateWorkspaceConflictDetail,
+  kt = r.validateWorkspaceConflictReason,
+  At = r.validateWorkspaceConflictResponse,
+  jt = r.validateWorkspacePageResponse,
+  Mt = r.validateWorkspaceResponse,
+  Nt =
     r.validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__1,
-  qt =
+  Pt =
     r.validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__2;
 export {
   i as validateAddAttitudeRequest,
@@ -42940,16 +39338,16 @@ export {
   b as validateCancellationEvent,
   x as validateChangeCitationsRequest,
   S as validateCitationChangeRequest,
-  C as validateCitationComparisonResponse,
-  w as validateCitationDetailsResponse,
-  ee as validateCitationResponse,
-  te as validateCitationSourceResponse,
-  T as validateCitationTargetKind,
-  E as validateCollectionDifferenceResponse,
-  D as validateCollectionKind,
-  ne as validateCommitStatus,
-  re as validateCompactionView,
-  ie as validateConcurrencyReason,
+  ee as validateCitationComparisonResponse,
+  C as validateCitationDetailsResponse,
+  te as validateCitationResponse,
+  ne as validateCitationSourceResponse,
+  w as validateCitationTargetKind,
+  T as validateCollectionDifferenceResponse,
+  E as validateCollectionKind,
+  re as validateCommitStatus,
+  ie as validateCompactionView,
+  D as validateConcurrencyReason,
   ae as validateConfirmCitationRequest,
   O as validateContentValue,
   oe as validateCreateAndLinkKnowledgeChange,
@@ -42999,73 +39397,60 @@ export {
   Ue as validateMoveRequirementChange,
   We as validateMoveSkillReferenceChange,
   Ge as validateNewDefinitionRequest,
-  Ke as validateOccupationReference,
-  qe as validateOccupationReferenceHit,
-  Je as validatePlacementRequest,
-  I as validatePlanResponse,
-  Ye as validatePublishedVersion,
-  Xe as validateQuestion,
-  L as validateQuestionExchange,
-  R as validateQuestionExchangeArray,
-  Ze as validateQuestionOption,
-  Qe as validateReasoningSummaryDeltaEvent,
-  $e as validateReferenceCompetencyBlock,
-  z as validateReferenceEvidence,
-  et as validateReferenceIndicator,
-  tt as validateReferenceNamedContent,
-  nt as validateReferenceRetrievalPolicy,
-  B as validateReferenceSearchRequest,
-  rt as validateReferenceSearchResponse,
-  it as validateReferenceTaskDetail,
-  at as validateReferenceTaskName,
-  ot as validateReferenceTaskSummary,
-  st as validateReferenceUnit,
-  ct as validateRemoveCitationRequest,
-  V as validateRenameWorkspaceRequest,
-  H as validateRestoreJobDescriptionRequest,
-  lt as validateResyncRequiredData,
-  ut as validateResyncRequiredEvent,
-  dt as validateSavedQuestion,
-  U as validateSkillResponse,
-  W as validateSourceReferenceRequest,
-  ft as validateSourceReferenceResponse,
-  pt as validateSpeaker,
-  mt as validateStepView,
-  ht as validateStepViewArray,
-  gt as validateSubmitTurnRequest,
-  G as validateSupplementaryNoteResponse,
-  _t as validateTaskPlacementRequest,
-  vt as validateTaskResponse,
-  yt as validateTaskTextResponse,
-  bt as validateTextContent,
-  xt as validateTextDeltaEvent,
-  St as validateToolCallData,
-  Ct as validateToolCallEvent,
-  K as validateToolCallView,
-  wt as validateTranscriptMessage,
-  Tt as validateTranscriptMessageArray,
-  q as validateTurnEvent,
-  Et as validateTurnStatusEvent,
-  Dt as validateTurnView,
-  Ot as validateTurnViewArray,
-  kt as validateUnlinkKnowledgeChange,
-  At as validateUnlinkSkillChange,
-  jt as validateUpdateAttitudeRequest,
-  Mt as validateUpdateDutyRequest,
-  Nt as validateUpdateJobDescriptionRequest,
-  Pt as validateUpdateKnowledgeRequest,
-  Ft as validateUpdateOutcomeChange,
-  It as validateUpdateRequirementChange,
-  Lt as validateUpdateSkillRequest,
-  Rt as validateUpdateSupplementaryNoteRequest,
-  zt as validateUpdateTaskRequest,
-  Bt as validateUsageView,
-  Vt as validateValidationIssue,
-  Ht as validateWorkspaceConflictDetail,
-  Ut as validateWorkspaceConflictReason,
-  Wt as validateWorkspaceConflictResponse,
-  J as validateWorkspacePageResponse,
-  Gt as validateWorkspaceResponse,
-  Kt as validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__1,
-  qt as validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__2,
+  Ke as validatePlacementRequest,
+  qe as validatePlanResponse,
+  Je as validatePublishedVersion,
+  I as validateQuestion,
+  Ye as validateQuestionExchange,
+  Xe as validateQuestionExchangeArray,
+  L as validateQuestionOption,
+  R as validateReasoningSummaryDeltaEvent,
+  Ze as validateRemoveCitationRequest,
+  Qe as validateRenameWorkspaceRequest,
+  $e as validateRestoreJobDescriptionRequest,
+  z as validateResyncRequiredData,
+  et as validateResyncRequiredEvent,
+  tt as validateSavedQuestion,
+  nt as validateSkillResponse,
+  B as validateSourceReferenceRequest,
+  rt as validateSourceReferenceResponse,
+  it as validateSpeaker,
+  at as validateStepView,
+  ot as validateStepViewArray,
+  st as validateSubmitTurnRequest,
+  ct as validateSupplementaryNoteResponse,
+  V as validateTaskPlacementRequest,
+  H as validateTaskResponse,
+  lt as validateTaskTextResponse,
+  ut as validateTextContent,
+  dt as validateTextDeltaEvent,
+  U as validateToolCallData,
+  W as validateToolCallEvent,
+  ft as validateToolCallView,
+  pt as validateTranscriptMessage,
+  mt as validateTranscriptMessageArray,
+  ht as validateTurnEvent,
+  gt as validateTurnStatusEvent,
+  G as validateTurnView,
+  _t as validateTurnViewArray,
+  vt as validateUnlinkKnowledgeChange,
+  yt as validateUnlinkSkillChange,
+  K as validateUpdateAttitudeRequest,
+  bt as validateUpdateDutyRequest,
+  xt as validateUpdateJobDescriptionRequest,
+  St as validateUpdateKnowledgeRequest,
+  q as validateUpdateOutcomeChange,
+  Ct as validateUpdateRequirementChange,
+  wt as validateUpdateSkillRequest,
+  J as validateUpdateSupplementaryNoteRequest,
+  Tt as validateUpdateTaskRequest,
+  Et as validateUsageView,
+  Dt as validateValidationIssue,
+  Ot as validateWorkspaceConflictDetail,
+  kt as validateWorkspaceConflictReason,
+  At as validateWorkspaceConflictResponse,
+  jt as validateWorkspacePageResponse,
+  Mt as validateWorkspaceResponse,
+  Nt as validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__1,
+  Pt as validatecaliburn__modules__job_description__presentation__api__schemas__citations__CitationRequests__2,
 };

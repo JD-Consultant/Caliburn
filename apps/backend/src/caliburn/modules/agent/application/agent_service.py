@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from typing import Any
 from uuid import UUID
+from weakref import WeakValueDictionary
 
 from langgraph.errors import GraphDrained
 from langgraph.runtime import RunControl
@@ -84,11 +85,17 @@ class AgentService:
         self._ensure_workspace = ensure_workspace
         self._max_active_turns = max_active_turns
         self._on_turn_completed = on_turn_completed
-        self._admission = asyncio.Lock()
+        self._admissions: WeakValueDictionary[UUID, asyncio.Lock] = (
+            WeakValueDictionary()
+        )
         self._active: dict[UUID, ActiveTurn] = {}
         self._confirmed_interrupts: dict[UUID, ConfirmedInterrupts] = {}
         self._suspended_workspaces: set[UUID] = set()
         self._closed = False
+
+    def _admission(self, workspace_id: UUID) -> asyncio.Lock:
+        """同一 Workspace 的准入依序裁決；無人持有或等待時自動回收。"""
+        return self._admissions.setdefault(workspace_id, asyncio.Lock())
 
     async def _require_admission(self, workspace_id: UUID) -> None:
         """准入鎖內核對，避免刪除與先前通過的存在檢查交錯。"""
@@ -98,10 +105,16 @@ class AgentService:
             raise TurnConflict("Workspace 正在停止工作")
         await self._ensure_workspace(workspace_id)
 
+    def _register(self, workspace_id: UUID, active: ActiveTurn) -> None:
+        """容量跨 Workspace 共用；檢查與登記同步完成，中間不得 await。"""
+        if len(self._active) >= self._max_active_turns:
+            raise AgentUnavailable("活動輪次已達上限")
+        self._active[workspace_id] = active
+
     @asynccontextmanager
     async def suspend_workspace(self, workspace_id: UUID) -> AsyncIterator[None]:
         """Host 刪除期間封鎖新執行，等待在途 Node 與取消收尾安全結束。"""
-        async with self._admission:
+        async with self._admission(workspace_id):
             if workspace_id in self._suspended_workspaces:
                 raise TurnConflict("Workspace 正在停止工作")
             self._suspended_workspaces.add(workspace_id)
@@ -119,8 +132,7 @@ class AgentService:
             yield
             self._confirmed_interrupts.pop(workspace_id, None)
         finally:
-            async with self._admission:
-                self._suspended_workspaces.discard(workspace_id)
+            self._suspended_workspaces.discard(workspace_id)
 
     async def _history(self, workspace_id: UUID, turn_id: UUID) -> list[StateSnapshot]:
         return [
@@ -135,7 +147,7 @@ class AgentService:
     ) -> TurnSubmission:
         fingerprint = sha256(input.encode("utf-8")).hexdigest()
         created = False
-        async with self._admission:
+        async with self._admission(workspace_id):
             await self._require_admission(workspace_id)
             active = self._active.get(workspace_id)
             if active and active.cancel_task is not None:
@@ -165,12 +177,10 @@ class AgentService:
                     )
                 ):
                     raise TurnConflict("對話仍有未完成工作")
-                if len(self._active) >= self._max_active_turns:
-                    raise AgentUnavailable("活動輪次已達上限")
                 active = ActiveTurn(
                     turn_id, fingerprint, asyncio.get_running_loop().create_future()
                 )
-                self._active[workspace_id] = active
+                self._register(workspace_id, active)
                 active.task = asyncio.create_task(
                     self._run(workspace_id, active, input)
                 )
@@ -328,7 +338,7 @@ class AgentService:
 
     async def cancel_turn(self, *, workspace_id: UUID, turn_id: UUID) -> None:
         """等待安全停止及插件撤回；重送共用工作，失敗可沿同入口收尾。"""
-        async with self._admission:
+        async with self._admission(workspace_id):
             await self._require_admission(workspace_id)
             history = await self._history(workspace_id, turn_id)
             active = self._active.get(workspace_id)
@@ -344,13 +354,11 @@ class AgentService:
                     raise TurnConflict("只能取消目前輪次")
                 if turn_cancel_status(live) is None and not has_pending_work(live):
                     raise TurnConflict("正常完成輪次不能取消")
-                if len(self._active) >= self._max_active_turns:
-                    raise AgentUnavailable("活動輪次已達上限")
                 active = ActiveTurn(
                     turn_id, "", asyncio.get_running_loop().create_future()
                 )
                 active.accepted.set_result(False)
-                self._active[workspace_id] = active
+                self._register(workspace_id, active)
             if active.cancel_task is None:
                 active.control.request_drain("turn_cancelled")
                 active.cancel_task = asyncio.create_task(
@@ -425,7 +433,7 @@ class AgentService:
         is_saved 的輸入包含本輪完整歷史，保留原中斷與結果的共同證據。
         """
         created = False
-        async with self._admission:
+        async with self._admission(workspace_id):
             await self._require_admission(workspace_id)
             history = await self._history(workspace_id, turn_id)
             if not history:
@@ -441,7 +449,6 @@ class AgentService:
                     await self.get_turn(workspace_id=workspace_id, turn_id=turn_id),
                     False,
                 )
-            active = self._active.get(workspace_id)
             if active is not None:
                 if active.turn_id != turn_id or active.request_key != request_key:
                     raise TurnConflict("對話正在執行其他工作或不同恢復請求")
@@ -454,8 +461,6 @@ class AgentService:
                 )
                 if not isinstance(fingerprint, str):
                     raise TurnConflict("無法核對原始輸入")
-                if len(self._active) >= self._max_active_turns:
-                    raise AgentUnavailable("活動輪次已達上限")
                 prepared = deepcopy(prepare(live))
                 if not prepared.point.matches(live):
                     raise TurnConflict("指定的保存點或中斷已變更")
@@ -471,7 +476,7 @@ class AgentService:
                     request_key=request_key,
                     saved_result=is_saved,
                 )
-                self._active[workspace_id] = active
+                self._register(workspace_id, active)
                 active.task = asyncio.create_task(
                     self._run(
                         workspace_id,
@@ -516,7 +521,7 @@ class AgentService:
             raise TurnConflict("目前 Agent 配置不相容於本輪恢復版本")
 
     async def resume_turn(self, *, workspace_id: UUID, turn_id: UUID) -> TurnView:
-        async with self._admission:
+        async with self._admission(workspace_id):
             await self._require_admission(workspace_id)
             history = await self._history(workspace_id, turn_id)
             if not history:
@@ -540,12 +545,10 @@ class AgentService:
             fingerprint = saved.metadata.get("input_fingerprint")
             if not isinstance(fingerprint, str):
                 raise TurnConflict("無法核對原始輸入")
-            if len(self._active) >= self._max_active_turns:
-                raise AgentUnavailable("活動輪次已達上限")
             active = ActiveTurn(
                 turn_id, fingerprint, asyncio.get_running_loop().create_future()
             )
-            self._active[workspace_id] = active
+            self._register(workspace_id, active)
             active.task = asyncio.create_task(self._run(workspace_id, active, None))
         if not await asyncio.shield(active.accepted):
             raise AgentUnavailable("無法確認恢復受理")
@@ -611,7 +614,7 @@ class AgentService:
         queue: asyncio.Queue[TurnEvent | None] = asyncio.Queue(maxsize=64)
         try:
             # 與恢復共用准入鎖，訂閱與初次狀態不可分屬兩次執行。
-            async with self._admission:
+            async with self._admission(workspace_id):
                 active = self._active.get(workspace_id)
                 if active and active.turn_id != turn_id:
                     active = None
@@ -650,14 +653,17 @@ class AgentService:
 
     async def aclose(self) -> None:
         """停止准入後等待自有工作，不強制取消原生保存收尾。"""
-        async with self._admission:
-            self._closed = True
-            tasks = [
-                task
-                for active in self._active.values()
-                for task in (active.task, active.cancel_task)
-                if task is not None
-            ]
+        self._closed = True
+        # 已通過關閉檢查的准入仍會登記工作；等它們離開鎖後才收集，避免漏等。
+        for admission in tuple(self._admissions.values()):
+            async with admission:
+                pass
+        tasks = [
+            task
+            for active in self._active.values()
+            for task in (active.task, active.cancel_task)
+            if task is not None
+        ]
         await asyncio.gather(*tasks, return_exceptions=True)
         self._confirmed_interrupts.clear()
 

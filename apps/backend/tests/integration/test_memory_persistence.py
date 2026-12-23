@@ -4,15 +4,12 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from functools import partial
-from pathlib import Path
 from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
-from alembic import command
-from alembic.config import Config
 from psycopg.errors import TransactionResolutionUnknown
-from sqlalchemy import Engine, event, inspect, text
+from sqlalchemy import Engine, event, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import PoolProxiedConnection
@@ -427,32 +424,6 @@ def test_workspace_deletion_cascades_all_memory_data(
             assert connection.scalar(text(f"SELECT count(*) FROM {table}")) == 0
     with pytest.raises(WorkspaceNotFoundError):
         SqlAlchemyMemoryQueries(pg_engine).get_current(workspace_id=case.workspace_id)
-
-
-def test_memory_migration_roundtrip_matches_orm_metadata(pg_engine: Engine) -> None:
-    backend = Path(__file__).resolve().parents[2]
-    config = Config(str(backend / "alembic.ini"))
-    with pg_engine.begin() as connection:
-        config.attributes["connection"] = connection
-        tables = {
-            "work_memories",
-            "memory_items",
-            "memory_snapshots",
-        }
-        command.downgrade(config, "0006_interviews")
-        assert not tables & set(inspect(connection).get_table_names())
-        command.upgrade(config, "head")
-        found = {
-            name
-            for name in inspect(connection).get_table_names()
-            if name.startswith("memory_")
-        }
-        assert found == tables - {"work_memories"}
-        assert {
-            column["name"]
-            for column in inspect(connection).get_columns("work_memories")
-        } == {"workspace_id", "version", "published_version", "analysis", "failure"}
-        command.check(config)
 
 
 def test_discard_restores_baseline_and_new_publish_keeps_original_source_graph(

@@ -18,7 +18,6 @@ class ReferenceConfiguration(BaseModel):
     use_fp16: bool = True
     batch_size: int = Field(default=8, ge=1)
     candidate_limit: int = Field(default=20, ge=1, le=80)
-    admission_timeout_seconds: float = Field(default=5.0, gt=0)
 
 
 def load_reference_configuration(path: Path) -> ReferenceConfiguration:

@@ -31,8 +31,9 @@ def apply_body_diff(body: str, diff: str) -> str:
     except TextEditError as error:
         raise BodyEditError(
             error.code,
-            str(error),
+            error.reason,
             hunk_number=error.hunk_number,
+            source_line_number=error.source_line_number,
             candidates=tuple(
                 BodyMatch(match.start_line, match.end_line)
                 for match in error.candidates

@@ -4,7 +4,6 @@ import {
   validateJobDescriptionErrorResponse,
 } from '../../shared/api/generated/validators';
 import { HttpError, InvalidResponseError, requestJson } from '../../shared/api/http';
-import { requestJobDescription } from './api-transport';
 
 const path = (workspaceId: string) =>
   `/workspaces/${encodeURIComponent(workspaceId)}/job-description`;
@@ -27,14 +26,6 @@ function inWorkspace(
   return result;
 }
 
-export function getJobDescription(
-  workspaceId: string,
-  jdId: string,
-  signal?: AbortSignal,
-): Promise<JobDescriptionResponse> {
-  return requestJobDescription(workspaceId, jdId, '', { signal: signal ?? null });
-}
-
 export async function lookupJobDescription(
   workspaceId: string,
   signal?: AbortSignal,
@@ -50,28 +41,6 @@ export async function lookupJobDescription(
     );
   } catch (error) {
     if (isErrorCode(error, 404, 'jd_not_found')) return null;
-    throw error;
-  }
-}
-
-export async function createJobDescription(
-  workspaceId: string,
-): Promise<JobDescriptionResponse> {
-  try {
-    return inWorkspace(
-      await requestJson(
-        path(workspaceId),
-        { method: 'POST', body: '{}' },
-        validateJobDescriptionResponse,
-        201,
-      ),
-      workspaceId,
-    );
-  } catch (error) {
-    if (isErrorCode(error, 409, 'jd_already_exists')) {
-      const existing = await lookupJobDescription(workspaceId);
-      if (existing) return existing;
-    }
     throw error;
   }
 }

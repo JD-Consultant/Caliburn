@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from typing import Literal
+from typing import Annotated, Literal
 
 from langchain_core.tools import StructuredTool, ToolException
 from langgraph.prebuilt import ToolRuntime
@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, create_model
 from caliburn.bundles.job_description.descriptions import (
     CHANGED_CITATION_FIELD,
     READ_JD_CHANGES_DESCRIPTION,
+    SOURCE_QUERY_FIELD,
 )
 from caliburn.bundles.job_description.memory_citation_projection import (
     interview_targets,
@@ -44,7 +45,7 @@ class SourceChangesQuery(BaseModel):
 
 
 async def read_jd_changes(
-    query: SourceChangesQuery,
+    query: Annotated[SourceChangesQuery, Field(description=SOURCE_QUERY_FIELD)],
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> str:
     """比較引用固定的舊版與本輪發布版；只讀來源，不核對引用。"""
@@ -54,8 +55,8 @@ async def read_jd_changes(
         raise ToolException(
             rejection(
                 "source_not_available",
-                "本輪沒有固定 Memory 比較版。",
-                "使用目前可讀材料；不要自行指定版本。",
+                "這一輪沒有工作記憶可以比較。",
+                ("改讀這筆引用現在的來源和訪談原話，再判斷它支不支持 JD 的文字。"),
             )
         )
     workspace_id = runtime.state["workspace_id"]
@@ -69,8 +70,8 @@ async def read_jd_changes(
             raise ToolException(
                 rejection(
                     "target_not_found",
-                    "此短碼不是 JD 引用。",
-                    "先讀取 JD 的 supporting_sources。",
+                    "這個編號不是引用。",
+                    ("用 read_jd 讀那個項目，從它的 supporting_sources 選引用編號。"),
                 )
             )
         comparison = await asyncio.to_thread(
@@ -90,8 +91,11 @@ async def read_jd_changes(
         raise ToolException(
             rejection(
                 "source_not_available",
-                "此引用不可作 Memory 來源比較。",
-                "讀取目前 JD，選擇其中的 Memory citation_ref。",
+                "這筆引用不能比較：找不到，或它引用的不是工作記憶。",
+                (
+                    "用 read_jd 讀那個項目，選來源是工作記憶的引用編號；來源"
+                    "是訪談原話的，用 read_interview 讀。"
+                ),
             )
         ) from error
     targets = interview_targets(comparison.before)
@@ -122,8 +126,8 @@ def create_source_changes_tool() -> StructuredTool:
         handle_tool_error=True,
         handle_validation_error=lambda error: rejection(
             "invalid_arguments",
-            "來源查詢格式不符。",
-            "query 只傳 kind=source 與 citation_ref。",
+            "參數格式不對。",
+            "query 只填 kind（固定是 source）和 citation_ref。",
         ),
     )
     schema = tool.get_input_schema()

@@ -10,10 +10,7 @@ from caliburn.modules.occupation_reference.application.errors import (
     ReferenceIndexError,
     ReferenceNotFoundError,
     ReferenceProviderError,
-    ReferenceQueryError,
     ReferenceUnavailableError,
-    RetrievalBusy,
-    RetrievalUnavailable,
 )
 from tests.unit.bundles.job_reference.support import (
     interview_queries_stub,
@@ -75,14 +72,11 @@ def test_catalog_keeps_source_metadata_and_task_read_keeps_all_blocks() -> None:
         arguments = {"reference_id": expected["reference_id"], "task_id": None}
         catalog = await invoke(service, "read_occupation_reference", arguments)
         assert {field: catalog[field] for field in expected} == expected
-        assert catalog["source_sha256"]
-        assert catalog["catalog_scope"] == "all_parsed_task_groups"
         task = await invoke(
             service, "read_occupation_reference", {**arguments, "task_id": "u1-t1"}
         )
         assert set(task) == {
             "reference_id",
-            "source_sha256",
             "task_id",
             "unit_id",
             "names",
@@ -90,7 +84,6 @@ def test_catalog_keeps_source_metadata_and_task_read_keeps_all_blocks() -> None:
             "notes",
         }
         assert task["reference_id"] == expected["reference_id"]
-        assert task["source_sha256"] == catalog["source_sha256"]
         assert task["names"] == [
             {"name": "介面製作"},
             {"name": "流程整合"},
@@ -131,8 +124,11 @@ def test_empty_search_is_distinct_from_over_limit_rejection() -> None:
     assert result == {
         "status": "rejected",
         "code": "read_limit_exceeded",
-        "message": "完整公版資料超過工具輸出容量，未回傳截斷內容。",
-        "next_action": "資料容量由 App 處理，不視為已讀或沒有相關任務。",
+        "message": "這次的公版資料太長，沒有回傳內容。",
+        "next_action": (
+            "讀整份公版時，改填 task_id，一次讀一項任務；"
+            "還是太長，就照員工說的繼續訪談。不要當成已經讀過。"
+        ),
     }
 
 
@@ -148,31 +144,24 @@ def test_invalid_search_arguments_are_safe_and_never_reach_embedding(
     assert result == {
         "status": "rejected",
         "code": "invalid_arguments",
-        "message": "搜尋工具不接受參數，本次未執行搜尋。",
-        "next_action": "以 {} 呼叫，系統會使用已保存的員工訪談。",
+        "message": "這個工具不需要參數；這次沒有搜尋。",
+        "next_action": "傳 {}，會自動用員工說過的內容搜尋。",
     }
     assert embedder.queries == []
 
 
-@pytest.mark.parametrize(
-    ("employee_text", "code"),
-    [(None, "no_employee_interview"), ("工" * 12_001, "reference_query_invalid")],
-    ids=["missing", "oversized"],
-)
-def test_search_rejects_missing_or_oversized_interview_without_embedding(
-    employee_text: str | None, code: str
-) -> None:
+def test_search_rejects_missing_interview_without_embedding() -> None:
     service, embedder = search_service()
-    interview = interview_queries_stub()
-    if employee_text is not None:
-        interview = interview_queries_stub(
-            TranscriptMessage(uuid4(), uuid4(), "employee", "text", employee_text, None)
-        )
     result = asyncio.run(
-        invoke(service, "search_occupation_references", {}, interview_queries=interview)
+        invoke(
+            service,
+            "search_occupation_references",
+            {},
+            interview_queries=interview_queries_stub(),
+        )
     )
     assert result["status"] == "rejected"
-    assert result["code"] == code
+    assert result["code"] == "no_employee_interview"
     assert embedder.queries == []
 
 
@@ -196,10 +185,10 @@ def test_invalid_read_arguments_provide_locator_repair(
     assert result == {
         "status": "rejected",
         "code": "invalid_arguments",
-        "message": "reference_id 或 task_id 不合法，本次未讀取公版。",
+        "message": "reference_id 或 task_id 的格式不對；這次沒有讀取。",
         "next_action": (
-            "原樣帶回已提供的 occupation_ 公版短碼；task_id 必填，"
-            "null 讀公版導覽，任務定位讀細節。"
+            "reference_id 照工具給的短碼填，例如 occupation_101；"
+            "task_id 填任務導覽裡的編號，要讀整份導覽時填 null。"
         ),
     }
 
@@ -210,10 +199,7 @@ def test_invalid_read_arguments_provide_locator_repair(
         (ReferenceNotFoundError("private"), "reference_not_found"),
         (ReferenceIndexError("private"), "reference_index_incompatible"),
         (ReferenceProviderError("private"), "reference_provider_invalid_response"),
-        (ReferenceQueryError("private"), "reference_query_invalid"),
         (ReferenceUnavailableError("private"), "reference_service_unavailable"),
-        (RetrievalBusy("private"), "reference_service_unavailable"),
-        (RetrievalUnavailable("private"), "reference_service_unavailable"),
     ],
 )
 def test_known_failures_keep_their_meaning_and_hide_internal_text(

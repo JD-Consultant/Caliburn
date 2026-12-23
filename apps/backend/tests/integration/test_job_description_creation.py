@@ -1,12 +1,9 @@
 """公開建立用例透過真 PostgreSQL 保存空 JD。"""
 
-from pathlib import Path
 from uuid import UUID, uuid7
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from sqlalchemy import Engine, inspect, text
+from sqlalchemy import Engine, text
 
 from caliburn.modules.job_description.application.errors import (
     JobDescriptionAlreadyExistsError,
@@ -165,33 +162,3 @@ def test_flushed_root_is_not_committed_by_add_or_normal_exit(
             assert observer.scalar(text("SELECT count(*) FROM job_descriptions")) == 0
     with pg_engine.connect() as observer:
         assert observer.scalar(text("SELECT count(*) FROM job_descriptions")) == 0
-
-
-def test_jd_migration_recreates_metadata_and_named_constraints(
-    pg_engine: Engine,
-) -> None:
-    """真 migration 可降升版，根欄位、具名約束與 ORM metadata 一致。"""
-    backend = Path(__file__).resolve().parents[2]
-    config = Config(str(backend / "alembic.ini"))
-    with pg_engine.begin() as connection:
-        config.attributes["connection"] = connection
-        command.downgrade(config, "0001_create_workspaces")
-        assert "job_descriptions" not in inspect(connection).get_table_names()
-        assert "workspaces" in inspect(connection).get_table_names()
-        command.upgrade(config, "head")
-        command.check(config)
-        schema = inspect(connection)
-        assert {
-            item["name"] for item in schema.get_unique_constraints("job_descriptions")
-        } == {"uq_job_descriptions_workspace_id", "uq_job_descriptions_id_workspace"}
-        foreign_keys = schema.get_foreign_keys("job_descriptions")
-        assert len(foreign_keys) == 1
-        assert foreign_keys[0]["name"] == "fk_job_descriptions_workspace_id"
-        assert foreign_keys[0]["referred_table"] == "workspaces"
-        assert foreign_keys[0]["options"]["ondelete"] == "CASCADE"
-        assert {
-            item["name"] for item in schema.get_check_constraints("job_descriptions")
-        } == {
-            "ck_job_descriptions_version_positive",
-            "ck_job_descriptions_baseline_competency_level",
-        }

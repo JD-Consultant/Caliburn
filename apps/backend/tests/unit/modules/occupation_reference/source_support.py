@@ -3,8 +3,8 @@
 import json
 
 from caliburn.modules.occupation_reference.application.models import (
-    Embedding,
     EmbeddingSignature,
+    QueryWindow,
 )
 from caliburn.modules.occupation_reference.domain.source import (
     ReferenceDocument,
@@ -82,19 +82,17 @@ class FixedEmbedder:
         self.vectors = vectors or {}
         self.batch_sizes: list[int] = []
 
-    def embed_query(self, text: str) -> Embedding:
-        return Embedding(self.vectors.get(text, [1.0, 0.0]))
-
-    def embed_texts(self, texts: list[str]) -> list[Embedding]:
+    def embed(self, texts: list[str]) -> list[list[float]]:
         self.batch_sizes.append(len(texts))
-        return [self.embed_query(text) for text in texts]
+        return [self.vectors.get(text, [1.0, 0.0]) for text in texts]
+
+    def embed_query(self, query: str) -> list[QueryWindow]:
+        [vector] = self.embed([query])
+        return [QueryWindow(vector, 1.0)]
 
 
 class FixedLexical:
     """Lexical route substitute; the BM25 index itself has its own tests."""
 
-    def __init__(self, hits: list[tuple[str, float]] | None = None) -> None:
-        self.hits = hits or []
-
-    def search(self, query: str, *, limit: int) -> list[tuple[str, float]]:
-        return self.hits[:limit]
+    def search(self, query: str, *, limit: int) -> list[str]:
+        return []

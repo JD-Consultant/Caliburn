@@ -24,7 +24,7 @@ Agent 的破壞性 Node、Tool、Hook 或 State 變更須更新 `resume_version`
 
 ## 公版共用契約
 
-[ocs-contract](../../packages/ocs-contract/README.md) 以 JSON Schema 為來源，生成公版文件的 Python model；[indexer-contract](../../packages/indexer-contract/README.md) 以 Pydantic 定義公版查讀形狀。兩者由 `occupation_reference` 使用，是後端正式依賴，不代表公版是另一套選用部署。
+[ocs-contract](../../packages/ocs-contract/README.md) 以 JSON Schema 為來源，生成公版文件的 Python model，由 `occupation_reference` 使用，是後端正式依賴，不代表公版是另一套選用部署。
 
 ## 交付流程
 

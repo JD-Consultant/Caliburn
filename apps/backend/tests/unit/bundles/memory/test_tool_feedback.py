@@ -10,7 +10,7 @@ from caliburn.bundles.memory.reads import create_read_tools
 from caliburn.bundles.memory.tool_output import bounded_output, model_rejection
 from caliburn.bundles.memory.writes import create_write_tools
 from caliburn.shared.domain.text_editing.body_edits import EditLimits, apply_body_diff
-from caliburn.shared.domain.text_editing.errors import TextEditError
+from caliburn.shared.domain.text_editing.errors import TextEditError, TextEditReason
 
 
 @pytest.fixture(autouse=True)
@@ -158,32 +158,32 @@ def test_duplicate_change_fields_keep_the_model_level_correction() -> None:
             "內部原文甲\n內部原文乙\n內部原文丙\n",
             "@@\n-內部原文甲\n+新正文甲\n@@\n-內部原文乙\n+新正文乙\n@@\n 內部原文丙\n",
             "invalid_patch",
-            "Each hunk needs an edit and source context or an explicit EOF",
-            "每段都要有新增或刪除",
+            "hunk_without_edit_or_context",
+            "每段至少要有一行新增或刪除",
             None,
         ),
         (
             "內部原文甲\n內部原文乙\n未知尾段丙\n",
             "@@\n-內部原文甲\n+新正文甲\n 內部原文乙\n*** End of File",
             "patch_context_not_found",
-            "No source context qualifies",
-            "找不到相符的正文上下文",
+            "context_not_at_end",
+            "不是正文的最後幾行",
             1,
         ),
         (
             "相同原文\n其他內容\n相同原文",
             "@@\n-相同原文\n+更新",
             "ambiguous_patch_context",
-            "Multiple source contexts qualify",
-            "正文有多處符合上下文",
+            "multiple_matches",
+            "不只一處有這段文字",
             1,
         ),
         (
             "測" * 1001,
             "@@\n-測\n+試",
             "patch_limit_exceeded",
-            "Body exceeds the edit limit",
-            "目前正文超過編修字數上限",
+            "body_too_long",
+            "這一篇現在的正文太長",
             None,
         ),
     ],
@@ -196,7 +196,7 @@ def test_patch_rejection_preserves_safe_reason_and_location(
         apply_body_diff(body, diff, limits=EditLimits(1000, 1000, 10, 100000))
     error = rejected.value
     assert error.code == code
-    assert str(error) == reason
+    assert error.reason == reason
     assert error.hunk_number == hunk
 
     output = str(model_rejection(error))
@@ -216,9 +216,12 @@ def test_patch_rejection_preserves_safe_reason_and_location(
     if code == "patch_limit_exceeded":
         assert "保留原稿" in result["next_action"]
     else:
-        assert result["next_action"] == (
-            "核對目前正文及完整行，補足唯一定位的上下文或縮小修改範圍。"
-        )
+        repairs = {
+            "invalid_patch": "改好這一處",
+            "patch_context_not_found": "拿掉 *** End of File",
+            "ambiguous_patch_context": "只對得到一處",
+        }
+        assert repairs[code] in result["next_action"]
     for line in body.splitlines():
         assert line not in output
     assert "新正文甲" not in output
@@ -236,10 +239,10 @@ def test_empty_trailing_hunk_explains_how_to_complete_the_edit() -> None:
     assert result == {
         "status": "rejected",
         "code": "invalid_patch",
-        "message": "正文修改未採用。修改段內沒有正文行。",
+        "message": "正文修改未採用。@@ 後面沒有任何要改的行。",
         "next_action": (
-            "若末行只有多餘的 @@，"
-            "移除該行，再送出原本要保存的變更。若還要改另一處，在該段填入完整原行和要增刪的內容。"
+            "最後多了一行 @@，就拿掉再送出；"
+            "還要改另一處，就在 @@ 後面寫出原文和要增刪的行。"
         ),
     }
 
@@ -247,16 +250,15 @@ def test_empty_trailing_hunk_explains_how_to_complete_the_edit() -> None:
 @pytest.mark.parametrize(
     ("reason", "action"),
     [
-        ("Initial body exceeds limit", "精簡要建立的正文"),
-        ("Body exceeds the edit limit", "停止修改該項正文"),
-        ("Patch exceeds the edit limit", "分次提交較短的修改"),
-        ("Patch exceeds the hunk limit", "減少每次提交的修改段數"),
-        ("Complete ambiguity scan exceeds the limit", "較少且能唯一定位的原文行"),
-        ("Revised body exceeds the configured edit limit", "精簡新增或替換的文字"),
+        ("body_too_long", "保留原稿，不要重試"),
+        ("patch_too_long", "分成幾次改"),
+        ("too_many_hunks", "分成幾次改"),
+        ("scan_too_large", "只留下分辨得出位置的那幾行"),
+        ("revised_body_too_long", "合併重複的說法"),
     ],
 )
 def test_limit_feedback_targets_the_specific_size_constraint(
-    reason: str, action: str
+    reason: TextEditReason, action: str
 ) -> None:
     result = json.loads(
         str(model_rejection(TextEditError("patch_limit_exceeded", reason)))
@@ -272,4 +274,4 @@ def test_single_write_result_over_limit_leaves_capacity_to_the_app() -> None:
 
     result = json.loads(str(model_rejection(rejected.value)))
     assert result["code"] == "write_result_limit_exceeded"
-    assert "單一修改的完整結果仍超量時，由應用處理" in result["next_action"]
+    assert "只改一處還是不行，就保留原稿，不再重試" in result["next_action"]

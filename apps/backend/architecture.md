@@ -140,9 +140,9 @@ apps/
     └── tests/
 ```
 
-公版底稿分開的解析器、索引器與 GPU 服務是功能參考，不是本次部署要求。其解析、索引、搜尋與回讀能力已內聚於 `occupation_reference`，共用後端生命週期；同程序本機模型延遲載入，耗時計算交由有界背景 worker，不阻塞 HTTP 事件迴圈。三個公版 HTTP 與 PDF／索引維護 CLI 沿[模組操作文件](src/caliburn/modules/occupation_reference/README.md)，真模型與真 Qdrant 的部署驗收須另行確認。能力內部按業務分檔；Prompt、工具及其參數說明放在消費它的插件附近，不散進 Core 或全域提示庫。
+`occupation_reference` 是獨立的能力模組，自己管理 PDF 解析、Embedding、索引建立及混合搜尋；內部使用模型不使它成為 Agent 插件。它只供內部使用：[Job Reference Bundle](src/caliburn/bundles/job_reference/README.md) 直接呼叫應用層介面，並提供模型提示、兩個唯讀工具、參數與結果投影；管理者以維護 CLI 轉換 PDF 及建立索引。沒有公版 HTTP，也沒有另外的解析、索引或 GPU 服務。
 
-`occupation_reference` 是獨立模組。PDF 解析、Embedding、索引建立及混合搜尋都由它管理，即使內部使用模型也不因此成為 Agent 插件。[Job Reference Bundle](src/caliburn/bundles/job_reference/README.md) 呼叫其公開方法，提供模型提示、兩個唯讀工具、參數與結果投影；文件使用共用 occupation 短碼，文件內任務座標仍連同文件定位。Host 將同一服務及有界 worker 注入 HTTP 與插件；公版匯入、維護與 HTTP 查讀不以 Agent 或 Bundle 啟用為前提。
+同程序本機模型延遲載入，搜尋在背景執行緒執行，不阻塞事件迴圈。[模組操作文件](src/caliburn/modules/occupation_reference/README.md)說明配置與維護；真模型與真 Qdrant 的部署驗收須另行確認。Prompt、工具及其參數說明放在消費它的插件附近，不散進 Core 或全域提示庫。
 
 ## 3. 資料所有權與保存
 

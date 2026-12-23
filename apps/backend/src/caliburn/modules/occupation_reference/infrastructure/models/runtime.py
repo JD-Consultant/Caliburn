@@ -4,16 +4,21 @@ from __future__ import annotations
 
 import gc
 import importlib
-import math
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, cast
 
 from caliburn.modules.occupation_reference.application.errors import (
-    ReferenceProviderError,
     ReferenceUnavailableError,
 )
+from caliburn.modules.occupation_reference.application.models import QueryWindow
+
+MAX_INPUT_TOKENS = 8192
+"""BGE-M3 的輸入上限，含頭尾兩個特殊 token。"""
+
+QUERY_OVERLAP_TOKENS = MAX_INPUT_TOKENS // 10
+"""相鄰兩段重疊的 token 數；不超過這個長度的內容，必定完整落在某一段。"""
 
 
 @dataclass
@@ -34,8 +39,36 @@ class ModelRuntime:
 
     def embed(self, texts: list[str]) -> list[list[float]]:
         encoded = self.tokenizer(
-            texts, padding=True, truncation=True, max_length=8192, return_tensors="pt"
+            texts,
+            padding=True,
+            truncation=True,
+            max_length=MAX_INPUT_TOKENS,
+            return_tensors="pt",
         )
+        vectors: list[list[float]] = self._encode(encoded).tolist()
+        return vectors
+
+    def embed_query(self, query: str) -> list[QueryWindow]:
+        windows: list[list[int]] = self.tokenizer(
+            query,
+            truncation=True,
+            max_length=MAX_INPUT_TOKENS,
+            stride=QUERY_OVERLAP_TOKENS,
+            return_overflowing_tokens=True,
+        )["input_ids"]
+        total = sum(map(len, windows))
+        return [
+            QueryWindow(self._embed_window(window), len(window) / total)
+            for window in windows
+        ]
+
+    def _embed_window(self, window: list[int]) -> list[float]:
+        tokens = self.torch.tensor([window])
+        encoded = {"input_ids": tokens, "attention_mask": self.torch.ones_like(tokens)}
+        [vector] = self._encode(encoded).tolist()
+        return cast("list[float]", vector)
+
+    def _encode(self, encoded: Any) -> Any:
         inputs = {key: value.to(self.device) for key, value in encoded.items()}
         with self.torch.inference_mode():
             output = self.encoder(**inputs, return_dict=True)
@@ -43,20 +76,7 @@ class ModelRuntime:
             dense = self.torch.nn.functional.normalize(
                 output.last_hidden_state[:, 0], p=2, dim=-1
             )
-            rows: object = dense.float().cpu().tolist()
-        if not isinstance(rows, list) or len(rows) != len(texts):
-            raise ReferenceProviderError("embedding count does not match input")
-        result = []
-        for row in rows:
-            if not isinstance(row, list) or len(row) != 1024:
-                raise ReferenceProviderError("embedding must have 1024 dimensions")
-            if not all(
-                isinstance(value, (float, int)) and math.isfinite(value)
-                for value in row
-            ):
-                raise ReferenceProviderError("embedding contains non-finite values")
-            result.append([float(value) for value in row])
-        return result
+            return dense.float().cpu()
 
 
 def load_runtime(

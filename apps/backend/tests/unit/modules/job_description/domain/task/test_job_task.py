@@ -58,7 +58,7 @@ def test_task_level_changes_independently_of_text_and_baseline(
 ) -> None:
     task = jd.get_task(task_id=TASK_ID)
     before = task.model_dump()
-    jd.set_baseline_competency_level(competency_level=2)
+    jd.update_details(job_title=None, purpose=None, baseline_competency_level=2)
     assert (
         jd.update_task(
             task_id=TASK_ID,

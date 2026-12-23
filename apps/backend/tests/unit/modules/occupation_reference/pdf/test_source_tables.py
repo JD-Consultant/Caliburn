@@ -6,11 +6,11 @@ import pytest
 
 from caliburn.modules.occupation_reference.infrastructure.pdf import errors
 from caliburn.modules.occupation_reference.infrastructure.pdf.parsers import models
+from caliburn.modules.occupation_reference.infrastructure.pdf.source_coverage import (
+    check_source_coverage,
+)
 from caliburn.modules.occupation_reference.infrastructure.pdf.transformers import (
     ocs_transformer,
-)
-from caliburn.modules.occupation_reference.infrastructure.pdf.validators import (
-    OCSSchemaValidator,
 )
 
 HEADER: list[str | None] = [
@@ -85,9 +85,9 @@ def test_shared_task_codes_and_uncoded_output_remain_one_group() -> None:
     assert document.notes is not None and document.notes.supplements == [
         "-20°C 至 0°C。"
     ]
-    assert OCSSchemaValidator().validate_source(source, document) == (True, [])
+    assert check_source_coverage(source, document) == (True, [])
     tasks[0].task_codes.pop()
-    valid, issues = OCSSchemaValidator().validate_source(source, document)
+    valid, issues = check_source_coverage(source, document)
     assert not valid and any("T1.2" in issue for issue in issues)
 
 
@@ -107,7 +107,7 @@ def test_headerless_next_page_continues_the_same_task() -> None:
     assert block.knowledge is not None and block.skills is not None
     assert [entry.code for entry in block.knowledge] == ["K01", "K99"]
     assert [entry.code for entry in block.skills] == ["S01", "S99"]
-    assert OCSSchemaValidator().validate_source(source, document) == (True, [])
+    assert check_source_coverage(source, document) == (True, [])
 
 
 @pytest.mark.parametrize(
@@ -148,7 +148,7 @@ def test_cross_page_knowledge_and_skill_keep_wrapped_word_boundaries(
     assert block.knowledge and block.skills
     assert block.knowledge[0].name == expected
     assert block.skills[0].name == expected
-    assert OCSSchemaValidator().validate_source(source, document) == (True, [])
+    assert check_source_coverage(source, document) == (True, [])
 
 
 def test_unknown_header_cannot_be_completed_using_codes_in_body() -> None:
@@ -200,13 +200,13 @@ def test_coverage_rejects_knowledge_swapped_between_blocks() -> None:
         ]
     )
     document = ocs_transformer.transform_document(source)
-    assert OCSSchemaValidator().validate_source(source, document) == (True, [])
+    assert check_source_coverage(source, document) == (True, [])
     assert document.ocs_content is not None and document.ocs_content.ocu_units
     tasks = document.ocs_content.ocu_units[0].tasks
     assert tasks and tasks[0].competency_blocks
     first, second = tasks[0].competency_blocks
     first.knowledge, second.knowledge = second.knowledge, first.knowledge
-    valid, issues = OCSSchemaValidator().validate_source(source, document)
+    valid, issues = check_source_coverage(source, document)
     assert not valid
     assert any("one competency block" in issue for issue in issues)
 
@@ -227,13 +227,13 @@ def test_coverage_rejects_shared_codes_split_into_separate_groups() -> None:
         ]
     )
     document = ocs_transformer.transform_document(source)
-    assert OCSSchemaValidator().validate_source(source, document) == (True, [])
+    assert check_source_coverage(source, document) == (True, [])
     assert document.ocs_content is not None and document.ocs_content.ocu_units
     tasks = document.ocs_content.ocu_units[0].tasks
     assert tasks and tasks[0].task_codes
     separate = tasks[0].model_copy(deep=True)
     separate.task_codes = [tasks[0].task_codes.pop()]
     tasks.append(separate)
-    valid, issues = OCSSchemaValidator().validate_source(source, document)
+    valid, issues = check_source_coverage(source, document)
     assert not valid
     assert any("unrelated task groups" in issue for issue in issues)

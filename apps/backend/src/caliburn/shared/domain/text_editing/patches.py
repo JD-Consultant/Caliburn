@@ -26,25 +26,43 @@ class V4AHunk:
     end_of_file: bool
 
 
+type V4ASyntaxReason = Literal[
+    "unsupported_control_character",
+    "empty_update",
+    "numeric_header",
+    "blank_anchor",
+    "missing_hunk_header",
+    "hunk_without_edit_or_context",
+    "content_after_end_of_file",
+    "file_envelope",
+    "missing_line_prefix",
+    "empty_hunk",
+]
+
+
 class V4ASyntaxError(ValueError):
     """The entire body update must be rejected, including earlier valid hunks."""
+
+    def __init__(self, reason: V4ASyntaxReason) -> None:
+        super().__init__(reason)
+        self.reason: V4ASyntaxReason = reason
 
 
 def parse_body_diff(diff: str) -> tuple[V4AHunk, ...]:
     """Parse update hunks, optional terminal EOF/End Patch, and stacked anchors.
 
     Numeric unified headers, file envelopes, unconsumed tails, NUL and lone CR
-    are not body V4A. Error messages deliberately do not echo arbitrary input.
+    are not body V4A. Errors carry a typed reason and never echo arbitrary input.
     """
     if "\x00" in diff or "\r" in diff.replace("\r\n", ""):
-        raise V4ASyntaxError("Diff contains an unsupported control character")
+        raise V4ASyntaxError("unsupported_control_character")
     lines = diff.replace("\r\n", "\n").split("\n")
     if lines and lines[-1] == "":
         lines.pop()
     if lines and lines[-1] == "*** End Patch":
         lines.pop()
     if not lines:
-        raise V4ASyntaxError("Body update is empty")
+        raise V4ASyntaxError("empty_update")
 
     hunks: list[V4AHunk] = []
     index = 0
@@ -56,26 +74,24 @@ def parse_body_diff(diff: str) -> tuple[V4AHunk, ...]:
         ):
             header = lines[index]
             if re.match(r"@@ [+-]\d", header):
-                raise V4ASyntaxError("Numeric unified diff headers are not supported")
+                raise V4ASyntaxError("numeric_header")
             if header != "@@":
                 anchor = header[3:]
                 if not anchor.strip():
-                    raise V4ASyntaxError("A source-text anchor cannot be blank")
+                    raise V4ASyntaxError("blank_anchor")
                 anchors.append(anchor)
             index += 1
             header_count += 1
         if hunks and not header_count:
-            raise V4ASyntaxError("Each subsequent hunk must start with @@")
+            raise V4ASyntaxError("missing_hunk_header")
         context, chunks, index, end_of_file = _read_section(lines, index)
         if not chunks or (
             not end_of_file and not any(line.strip() for line in context)
         ):
-            raise V4ASyntaxError(
-                "Each hunk needs an edit and source context or an explicit EOF"
-            )
+            raise V4ASyntaxError("hunk_without_edit_or_context")
         hunks.append(V4AHunk(tuple(anchors), context, chunks, end_of_file))
         if end_of_file and index != len(lines):
-            raise V4ASyntaxError("End of File must terminate the body diff")
+            raise V4ASyntaxError("content_after_end_of_file")
     return tuple(hunks)
 
 
@@ -95,7 +111,7 @@ def _read_section(
         if raw == "@@" or raw.startswith("@@ ") or raw == "*** End of File":
             break
         if raw.startswith("***"):
-            raise V4ASyntaxError("File operations and patch envelopes are not allowed")
+            raise V4ASyntaxError("file_envelope")
         index += 1
         last_mode = mode
         line = raw if raw else " "
@@ -107,7 +123,7 @@ def _read_section(
         elif prefix == " ":
             mode = "keep"
         else:
-            raise V4ASyntaxError("Hunk lines must start with space, - or +")
+            raise V4ASyntaxError("missing_line_prefix")
         line_content = line[1:]
         if mode == "keep" and last_mode != mode and (deleted_lines or inserted_lines):
             chunks.append(
@@ -135,6 +151,6 @@ def _read_section(
             )
         )
     if index == start_index:
-        raise V4ASyntaxError("Hunk has no lines")
+        raise V4ASyntaxError("empty_hunk")
     end_of_file = index < len(lines) and lines[index] == "*** End of File"
     return tuple(context), tuple(chunks), index + int(end_of_file), end_of_file

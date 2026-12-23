@@ -12,19 +12,23 @@ from caliburn.bundles.job_description.descriptions import (
     CAPABILITY_LINK_FIELD,
     CAPABILITY_NAME_FIELD,
     CAPABILITY_ORDER_FIELD,
+    CAPABILITY_REF_FIELD,
     CITATION_REF_FIELD,
     COMPETENCY_LEVEL_FIELD,
     DETAIL_KIND_FIELD,
+    DETAIL_REF_FIELD,
     DETAIL_TEXT_FIELD,
     DUTY_NAME_FIELD,
     DUTY_WEIGHT_FIELD,
     INTERVIEW_REF_FIELD,
+    ITEM_CHANGES_FIELD,
     ITEM_FIELD_FIELD,
     MEMORY_KIND_FIELD,
     MEMORY_TITLE_FIELD,
     NEW_PARENT_FIELD,
     NEW_TEXT_FIELD,
     OUTCOME_FIELD,
+    PROFILE_CHANGES_FIELD,
     PROFILE_FIELD_FIELD,
     PROFILE_TEXT_FIELD,
     READ_REF_FIELD,
@@ -40,7 +44,7 @@ def _require_text(value: str) -> str:
         or "\x00" in value
         or any(0xD800 <= ord(char) <= 0xDFFF for char in value)
     ):
-        raise ValueError("文字須含非空白內容且可保存為 UTF-8")
+        raise ValueError("要填非空白的文字，而且不能有特殊控制字元")
     return value
 
 
@@ -49,7 +53,7 @@ def _mathematical_integer(value: object) -> int:
         return value
     if type(value) is float and value.is_integer():
         return int(value)
-    raise ValueError("級別與權重須為 JSON 數學整數，不接受布林或字串")
+    raise ValueError("級別和權重要填整數，不加引號")
 
 
 type ReadRef = Annotated[
@@ -147,7 +151,7 @@ class RequirementDetail(WriteInput):
 
 class ExistingCapability(WriteInput):
     kind: Literal["existing"]
-    capability_read_ref: ReadRef
+    capability_read_ref: Annotated[ReadRef, Field(description=CAPABILITY_REF_FIELD)]
 
 
 class NewCapability(WriteInput):
@@ -248,7 +252,7 @@ class AddDetail(WriteInput):
 
 class ReviseDetail(WriteInput):
     action: Literal["revise_detail"]
-    detail_read_ref: ReadRef
+    detail_read_ref: Annotated[ReadRef, Field(description=DETAIL_REF_FIELD)]
     text: Annotated[
         Text,
         Field(description=NEW_TEXT_FIELD),
@@ -257,12 +261,12 @@ class ReviseDetail(WriteInput):
 
 class RemoveDetail(WriteInput):
     action: Literal["remove_detail"]
-    detail_read_ref: ReadRef
+    detail_read_ref: Annotated[ReadRef, Field(description=DETAIL_REF_FIELD)]
 
 
 class SetCapability(WriteInput):
     action: Literal["set_capability"]
-    capability_read_ref: ReadRef
+    capability_read_ref: Annotated[ReadRef, Field(description=CAPABILITY_REF_FIELD)]
     relationship: Annotated[
         Literal["link", "unlink"],
         Field(description=CAPABILITY_LINK_FIELD),
@@ -280,7 +284,7 @@ class CreateCapability(WriteInput):
 
 class ReorderCapability(WriteInput):
     action: Literal["reorder_capability"]
-    capability_read_ref: ReadRef
+    capability_read_ref: Annotated[ReadRef, Field(description=CAPABILITY_REF_FIELD)]
     before_read_ref: ReadRef | None = Field(description=CAPABILITY_ORDER_FIELD)
 
 
@@ -299,7 +303,10 @@ type ItemChange = (
     | RemoveSource
     | ConfirmSource
 )
-type ItemChanges = Annotated[list[ItemChange], Field(min_length=1, max_length=64)]
+type ItemChanges = Annotated[
+    list[ItemChange],
+    Field(min_length=1, max_length=64, description=ITEM_CHANGES_FIELD),
+]
 
 
 class SetProfileField(WriteInput):
@@ -315,7 +322,7 @@ class ClearProfileField(WriteInput):
     action: Literal["clear_field"]
     field: Annotated[
         Literal["job_title", "purpose"],
-        Field(description="要清空的基本資料欄位；名稱同 set_field。"),
+        Field(description="job_title 是職稱；purpose 是工作描述。"),
     ]
 
 
@@ -335,7 +342,10 @@ type ProfileChange = (
     | RemoveSource
     | ConfirmSource
 )
-type ProfileChanges = Annotated[list[ProfileChange], Field(min_length=1, max_length=64)]
+type ProfileChanges = Annotated[
+    list[ProfileChange],
+    Field(min_length=1, max_length=64, description=PROFILE_CHANGES_FIELD),
+]
 
 
 class CurrentContainer(WriteInput):

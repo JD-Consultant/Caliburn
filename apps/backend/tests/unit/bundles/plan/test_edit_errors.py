@@ -43,7 +43,7 @@ def test_patch_error_preserves_safe_hunk_and_candidate_locations() -> None:
     result = invoke_rejected_write(
         BodyEditError(
             "ambiguous_patch_context",
-            "INTERNAL_EXCEPTION_DETAIL",
+            "multiple_matches",
             hunk_number=3,
             candidates=(BodyMatch(2, 4), BodyMatch(7, 9)),
         )
@@ -55,7 +55,7 @@ def test_patch_error_preserves_safe_hunk_and_candidate_locations() -> None:
     assert "第 3 段" in rejection["message"]
     assert "2–4" in rejection["message"]
     assert "7–9" in rejection["message"]
-    assert "INTERNAL_EXCEPTION_DETAIL" not in result
+    assert "multiple_matches" not in result
     assert str(UUID(int=23)) not in result
 
 

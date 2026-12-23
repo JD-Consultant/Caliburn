@@ -15,8 +15,6 @@
 !packages/
 !packages/ocs-contract/
 !packages/ocs-contract/**
-!packages/indexer-contract/
-!packages/indexer-contract/**
 !docker/
 !docker/reference.json
 !docker/app-start.py

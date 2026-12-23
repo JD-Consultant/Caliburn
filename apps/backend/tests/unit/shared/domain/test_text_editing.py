@@ -26,7 +26,7 @@ def test_shared_edit_rejects_ambiguous_match_without_changing_original() -> None
     from caliburn.shared.domain.text_editing.errors import TextEditError
 
     body = "共同項目\n共同項目\n"
-    with pytest.raises(TextEditError, match="Multiple"):
+    with pytest.raises(TextEditError, match="multiple_matches"):
         apply_body_diff(
             body,
             "@@\n-共同項目\n+更正項目\n",

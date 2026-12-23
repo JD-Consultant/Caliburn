@@ -13,9 +13,6 @@ from caliburn.modules.occupation_reference.application.search import (
     ReferenceTask,
 )
 from caliburn.modules.occupation_reference.domain.source import build_reference
-from caliburn.modules.occupation_reference.presentation.api.projection import (
-    project_task as project_http_task,
-)
 from tests.unit.bundles.job_reference.support import SourceStore, invoke
 from tests.unit.modules.occupation_reference.source_support import (
     FixedEmbedder,
@@ -90,17 +87,8 @@ def test_model_reads_keep_clean_content_and_note_context_from_the_same_source() 
                 "supplements": ["【註1】S45C材料，厚度至少3 mm，不得省略檢查。"],
             }
         )
-        assert (
-            task["source_sha256"] == catalog["source_sha256"] == document.source_sha256
-        )
         assert document.source_utf8 == raw_source
         assert document.source.model_dump(mode="json") == original_source
-        raw_task = project_http_task(
-            await asyncio.to_thread(service.read_task, document.reference_id, "u1-t1")
-        )
-        assert raw_task.names[0].code == "T1.1"
-        assert raw_task.names[0].name == "T1.1 建置3D列印\n設備"
-        assert raw_task.competency_blocks[0].knowledge[0].code == "K01"
 
     asyncio.run(scenario())
 
@@ -114,12 +102,7 @@ def test_jewelry_knowledge_note_is_returned_with_its_explanation() -> None:
     document = build_reference(
         fixture.read_bytes().decode("utf-8"), source_file=fixture.name
     )
-    result = ReferenceTask(
-        document.reference_id,
-        document.source_sha256,
-        document.tasks[0],
-        document.source.notes,
-    )
+    result = ReferenceTask(document.tasks[0], document.source.notes)
     task = project_task(result, reference_id="occupation_101")
     assert "珠寶屬性相關知識【註1】" in json.dumps(
         task["competency_blocks"], ensure_ascii=False

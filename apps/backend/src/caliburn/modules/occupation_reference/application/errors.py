@@ -1,29 +1,17 @@
-"""Reference failures are translated by transport adapters, never into empty hits."""
+"""公版查讀失敗；由各接入方式轉譯，不當成沒有結果。"""
 
 
 class ReferenceNotFoundError(LookupError):
-    """The pinned reference or its task does not exist in this collection."""
+    """目前的索引沒有這份公版，或公版沒有這項任務。"""
 
 
 class ReferenceIndexError(RuntimeError):
-    """The index is unfinished, incompatible, or has inconsistent source identity."""
+    """索引尚未建好，或與目前的模型、前處理不相容。"""
 
 
 class ReferenceProviderError(RuntimeError):
-    """A model or store returned an invalid result."""
-
-
-class ReferenceQueryError(ValueError):
-    """The query cannot be evaluated without losing its content."""
+    """模型或向量資料庫沒有完成這次工作。"""
 
 
 class ReferenceUnavailableError(RuntimeError):
-    """Required local resources are not configured, loaded, or reachable."""
-
-
-class RetrievalBusy(ReferenceUnavailableError):
-    """The model lane did not become available before the admission deadline."""
-
-
-class RetrievalUnavailable(ReferenceUnavailableError):
-    """The application is shutting down and cannot admit retrieval work."""
+    """模型或向量資料庫沒有備妥，或無法連線。"""

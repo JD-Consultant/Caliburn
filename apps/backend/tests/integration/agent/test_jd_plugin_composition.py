@@ -202,7 +202,8 @@ def test_prompt_swap_and_plugin_disable_preserve_refs_and_completed_history(
         assert len(requests) == 10
         assert requests[0]["tools"] == requests[3]["tools"] == requests[8]["tools"]
         assert JD_INSTRUCTIONS in requests[0]["instructions"]
-        assert requests[3]["instructions"] == "局部核對後編修 JD，保留既有內容。"
+        assert "局部核對後編修 JD，保留既有內容。" in requests[3]["instructions"]
+        assert JD_INSTRUCTIONS not in requests[3]["instructions"]
         assert requests[7]["tools"] == []
         assert not requests[7].get("instructions")
         assert len(requests[7]["input"]) == 1

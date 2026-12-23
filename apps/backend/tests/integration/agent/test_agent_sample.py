@@ -130,7 +130,7 @@ def test_consultant_sample_saves_cited_jd_with_selected_reference_capability(
         assert request["model"] == configuration.model_settings["model"]
         instructions = request["instructions"]
         assert "你是 Caliburn 的職務顧問。" in instructions
-        assert "初期先建立工作廣度" in instructions
+        assert "先問出所有工作" in instructions
         tool_names = {tool["name"] for tool in request["tools"]}
         assert tool_names & reference_tools == (
             reference_tools if include_reference else set()

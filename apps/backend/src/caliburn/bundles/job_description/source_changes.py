@@ -8,6 +8,10 @@ from langchain_core.tools import StructuredTool, ToolException
 from langgraph.prebuilt import ToolRuntime
 from pydantic import BaseModel, ConfigDict, Field, create_model
 
+from caliburn.bundles.job_description.descriptions import (
+    CHANGED_CITATION_FIELD,
+    READ_JD_CHANGES_DESCRIPTION,
+)
 from caliburn.bundles.job_description.memory_citation_projection import (
     interview_targets,
     project_memory_content,
@@ -35,7 +39,7 @@ class SourceChangesQuery(BaseModel):
     kind: Literal["source"]
     citation_ref: str = Field(
         pattern=r"^citation_[1-9][0-9]*$",
-        description="目前 JD supporting_sources 中的 Memory citation_ref。",
+        description=CHANGED_CITATION_FIELD,
     )
 
 
@@ -43,15 +47,7 @@ async def read_jd_changes(
     query: SourceChangesQuery,
     runtime: ToolRuntime[AgentContext, JobDescriptionToolState],
 ) -> str:
-    """比較 JD 上一筆「工作記憶引用」：固定的舊版，和本輪發布版，
-    回傳兩邊的正文與來源鏈。
-
-    何時用：引用顯示 source_changed=true，或需要重新核對引用時，用它看來源改了什麼，
-    再決定要更正內容、調整引用，還是確認引用仍然成立。
-    query 只傳 kind=source 與 citation_ref（取自 read_jd 讀到的 supporting_sources）。
-    若發布版刪除了同一個物件，會明示並保留舊標題；不會用同名的新項目代替。
-    本工具只讀來源的差異；人工修改 JD 的差異由本輪資料區塊提供。讀取本身不會核對引用。
-    """
+    """比較引用固定的舊版與本輪發布版；只讀來源，不核對引用。"""
     jd_id = runtime.state["jd_id"]
     published_version = runtime.state.get("memory_published_version")
     if jd_id is None or published_version is None:
@@ -122,6 +118,7 @@ async def read_jd_changes(
 def create_source_changes_tool() -> StructuredTool:
     tool = StructuredTool.from_function(
         coroutine=read_jd_changes,
+        description=READ_JD_CHANGES_DESCRIPTION,
         handle_tool_error=True,
         handle_validation_error=lambda error: rejection(
             "invalid_arguments",

@@ -31,57 +31,56 @@ def test_combined_instructions_keep_pause_and_partial_delivery_compatible() -> N
     """驗證正式請求攜帶兩個角色的交付條件，不推論模型一定遵循。"""
     plugins = load_plugins(
         (
-            BundleConfig("caliburn.bundles.consultant"),
+            BundleConfig("caliburn.bundles.interview", plugins=("interview_method",)),
             BundleConfig("caliburn.bundles.job_description"),
         )
     )
     instructions = str(request_for(plugins)["instructions"])
-    assert "員工要求暫停或結束時，立即停止追問" in instructions
-    assert "先保存基準級別，" not in instructions
-    assert "基準級別尚未確定也可交付初稿" in instructions
-    assert "無法確認時保留未分類任務" in instructions
-    assert "員工選定的職責才算歸屬" not in instructions
-    assert "員工不確定，由主管決定" not in instructions
+    assert "員工要停就停：不再提問" in instructions
+    assert "有根據就寫，不等員工要求，也不等訪談結束" in instructions
+    assert "看不出目的時，先放在「未分類」" in instructions
+    assert "員工說沒有固定分工，或說不準由誰做的步驟，不寫成這個職位做" in instructions
 
 
-def test_consultant_request_distinguishes_task_scope_from_authority() -> None:
-    plugins = load_plugins((BundleConfig("caliburn.bundles.consultant"),))
+def test_interview_and_jd_distinguish_task_scope_from_authority() -> None:
+    plugins = load_plugins(
+        (
+            BundleConfig("caliburn.bundles.interview", plugins=("interview_method",)),
+            BundleConfig(
+                "caliburn.bundles.job_description", plugins=("job_description_prompt",)
+            ),
+        )
+    )
     instructions = str(request_for(plugins)["instructions"])
-    assert "先寫各種解釋共同支持的內容" in instructions
-    assert "每次只比較一項責任是否由本人承擔" in instructions
-    assert "低頻不能抵銷高風險" in instructions
-    assert "先問答案會影響多項任務的共同條件" in instructions
-    assert "若改由本人核決，重新判斷本人交付的結果與級別" in instructions
-    assert "逐一核對共用該說法的任務" in instructions
-    assert "優先釐清可能錯列本人決定權或漏掉高風險交接的缺口" in instructions
+    assert "遇到規定沒寫的情況，你自己決定，還是要問別人？" in instructions
+    assert "一年一次的也可能重要" in instructions
+    assert "任務寫的是一種工作，不是一個案子" in instructions
+    assert "把雙方的分工寫進行為指標" in instructions
 
 
 def test_interview_covers_every_work_item_and_keeps_answered_unknowns() -> None:
     """盤點、逐項問過一輪與已問過的未知須同時出現在正式請求。"""
     plugins = load_plugins(
         (
-            BundleConfig("caliburn.bundles.consultant"),
+            BundleConfig("caliburn.bundles.interview", plugins=("interview_method",)),
             BundleConfig("caliburn.bundles.plan", plugins=("plan_prompt",)),
         )
     )
     instructions = str(request_for(plugins)["instructions"])
-    assert "直到員工明確表示沒有了或想不到了，才轉入階段三" in instructions
-    assert "一項工作問過一輪就換下一項" in instructions
-    assert "一點答不出，不代表整項工作問完" in instructions
-    assert "每項工作從平常的做法問起" in instructions
-    assert "目前只知道名稱的工作，也先用員工的說法建立任務" in instructions
-    assert "改寫或濃縮工作計畫時照樣保留" in instructions
-    assert "已給員工補充其他範圍的機會" not in instructions
+    assert "員工說沒有了、想不到了，才往下走" in instructions
+    assert "就換到還沒談的工作" in instructions
+    assert "先問平常怎麼做，再問最近一次的情況" in instructions
+    assert "員工提過的每一件工作都有一行，只聽到名稱也算" in instructions
+    assert "這一段一直保留到 JD 完成" in instructions
+    assert "各種線索都問過、公版也查過" in instructions
 
 
 def test_jd_request_keeps_level_and_reference_decisions_explicit() -> None:
     instructions = str(request_for(create_bundle({}).plugins)["instructions"])
-    assert "同一結果的操作步驟只算一項" in instructions
-    assert "即使任務數較少也採主要工作的級別" in instructions
-    assert "以最多數為準" not in instructions
-    assert "領先數必須大於未定級任務數" in instructions
-    assert "重開主題有新事實時重新判斷" in instructions
-    assert "修改正文不會解除引用的待核對標記" in instructions
+    assert "為了同一個結果的前後步驟，寫在同一項任務的行為指標" in instructions
+    assert "基準級別取最主要任務的級別" in instructions
+    assert "還沒定級的任務可能改變結果，或兩個級別一樣多時，留空" in instructions
+    assert "只改文字不會解除標示；核對過才確認" in instructions
 
 
 def test_replacing_prompt_preserves_tool_declarations_and_lifecycle() -> None:
@@ -92,7 +91,9 @@ def test_replacing_prompt_preserves_tool_declarations_and_lifecycle() -> None:
             BundleConfig(
                 "caliburn.bundles.job_description",
                 plugins=tuple(
-                    plugin.name for plugin in original if not plugin.prompt_sections
+                    plugin.name
+                    for plugin in original
+                    if plugin.name != "job_description_prompt"
                 ),
             ),
         )
@@ -102,7 +103,8 @@ def test_replacing_prompt_preserves_tool_declarations_and_lifecycle() -> None:
 
     assert changed["tools"] == baseline["tools"]
     assert len(list(changed["tools"])) == 8
-    assert changed["instructions"] == "替代提示"
+    assert str(changed["instructions"]).endswith("\n\n替代提示")
+    assert JD_INSTRUCTIONS not in str(changed["instructions"])
     assert JD_INSTRUCTIONS in str(baseline["instructions"])
     assert any(plugin.on_turn_start for plugin in selected)
     assert any(plugin.on_turn_end for plugin in selected)
@@ -137,7 +139,7 @@ def test_jd_field_guidance_reaches_consultant_only_with_jd_prompt() -> None:
 
     assert consultant_instructions is not None
     assert combined_instructions is not None
-    heading = "### 一、欄位：定義、判斷問題與寫法"
+    heading = "## 欄位的意思"
     assert heading not in consultant_instructions
     assert combined_instructions.count(heading) == 1
     assert "你是 Caliburn 的職務顧問。" in combined_instructions

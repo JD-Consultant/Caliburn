@@ -12,37 +12,17 @@ from langgraph.types import Command
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, create_model
 from pydantic.v1 import ValidationError as ValidationErrorV1
 
+from caliburn.bundles.plan.descriptions import (
+    EDIT_PLAN_DESCRIPTION,
+    PLAN_DIFF_DESCRIPTION,
+    READ_PLAN_DESCRIPTION,
+)
 from caliburn.bundles.plan.services import PLAN_QUERIES, PLAN_UOW_FACTORY
 from caliburn.bundles.plan.state import PlanToolState
 from caliburn.modules.agent.plugins.contracts import AgentContext
 from caliburn.modules.plan.application.errors import PlanConcurrencyError
 from caliburn.modules.plan.application.plans import patch_plan
 from caliburn.modules.plan.domain.errors import BodyEditError, InvalidPlanTextError
-
-_DIFF_GUIDANCE = """正文 V4A；輸入與修改後正文各最多 16,000 字元，最多 32 個 hunk。
-每個 hunk 以獨立一行 @@ 開始；正文行以 + 新增、- 刪除、一個空白保留上下文。
-同一個 hunk 的刪除行與上下文，須是原文中緊鄰的連續行，不能跳過中間的行；
-要改不相鄰的行，就分成多個 hunk。各 hunk 按原文先後排列，全部對同一份原文定位。
-不要數字行號、檔名、檔案 wrapper 或 Markdown 圍欄。刪除行及上下文須對應目前正文；
-Markdown 清單的刪除行以 -- 開頭，新增行以 +- 開頭。
-以下為解碼後的實際換行；請換成目前工作計畫的真實內容。
-空正文建立（結尾控制行 *** End of File 不帶前綴）：
-@@
-+## 目前焦點
-+- 盤點：待釐清交接。
-*** End of File
-局部修改：
-@@
- ## 目前焦點
--- 盤點：待釐清交接。
-+- 盤點：已釐清交接，待寫入 JD。
-一次改兩處不相鄰的行（中間的行不寫）：
-@@
--- 盤點：待釐清交接。
-+- 盤點：已寫入 JD。
-@@
--- 退料：尚未詢問。
-+- 退料：待問差異怎麼處理。"""
 
 _PATCH_REPAIRS = {
     "invalid_patch": ("diff 不是有效正文 V4A。", "依 diff 欄位格式修正後重試。"),
@@ -92,12 +72,7 @@ def _result(content: str, *, version: int, call_id: str | None) -> Command[objec
 async def read_interview_plan(
     runtime: ToolRuntime[AgentContext, PlanToolState],
 ) -> Command[object]:
-    """看不到目前工作計畫的正文，或無法確認所見是最新進度時（例如換窗或壓縮後）使用。
-    傳 {}，回完整 Markdown 正文。
-
-    回傳的 plan 與預載資料 consultant_interview_plan 的 plan，是同一份工作計畫。
-    null 表示尚無正文，空字串表示正文為空；兩者都不能用來判定工作是否完成。
-    """
+    """讀目前正文並記下版本，供後續修改核對。"""
     queries = runtime.context.services.require(PLAN_QUERIES)
     plan = await asyncio.to_thread(
         queries.get_current, workspace_id=runtime.state["workspace_id"]
@@ -113,19 +88,16 @@ async def read_interview_plan(
 async def edit_interview_plan(
     diff: Annotated[
         str,
-        Field(strict=True, min_length=1, max_length=16_000, description=_DIFF_GUIDANCE),
+        Field(
+            strict=True,
+            min_length=1,
+            max_length=16_000,
+            description=PLAN_DIFF_DESCRIPTION,
+        ),
     ],
     runtime: ToolRuntime[AgentContext, PlanToolState],
 ) -> Command[object]:
-    """用 V4A diff 更新目前的工作計畫。整次修改全部成立才寫入，否則整次不寫；
-    正文沒有變動時沿用現有版本。
-
-    以預載或讀回的正文，加上之後成功的修改，作為底稿。null 或空字串，可按空正文建立。
-    updated 表示修改已保存，並附實際的 unified diff（不能原樣當成下次的 V4A 輸入）；
-    unchanged 表示正文沒有變。
-    status=rejected 時依 next_action 處理；
-    target_stale 須先用 read_interview_plan 讀目前的工作計畫。
-    """
+    """以已讀版本為底稿套用 V4A；版本已變或任一段不合就整次不寫。"""
     expected_version = runtime.state["plan_version"]
     if expected_version is None:
         raise ToolException(
@@ -200,9 +172,13 @@ def _validation_error(error: ValidationError | ValidationErrorV1) -> str:
 
 def create_plan_tools() -> tuple[StructuredTool, ...]:
     tools = []
-    for handler in (read_interview_plan, edit_interview_plan):
+    for handler, description in (
+        (read_interview_plan, READ_PLAN_DESCRIPTION),
+        (edit_interview_plan, EDIT_PLAN_DESCRIPTION),
+    ):
         tool = StructuredTool.from_function(
             coroutine=handler,
+            description=description,
             handle_tool_error=True,
             handle_validation_error=_validation_error,
         )

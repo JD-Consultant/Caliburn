@@ -83,7 +83,7 @@ def test_model_schema_has_only_diff_and_v4a_guidance_on_the_field() -> None:
     assert schema["properties"]["diff"]["minLength"] == 1
     assert schema["properties"]["diff"]["maxLength"] == 16_000
     assert "候選" not in edit.description
-    assert "consultant_interview_plan" in read.description
+    assert "null 表示還沒有計畫" in read.description
 
 
 @pytest.mark.parametrize("arguments", [{}, {"diff": 12}, {"diff": None}])

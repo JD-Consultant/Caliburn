@@ -4,6 +4,35 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field
 
+from caliburn.bundles.job_description.descriptions import (
+    ATTITUDE_NAME_FIELD,
+    ATTITUDE_NOTE_FIELD,
+    BASELINE_LEVEL_FIELD,
+    CAPABILITY_KIND_FIELD,
+    CAPABILITY_LINK_FIELD,
+    CAPABILITY_NAME_FIELD,
+    CAPABILITY_ORDER_FIELD,
+    CITATION_REF_FIELD,
+    COMPETENCY_LEVEL_FIELD,
+    DETAIL_KIND_FIELD,
+    DETAIL_TEXT_FIELD,
+    DUTY_NAME_FIELD,
+    DUTY_WEIGHT_FIELD,
+    INTERVIEW_REF_FIELD,
+    ITEM_FIELD_FIELD,
+    MEMORY_KIND_FIELD,
+    MEMORY_TITLE_FIELD,
+    NEW_PARENT_FIELD,
+    NEW_TEXT_FIELD,
+    OUTCOME_FIELD,
+    PROFILE_FIELD_FIELD,
+    PROFILE_TEXT_FIELD,
+    READ_REF_FIELD,
+    REQUIREMENT_FIELD,
+    SOURCES_FIELD,
+    SUPPLEMENTARY_NOTE_FIELD,
+)
+
 
 def _require_text(value: str) -> str:
     if (
@@ -28,8 +57,7 @@ type ReadRef = Annotated[
     Field(
         strict=True,
         pattern=r"^(duty|task|outcome|requirement|knowledge|skill|attitude|supplementary_note)_[1-9][0-9]*$",
-        description="JD 項目的短碼，例如 task_3；照 JD 導覽、read_jd 或前次工具結果"
-        "提供的原樣填，不自行編號，也不用 UUID。",
+        description=READ_REF_FIELD,
     ),
 ]
 type Text = Annotated[
@@ -54,8 +82,7 @@ class InterviewSource(WriteInput):
         Field(
             strict=True,
             pattern=r"^message_[1-9][0-9]*$",
-            description="原樣使用已讀訪談或本輪原話提供的 ref（message_N）；"
-            "正文須直接支持本項。",
+            description=INTERVIEW_REF_FIELD,
         ),
     ]
 
@@ -63,16 +90,11 @@ class InterviewSource(WriteInput):
 class MemorySource(WriteInput):
     kind: Annotated[
         Literal["work_situation", "work_understanding"],
-        Field(
-            description="標題屬於哪一類：work_situation 工作情境；"
-            "work_understanding 工作理解。"
-        ),
+        Field(description=MEMORY_KIND_FIELD),
     ]
     target_title: Annotated[
         Text,
-        Field(
-            description="本輪固定發布版已讀正文的完整標題；按所選類別精確定位，不改寫或摘要。"
-        ),
+        Field(description=MEMORY_TITLE_FIELD),
     ]
 
 
@@ -82,8 +104,7 @@ type CitationRef = Annotated[
     Field(
         strict=True,
         pattern=r"^citation_[1-9][0-9]*$",
-        description="目前目標讀回 supporting_sources 中的既有 citation_ref；"
-        "用於移除或核對該引用。",
+        description=CITATION_REF_FIELD,
     ),
 ]
 
@@ -93,7 +114,7 @@ class SourceInput(WriteInput):
         tuple[Source, ...],
         Field(
             max_length=64,
-            description=("只支持本項自身，不自動繼承給其他項目；無來源填 []，不猜造。"),
+            description=SOURCES_FIELD,
         ),
     ] = ()
 
@@ -116,25 +137,12 @@ class ConfirmSource(WriteInput):
 type SourceChange = AddSource | RemoveSource | ConfirmSource
 
 
-_OUTCOME_TEXT = (
-    "一份產出，寫文件、表單、報表或紀錄的名稱，例如「退料差異清單」；"
-    "不寫動作，也不把多份產出併成一筆。"
-)
-_REQUIREMENT_TEXT = (
-    "一條旁人能判斷做到或沒做到的做法或標準。用 5W2H 檢查，"
-    "把員工說過的誰、何時或多久一次、依據什麼、在哪個系統、怎麼做、"
-    "做到多少、交給誰寫進來，例如「每週五下班前比對退料單與倉庫系統的料號、數量，"
-    "差異超過 2 件當天通知領班」。沒說過的不補；有幾個要求就分幾條，"
-    "不濃縮成籠統的一句。"
-)
-
-
 class OutcomeDetail(WriteInput):
-    text: Annotated[Text, Field(description=_OUTCOME_TEXT)]
+    text: Annotated[Text, Field(description=OUTCOME_FIELD)]
 
 
 class RequirementDetail(WriteInput):
-    text: Annotated[Text, Field(description=_REQUIREMENT_TEXT)]
+    text: Annotated[Text, Field(description=REQUIREMENT_FIELD)]
 
 
 class ExistingCapability(WriteInput):
@@ -142,12 +150,9 @@ class ExistingCapability(WriteInput):
     capability_read_ref: ReadRef
 
 
-_CAPABILITY_NAME = "知識以須瞭解的原則或事實命名；技能以可觀察的方法及其作用對象命名。"
-
-
 class NewCapability(WriteInput):
     kind: Literal["new"]
-    name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
+    name: Annotated[Text, Field(description=CAPABILITY_NAME_FIELD)]
 
 
 type Capability = ExistingCapability | NewCapability
@@ -157,31 +162,31 @@ class DutyItem(SourceInput):
     kind: Literal["duty"]
     name: Annotated[
         Text,
-        Field(description="主要職責名稱（寫法見 JD 指引的「主要職責」）。"),
+        Field(description=DUTY_NAME_FIELD),
     ]
     weight: Annotated[
         Weight | None,
-        Field(description="職責權重，0 到 100 的整數百分比；員工沒說填 null。"),
+        Field(description=DUTY_WEIGHT_FIELD),
     ] = None
 
 
 class CapabilityItem(SourceInput):
     kind: Annotated[
         Literal["knowledge", "skill"],
-        Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
+        Field(description=CAPABILITY_KIND_FIELD),
     ]
-    name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
+    name: Annotated[Text, Field(description=CAPABILITY_NAME_FIELD)]
 
 
 class AttitudeItem(SourceInput):
     kind: Literal["attitude"]
     name: Annotated[
         Text,
-        Field(description="態度名稱；優先照用 JD 指引列出的官方項目名稱。"),
+        Field(description=ATTITUDE_NAME_FIELD),
     ]
     description: Annotated[
         Text | None,
-        Field(description="這種態度在本職位的具體表現；不需補述時填 null。"),
+        Field(description=ATTITUDE_NOTE_FIELD),
     ] = None
 
 
@@ -189,9 +194,7 @@ class SupplementaryNoteItem(SourceInput):
     kind: Literal["supplementary_note"]
     text: Annotated[
         Text,
-        Field(
-            description="一筆只寫一件事，例如「須具備堆高機操作證」；有適用條件就一併寫出。"
-        ),
+        Field(description=SUPPLEMENTARY_NOTE_FIELD),
     ]
 
 
@@ -202,14 +205,9 @@ class SetField(WriteInput):
     action: Literal["set_field"]
     field: Annotated[
         Literal["name", "description", "text"],
-        Field(
-            description="依項目種類選：職責、任務、知識、技能用 name；態度用 name、"
-            "description；工作產出、行為指標、說明與補充事項用 text。"
-        ),
+        Field(description=ITEM_FIELD_FIELD),
     ]
-    value: Annotated[
-        Text, Field(description="改好後的完整文字，會取代這個欄位的原文。")
-    ]
+    value: Annotated[Text, Field(description=NEW_TEXT_FIELD)]
 
 
 class ClearField(WriteInput):
@@ -224,10 +222,7 @@ class SetCompetencyLevel(WriteInput):
     action: Literal["set_competency_level"]
     value: Annotated[
         Level | None,
-        Field(
-            description="有已確認定級依據才設定職能級別；"
-            "null 清空，未取得新依據時不送此動作。"
-        ),
+        Field(description=COMPETENCY_LEVEL_FIELD),
     ]
 
 
@@ -235,7 +230,7 @@ class SetDutyWeight(WriteInput):
     action: Literal["set_duty_weight"]
     value: Annotated[
         Weight | None,
-        Field(description="職責權重，0 到 100 的整數百分比；null 清空。只用於職責。"),
+        Field(description=DUTY_WEIGHT_FIELD),
     ]
 
 
@@ -243,14 +238,11 @@ class AddDetail(WriteInput):
     action: Literal["add_detail"]
     kind: Annotated[
         Literal["outcome", "requirement"],
-        Field(
-            description="outcome 新增一筆工作產出；requirement 新增一筆行為指標"
-            "（定義見 JD 指引）。不可把單次做法升為固定標準。"
-        ),
+        Field(description=DETAIL_KIND_FIELD),
     ]
     text: Annotated[
         Text,
-        Field(description=f"outcome：{_OUTCOME_TEXT}requirement：{_REQUIREMENT_TEXT}"),
+        Field(description=DETAIL_TEXT_FIELD),
     ]
 
 
@@ -259,7 +251,7 @@ class ReviseDetail(WriteInput):
     detail_read_ref: ReadRef
     text: Annotated[
         Text,
-        Field(description="改好後的完整文字，會取代原文；寫法同 add_detail 的 text。"),
+        Field(description=NEW_TEXT_FIELD),
     ]
 
 
@@ -273,10 +265,7 @@ class SetCapability(WriteInput):
     capability_read_ref: ReadRef
     relationship: Annotated[
         Literal["link", "unlink"],
-        Field(
-            description="link 讓這項任務使用該知識或技能；"
-            "unlink 只解除這項任務的連結，不刪除共用定義。"
-        ),
+        Field(description=CAPABILITY_LINK_FIELD),
     ]
 
 
@@ -284,17 +273,15 @@ class CreateCapability(WriteInput):
     action: Literal["create_capability"]
     kind: Annotated[
         Literal["knowledge", "skill"],
-        Field(description="knowledge 建立知識；skill 建立技能（定義見 JD 指引）。"),
+        Field(description=CAPABILITY_KIND_FIELD),
     ]
-    name: Annotated[Text, Field(description=_CAPABILITY_NAME)]
+    name: Annotated[Text, Field(description=CAPABILITY_NAME_FIELD)]
 
 
 class ReorderCapability(WriteInput):
     action: Literal["reorder_capability"]
     capability_read_ref: ReadRef
-    before_read_ref: ReadRef | None = Field(
-        description="放在同任務已連結的同類知識或技能前；null 表示組末。"
-    )
+    before_read_ref: ReadRef | None = Field(description=CAPABILITY_ORDER_FIELD)
 
 
 type ItemChange = (
@@ -319,9 +306,9 @@ class SetProfileField(WriteInput):
     action: Literal["set_field"]
     field: Annotated[
         Literal["job_title", "purpose"],
-        Field(description="job_title 職稱；purpose 工作描述（寫法見 JD 指引）。"),
+        Field(description=PROFILE_FIELD_FIELD),
     ]
-    value: Annotated[Text, Field(description="這個欄位的完整新內容，會取代原文。")]
+    value: Annotated[Text, Field(description=PROFILE_TEXT_FIELD)]
 
 
 class ClearProfileField(WriteInput):
@@ -336,10 +323,7 @@ class SetBaselineLevel(WriteInput):
     action: Literal["set_baseline_competency_level"]
     value: Annotated[
         Level | None,
-        Field(
-            description="有已確認定級依據才設定基準級別；"
-            "null 清空，未取得新依據時不送此動作。"
-        ),
+        Field(description=BASELINE_LEVEL_FIELD),
     ]
 
 
@@ -360,7 +344,7 @@ class CurrentContainer(WriteInput):
 
 class TaskParent(WriteInput):
     kind: Literal["task_parent"]
-    parent_read_ref: ReadRef | None
+    parent_read_ref: Annotated[ReadRef | None, Field(description=NEW_PARENT_FIELD)]
 
 
 type Destination = CurrentContainer | TaskParent

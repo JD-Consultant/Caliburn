@@ -115,7 +115,7 @@ def test_consultant_policy_and_interview_survive_optional_tool_selection(
     (request,) = requests
     instructions = request["instructions"]
     assert ("你是 Caliburn 的職務顧問。" in instructions) is consultant_enabled
-    assert ("初期先建立工作廣度" in instructions) is consultant_enabled
+    assert ("員工沒提到，不等於沒有" in instructions) is consultant_enabled
     names = {tool["name"] for tool in request.get("tools", [])}
     expected_optional = {
         "read_interview",
@@ -125,11 +125,11 @@ def test_consultant_policy_and_interview_survive_optional_tool_selection(
     }
     if optional_tools:
         assert expected_optional <= names
-        assert "預設用「目前焦點」與「工作方向」組織" in instructions
+        assert "最後一行固定是「其他工作」" in instructions
     else:
         assert not names
         assert INTERVIEW_SOURCE_PROMPT in instructions
         assert "本輪有 read_interview 時" in INTERVIEW_SOURCE_PROMPT
         role_instructions = instructions.replace(INTERVIEW_SOURCE_PROMPT, "", 1)
         assert not any(name in role_instructions for name in expected_optional)
-        assert "預設用「目前焦點」與「工作方向」組織" not in instructions
+        assert "最後一行固定是「其他工作」" not in instructions

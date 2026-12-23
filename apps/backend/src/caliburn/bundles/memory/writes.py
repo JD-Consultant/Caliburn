@@ -10,6 +10,10 @@ from langchain_core.tools import StructuredTool
 from langgraph.prebuilt import ToolRuntime
 
 from caliburn.bundles.interview.services import MODEL_REFERENCES
+from caliburn.bundles.memory.descriptions import (
+    SITUATION_TOOL_DESCRIPTIONS,
+    UNDERSTANDING_TOOL_DESCRIPTIONS,
+)
 from caliburn.bundles.memory.projections import (
     ToolRejection,
     select_item,
@@ -300,7 +304,11 @@ def create_write_tools(role: MemoryKind, *, limit: int) -> tuple[StructuredTool,
 
         return await asyncio.to_thread(save)
 
-    label = "工作情境" if role == "situation" else "工作理解"
+    descriptions = (
+        SITUATION_TOOL_DESCRIPTIONS
+        if role == "situation"
+        else UNDERSTANDING_TOOL_DESCRIPTIONS
+    )
     create_schema: type[WriteArguments] = (
         CreateSituation if role == "situation" else CreateUnderstanding
     )
@@ -310,31 +318,19 @@ def create_write_tools(role: MemoryKind, *, limit: int) -> tuple[StructuredTool,
     return (
         memory_tool(
             f"create_work_{role}",
-            (
-                "建立一篇可從工作情境導覽選讀的候選。一件新工作呼叫一次。"
-                "已有同件工作，用 update_work_situation 補進原篇。"
-                if role == "situation"
-                else f"建立一項完整{label}候選。提供正文與實際支持的來源，無來源傳 []。"
-            ),
+            descriptions["create"],
             create_schema,
             write,
         ),
         memory_tool(
             f"update_work_{role}",
-            f"修改一項{label}候選。指定精確 target_title，changes 每欄一次，"
-            "未列保留。來源按需 add／remove；正文使用 V4A。全成或全拒。"
-            "成功回傳的展示 diff 是實際前後差異，不能直接作為下一次 V4A。",
+            descriptions["update"],
             update_schema,
             write,
         ),
         memory_tool(
             f"delete_work_{role}",
-            f"刪除精確 target_title 指定的{label}候選。歷史發布版維持原樣。"
-            + (
-                "同時解除指向它的理解來源關係，不刪理解。"
-                if role == "situation"
-                else "同時移除它自己的來源關係，不刪上游情境。"
-            ),
+            descriptions["delete"],
             TargetArguments,
             write,
         ),

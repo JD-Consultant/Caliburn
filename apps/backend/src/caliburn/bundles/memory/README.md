@@ -10,6 +10,8 @@ Memory Bundle 將顧問 A 的查讀與整理意圖、B1 情境分析、B2 理解
 |---|---|
 | 角色與 Plugin 組裝、必要依賴 | [Bundle 入口](__init__.py) |
 | A 固定發布版、B1／B2 起始材料與提示 | [Initialization](initialization.py)、[B1 提示](situation_instructions.py)、[B2 提示](understanding_instructions.py) |
+| 顧問使用工作記憶的提示 | [顧問提示](consultant_instructions.py) |
+| 工具與欄位說明的文字 | [Descriptions](descriptions.py) |
 | 模型參數、查讀、編修及回傳 | [Tool contracts](tool_contracts.py)、[Reads](reads.py)、[Writes](writes.py)、[Tool output](tool_output.py) |
 | 完成判定、階段接續與角色組裝 | [Completion](completion.py)、[Coordinator](coordinator.py)、[Factory](factory.py) |
 | 選用的換窗材料 | [Window](window.py) |

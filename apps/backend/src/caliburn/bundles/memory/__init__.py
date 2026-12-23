@@ -10,9 +10,11 @@ from caliburn.bundles.context.contracts import WindowContribution
 from caliburn.bundles.context.services import WINDOW_CONTRIBUTIONS
 from caliburn.bundles.interview.discovery import discover_interview_sources
 from caliburn.bundles.interview.services import INTERVIEW_QUERIES, MODEL_REFERENCES
+from caliburn.bundles.memory.consultant_instructions import (
+    CONSULTANT_MEMORY_INSTRUCTIONS,
+)
 from caliburn.bundles.memory.factory import create_coordinator_factory
 from caliburn.bundles.memory.initialization import (
-    CONSULTANT_MEMORY_INSTRUCTIONS,
     AnalystLifecycle,
     initialize_consultant,
 )

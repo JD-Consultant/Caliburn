@@ -184,8 +184,9 @@ async def _request_consolidation(
 def create_request_tool() -> StructuredTool:
     return memory_tool(
         "request_memory_consolidation",
-        "傳 {} 登記本輪工作記憶整理。只需呼叫一次；本輪成功完成後，"
-        "系統會納入當輪後續正式問答並啟動背景整理。",
+        "傳 {} 登記本輪工作記憶整理，同一輪只需呼叫一次。"
+        "本輪成功完成後，系統才納入本輪問答並啟動背景整理；"
+        "回傳成功只表示已登記，不表示已整理完成。",
         EmptyArguments,
         _request_consolidation,
     )

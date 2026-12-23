@@ -325,15 +325,15 @@ async def create_jd_task(
         Field(description="這項任務的職能級別 1 到 6；依據不足填 null。"),
     ] = None,
     outcomes: Annotated[
-        tuple[wire.TaskDetail, ...],
+        tuple[wire.OutcomeDetail, ...],
         Field(
             max_length=64,
             description="這項任務的工作產出，一筆一項（定義見 JD 指引）；"
-            "沒有可交付物時填 []，標準改寫在 requirements。",
+            "沒有可交付物時填 []。",
         ),
     ] = (),
     requirements: Annotated[
-        tuple[wire.TaskDetail, ...],
+        tuple[wire.RequirementDetail, ...],
         Field(
             max_length=64,
             description="這項任務的行為指標，一筆一條（定義見 JD 指引）；"
@@ -368,7 +368,9 @@ async def create_jd_task(
     """建立一個任務，並可同時帶入它的工作產出、行為指標，以及連結既有或新建的知識、技能。
     任一項失敗，整次都不寫入。
 
-    何時用：已確認本人做什麼、做到哪裡、怎樣算做好時，直接建立完整的任務，不先建空任務再逐項補。
+    何時用：已確認由本人負責的工作，JD 還沒有對應任務時。已知的欄位一次帶入，
+    不分次補；只知道工作名稱時，先用員工的說法建立，其他欄位填 null 或 []。
+    何時不用：已有對應任務時，改用 revise_jd_item 補寫。
     成功回傳 created、任務的 read_ref，以及新建的工作產出、行為指標、知識、
     技能的 created_refs。
     """

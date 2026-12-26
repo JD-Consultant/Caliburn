@@ -23,5 +23,9 @@ class InterviewQuestionNotFoundError(ValueError):
     """原題不在指定的訪談輪次。"""
 
 
+class InterviewPendingQuestionsConflictError(ValueError):
+    """本輪尚未回答的末批題目與正在保存的題目不一致。"""
+
+
 class InterviewAnswerConflictError(ValueError):
     """原題已有不同的正式答案。"""

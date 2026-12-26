@@ -43,7 +43,7 @@ from caliburn.modules.human_questions.questions import (
 )
 from caliburn.modules.interview.application.recording import (
     record_answers,
-    record_questions,
+    record_pending_questions,
 )
 from caliburn.modules.interview.domain.models.message_content import (
     Answer,
@@ -169,7 +169,7 @@ async def ask_user_question(
 
     @task
     def save_questions() -> str:
-        messages = record_questions(
+        messages = record_pending_questions(
             workspace_id=runtime.state["workspace_id"],
             turn_id=runtime.state["turn_id"],
             questions=tuple(

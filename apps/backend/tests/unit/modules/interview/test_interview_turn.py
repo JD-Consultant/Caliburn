@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from caliburn.modules.interview.domain.errors import (
     InterviewAnswerConflictError,
     InterviewInputConflictError,
+    InterviewPendingQuestionsConflictError,
     InterviewQuestionNotFoundError,
     InterviewTurnKindError,
     InterviewTurnWithdrawnError,
@@ -57,6 +58,37 @@ def test_records_each_question_and_partial_answers_as_separate_messages() -> Non
         "question",
         "answer",
     ]
+
+
+def test_pending_questions_require_the_entire_saved_batch_in_order() -> None:
+    turn = InterviewTurn.create_conversation(
+        workspace_id=uuid4(), turn_id=uuid4(), text="原文"
+    )
+    first, second = Question(question="Q1"), Question(question="Q2")
+    saved = turn.record_questions((first, second))
+    before = turn.messages
+
+    for questions in ((second,), (second, first)):
+        with pytest.raises(InterviewPendingQuestionsConflictError):
+            turn.record_pending_questions(questions)
+
+    assert turn.record_pending_questions((first, second)) == saved
+    assert turn.messages == before
+
+
+def test_same_text_questions_keep_both_identities_on_recovery() -> None:
+    turn = InterviewTurn.create_conversation(
+        workspace_id=uuid4(), turn_id=uuid4(), text="原文"
+    )
+    question = Question(question="Q")
+    saved = turn.record_pending_questions((question, question))
+
+    with pytest.raises(InterviewPendingQuestionsConflictError):
+        turn.record_pending_questions((question,))
+
+    assert saved[0].id != saved[1].id
+    assert turn.record_pending_questions((question, question)) == saved
+    assert turn.messages[1:] == saved
 
 
 def test_last_answer_outside_turn_rejects_whole_call_without_mutation() -> None:

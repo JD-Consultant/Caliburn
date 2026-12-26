@@ -39,7 +39,7 @@
 
 提問工具不另建 Graph、問題表、批次表或防重鍵，沿原工具 Node 的兩個 `@task` 與一次 `interrupt` 執行：
 
-1. `record_questions` 在短交易保存正式問題，task 結果以 JSON 字串保留原題 UUID 與內容；交易返回後配置 `question_ref`。
+1. `record_pending_questions` 在短交易查回或寫入正式題目。Task 結果以 JSON 字串保留原題 UUID 與內容，交易返回後配置 `question_ref`。
 2. `interrupt` 交付完整待答內容，原生 Checkpointer 保存等待位置；此時不持有訪談交易。
 3. 原輪恢復時重用已保存的問題 task 結果，核對整批答案後，另開短交易呼叫 `record_answers`。答案 task 結果保留答案與原題 UUID，再配置 `answer_ref` 並回工具結果。
 
@@ -57,6 +57,6 @@
 
 兩圖與問答模組共用同一份圖源；省略短碼服務與 Checkpointer 的獨立呼叫。圖只展開主要交接，完整 HTTP 錯誤與同答／版本／取消界線見[問答模組](../../modules/human_questions/README.md#成功衝突與恢復)。
 
-短碼配置位於保存 task 外。配置失敗後，正常或冷恢復重用已保存 task 結果及 UUID，不重新保存題答。若 Interview 已提交、task 結果卻尚未持久化便崩潰，重跑仍可能新增同文但不同 UUID 的問題；既有未答原件保留，新等待點採本次成功交付的 UUID。本功能不承諾跨業務交易與 Checkpoint 的 exactly-once。原生機制見 [LangGraph Node 內 task](https://docs.langchain.com/oss/python/langgraph/graph-api#using-tasks-in-nodes)。
+短碼配置位於保存 task 外。配置失敗後，恢復可復用已保存的 task 結果及 UUID。若正式題目已提交、題目 task 結果尚未保存便中斷，重跑會在同輪鎖內核對末端整批題目，並以原 UUID 與內容建立等待點。內容或順序不符會中止，避免把答案寫到其他題。每批題目都等答案或略過保存後才進到下一批，後續即使內容相同也會使用新 UUID。原生機制見 [LangGraph Node 內 task](https://docs.langchain.com/oss/python/langgraph/graph-api#using-tasks-in-nodes)。
 
 停用 Bundle 不移除正式訪談或既有問答查讀；新恢復須符合 Agent 的 `resume_version`。離開頁面不等於取消或略過，重開先讀既有等待點。正式取消由 Agent 停妥在途工作，再由訪談保存插件撤回本輪題答；本工具不自行裁決取消或 JD 引用資格。

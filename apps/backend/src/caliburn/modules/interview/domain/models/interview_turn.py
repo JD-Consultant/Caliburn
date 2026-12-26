@@ -10,6 +10,7 @@ from pydantic import Field, model_validator
 from caliburn.modules.interview.domain.errors import (
     InterviewAnswerConflictError,
     InterviewInputConflictError,
+    InterviewPendingQuestionsConflictError,
     InterviewQuestionNotFoundError,
     InterviewTurnKindError,
     InterviewTurnWithdrawnError,
@@ -172,6 +173,22 @@ class InterviewTurn(BaseAggregateRoot[tuple[UUID, UUID]]):
         )
         object.__setattr__(self, "messages", (*self.messages, *messages))
         return messages
+
+    def record_pending_questions(
+        self, questions: Sequence[Question]
+    ) -> tuple[InterviewMessage, ...]:
+        """供逐批等待答案的提問流程保存或查回本輪末批題目。"""
+        if self.messages[-1].kind != "question":
+            return self.record_questions(questions)
+
+        self._require_active_conversation()
+        start = len(self.messages)
+        while start > 0 and self.messages[start - 1].kind == "question":
+            start -= 1
+        pending = self.messages[start:]
+        if tuple(message.content for message in pending) != tuple(questions):
+            raise InterviewPendingQuestionsConflictError("本輪末批待答題目內容不一致")
+        return pending
 
     def record_answers(
         self, answers: Sequence[AnswerInput]

@@ -428,13 +428,12 @@ def test_answers_follow_displayed_questions_after_a_tool_wrapper_changes_argumen
     asyncio.run(run(), loop_factory=asyncio.SelectorEventLoop)
 
 
-def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
+def test_interview_commit_before_task_result_reuses_questions_on_recovery(
     pg_engine: Engine, checkpoint_conninfo: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """已提交但尚無 task 結果時可重建題目；新等待點只引用新 UUID。"""
+    """已提交但尚無 task 結果時，冷恢復沿用原題與 UUID。"""
     import importlib
     from collections.abc import Callable, Sequence
-    from uuid import UUID
 
     from caliburn.modules.interview.application.persistence import InterviewUnitOfWork
     from caliburn.modules.interview.application.results import MessageView
@@ -446,12 +445,11 @@ def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
     from caliburn.shared.infrastructure.persistence.database import (
         create_session_factory,
     )
-    from tests.integration.agent.test_human_answers_http import read_transcript
 
     question_tool = importlib.import_module(
         "caliburn.bundles.human_questions.ask_user_question"
     )
-    record_questions = question_tool.record_questions
+    record_pending_questions = question_tool.record_pending_questions
     fail_after_commit = True
 
     def commit_without_task_result(
@@ -462,7 +460,7 @@ def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
         uow_factory: Callable[[], InterviewUnitOfWork],
     ) -> tuple[MessageView, ...]:
         nonlocal fail_after_commit
-        result: tuple[MessageView, ...] = record_questions(
+        result: tuple[MessageView, ...] = record_pending_questions(
             workspace_id=workspace_id,
             turn_id=turn_id,
             questions=questions,
@@ -473,7 +471,9 @@ def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
             raise RuntimeError("訪談已提交，合成故障阻止 task 回傳")
         return result
 
-    monkeypatch.setattr(question_tool, "record_questions", commit_without_task_result)
+    monkeypatch.setattr(
+        question_tool, "record_pending_questions", commit_without_task_result
+    )
 
     async def run() -> None:
         requests = 0
@@ -481,21 +481,12 @@ def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
         def respond(request: httpx2.Request) -> httpx2.Response:
             nonlocal requests
             requests += 1
-            return sse_response(
-                EventStream(
-                    response_events(
-                        response_payload(
-                            [
-                                call(
-                                    "ask_user_question",
-                                    "call_ask",
-                                    json.dumps(QUESTIONS),
-                                )
-                            ]
-                        )
-                    )
-                )
+            output = (
+                [call("ask_user_question", "call_ask", json.dumps(QUESTIONS))]
+                if requests == 1
+                else None
             )
+            return sse_response(EventStream(response_events(response_payload(output))))
 
         transport = httpx2.MockTransport(respond)
         async with api_client(
@@ -524,13 +515,20 @@ def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
             pending_ids = [
                 q["message_id"] for q in waiting["interrupts"][0]["value"]["questions"]
             ]
-            assert set(pending_ids).isdisjoint(original_ids)
-            repeated = await read_transcript(client, location)
-            assert [
-                m["message_id"] for m in repeated if m["kind"] == "question"
-            ] == original_ids + pending_ids
-            assert not [m for m in repeated if m["kind"] == "answer"]
+            assert await read_transcript(client, location) == before
+            assert pending_ids == original_ids
             assert requests == 1
+
+            answers = await read_answers(client, location)
+            response = await client.post(location + "/answers", json=answers)
+            assert response.status_code == 202, response.text
+            assert (await settled(client, location))["status"] == "completed"
+            transcript = await read_transcript(client, location)
+            assert [
+                m["reply_to_message_id"] for m in transcript if m["kind"] == "answer"
+            ] == original_ids
+            assert requests == 2
+
             sessions = create_session_factory(pg_engine)
             withdraw_turn(
                 workspace_id=UUID(workspace),
@@ -538,7 +536,7 @@ def test_interview_commit_before_task_result_may_repeat_questions_on_recovery(
                 uow_factory=lambda: SqlAlchemyInterviewUnitOfWork(sessions),
             )
             assert await read_transcript(client, location) == []
-            for message_id in original_ids + pending_ids:
+            for message_id in original_ids:
                 assert (
                     await client.get(
                         f"/workspaces/{workspace}/interview/messages/{message_id}"

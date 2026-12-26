@@ -1,6 +1,7 @@
 """以一次短交易保存開場、原輸入及本輪訊息，提交後才回結果。"""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from uuid import UUID
 
 from caliburn.modules.interview.application.errors import InterviewTurnNotFoundError
@@ -58,12 +59,8 @@ def record_consultant_message(
     text: str,
     uow_factory: Callable[[], InterviewUnitOfWork],
 ) -> MessageView:
-    with uow_factory() as uow:
-        turn = _load_turn(uow, workspace_id=workspace_id, turn_id=turn_id)
-        result = message_view(turn_id, turn.record_text("consultant", text))
-        uow.turns.save(turn)
-        uow.commit()
-    return result
+    with _edit_turn(uow_factory, workspace_id=workspace_id, turn_id=turn_id) as turn:
+        return message_view(turn_id, turn.record_text("consultant", text))
 
 
 def record_questions(
@@ -73,15 +70,22 @@ def record_questions(
     questions: Sequence[Question],
     uow_factory: Callable[[], InterviewUnitOfWork],
 ) -> tuple[MessageView, ...]:
-    with uow_factory() as uow:
-        turn = _load_turn(uow, workspace_id=workspace_id, turn_id=turn_id)
-        result = tuple(
-            message_view(turn_id, message)
-            for message in turn.record_questions(questions)
-        )
-        uow.turns.save(turn)
-        uow.commit()
-    return result
+    with _edit_turn(uow_factory, workspace_id=workspace_id, turn_id=turn_id) as turn:
+        messages = turn.record_questions(questions)
+        return tuple(message_view(turn_id, message) for message in messages)
+
+
+def record_pending_questions(
+    *,
+    workspace_id: UUID,
+    turn_id: UUID,
+    questions: Sequence[Question],
+    uow_factory: Callable[[], InterviewUnitOfWork],
+) -> tuple[MessageView, ...]:
+    """在同一輪次鎖內查回或保存待答題批。"""
+    with _edit_turn(uow_factory, workspace_id=workspace_id, turn_id=turn_id) as turn:
+        messages = turn.record_pending_questions(questions)
+        return tuple(message_view(turn_id, message) for message in messages)
 
 
 def record_answers(
@@ -91,20 +95,20 @@ def record_answers(
     answers: Sequence[AnswerInput],
     uow_factory: Callable[[], InterviewUnitOfWork],
 ) -> tuple[MessageView, ...]:
+    with _edit_turn(uow_factory, workspace_id=workspace_id, turn_id=turn_id) as turn:
+        messages = turn.record_answers(answers)
+        return tuple(message_view(turn_id, message) for message in messages)
+
+
+@contextmanager
+def _edit_turn(
+    uow_factory: Callable[[], InterviewUnitOfWork], *, workspace_id: UUID, turn_id: UUID
+) -> Iterator[InterviewTurn]:
+    """鎖定既有輪次，領域操作成功後才保存並提交。"""
     with uow_factory() as uow:
-        turn = _load_turn(uow, workspace_id=workspace_id, turn_id=turn_id)
-        result = tuple(
-            message_view(turn_id, message) for message in turn.record_answers(answers)
-        )
+        turn = uow.turns.get_for_update(workspace_id=workspace_id, turn_id=turn_id)
+        if turn is None:
+            raise InterviewTurnNotFoundError("指定訪談輪次不存在")
+        yield turn
         uow.turns.save(turn)
         uow.commit()
-    return result
-
-
-def _load_turn(
-    uow: InterviewUnitOfWork, *, workspace_id: UUID, turn_id: UUID
-) -> InterviewTurn:
-    turn = uow.turns.get_for_update(workspace_id=workspace_id, turn_id=turn_id)
-    if turn is None:
-        raise InterviewTurnNotFoundError("指定訪談輪次不存在")
-    return turn

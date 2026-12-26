@@ -16,6 +16,7 @@
 | `record_turn_input` | Workspace、輪次、員工原文 | 完整訊息 |
 | `record_consultant_message` | Workspace、輪次、最終顧問原文 | 完整訊息 |
 | `record_questions` | Workspace、輪次、多個問題 | 每題一則完整訊息 |
+| `record_pending_questions` | Workspace、輪次、逐批等待回答的提問 | 查回輪末待答批次或保存新一批，回傳每題完整訊息 |
 | `record_answers` | Workspace、輪次、各題 UUID 與答案 | 每題一則完整訊息 |
 | `list_messages` | Workspace，可指定輪次 | 有序的純文字訪談 |
 | `get_message` | Workspace、訊息 UUID | 完整原始內容 |
@@ -26,6 +27,8 @@
 Workspace Application 在建立用例中要求保存固定開場。Host 將共同交易的 SQLAlchemy Session 傳給 [stage_opening](infrastructure/persistence/opening.py)。該入口重用開場規則並 flush，建立用例由外層 UoW 統一提交。單獨保存仍用 `record_opening`。
 
 同 Workspace／Turn 重送相同原輸入回原訊息；不同原文拒絕。同題重送相同答案也回原訊息，不同答案拒絕；新題目與顧問發話則各自追加，不按內容去重。單次保存的多題或多答案全成全敗。沒有答案列代表未答；`selected=[]` 且 `custom=null` 的答案代表明確略過。空字串或空白自填仍保留原文，不自動轉成略過。一般自由文字不強制配對成問答。
+
+逐批等候完整回答的提問工具使用 `record_pending_questions`。它在輪次鎖內核對輪末連續的所有題目。題數、內容與順序都相同時回傳原訊息。同一批可有多題同文，因此即使輪末有重複題目也要整批核對。若與重送內容不符，保留原紀錄並拒絕寫入。上一批已回答或略過後，再問相同問題會建立新訊息。
 
 ## 同交易來源查詢
 
